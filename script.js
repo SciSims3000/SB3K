@@ -2,7 +2,7 @@ const RESULTS_ENDPOINT =
     "https://script.google.com/macros/s/AKfycbyxn8eNICoQrmQei-WsbTm8HqE4WQFz-dX1eTmgkbp4eu5mhFZAWwL6NAMlvHbSUhqzOg/exec";
 
 const PLATFORM_VERSION =
-    "0.4.8";
+    "0.4.9";
 
 const REVISION_LEVELS = ["easy", "standard", "hard"];
 let revisionDifficulty = "standard";
@@ -345,11 +345,7 @@ function generateSessionId() {
             .slice(0, 10)
             .replaceAll("-", "");
 
-    const randomPart =
-        Math.random()
-            .toString(36)
-            .slice(2, 8)
-            .toUpperCase();
+    const randomPart = Array.from(crypto.getRandomValues(new Uint8Array(12)), byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
 
     return (
         "SB3K-" +
