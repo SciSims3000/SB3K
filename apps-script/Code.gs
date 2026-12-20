@@ -85,7 +85,7 @@ function doGet() {
   return createJsonResponse({
     success: true,
     service: "SB3K Results Receiver",
-    version: "0.3.8",
+    version: "0.3.9",
     submissionProtocol: 1,
     message: "The SB3K results receiver is running.",
     timestamp: new Date().toISOString()
@@ -196,63 +196,26 @@ function getOrCreateSheet(
   return sheet;
 }
 
-function ensureHeaders(
-  sheet,
-  requiredHeaders
-) {
-  const currentLastColumn =
-    Math.max(sheet.getLastColumn(), 1);
-
-  const existingHeaders =
-    sheet
-      .getRange(1, 1, 1, currentLastColumn)
-      .getValues()[0]
-      .map(value => String(value).trim())
-      .filter(value => value !== "");
-
-  if (existingHeaders.length === 0) {
-    sheet
-      .getRange(
-        1,
-        1,
-        1,
-        requiredHeaders.length
-      )
-      .setValues([requiredHeaders]);
-  } else {
-    const missingHeaders =
-      requiredHeaders.filter(
-        header =>
-          !existingHeaders.includes(header)
-      );
-
-    if (missingHeaders.length > 0) {
-      const startColumn =
-        existingHeaders.length + 1;
-
-      sheet
-        .getRange(
-          1,
-          startColumn,
-          1,
-          missingHeaders.length
-        )
-        .setValues([missingHeaders]);
-    }
+function ensureHeaders(sheet, requiredHeaders) {
+  const width = Math.max(sheet.getLastColumn(), 1);
+  const existing = sheet.getRange(1, 1, 1, width).getValues()[0];
+  const headers = existing.map(value => String(value).trim());
+  const nonEmpty = headers.filter(Boolean);
+  if (new Set(nonEmpty).size !== nonEmpty.length) {
+    throw new Error("Duplicate sheet headers.");
   }
-
-  const finalLastColumn =
-    sheet.getLastColumn();
-
-  sheet
-    .getRange(
-      1,
-      1,
-      1,
-      finalLastColumn
-    )
-    .setFontWeight("bold");
-
+  const missing = requiredHeaders.filter(header => !headers.includes(header));
+  if (missing.length) {
+    // Keep existing column positions, including any intentionally blank columns.
+    const start = nonEmpty.length ? width + 1 : 1;
+    const requiredWidth = start + missing.length - 1;
+    const extraColumns = requiredWidth - sheet.getMaxColumns();
+    if (extraColumns > 0) {
+      sheet.insertColumnsAfter(sheet.getMaxColumns(), extraColumns);
+    }
+    sheet.getRange(1, start, 1, missing.length).setValues([missing]);
+  }
+  sheet.getRange(1, 1, 1, sheet.getLastColumn()).setFontWeight("bold");
   sheet.setFrozenRows(1);
 }
 
@@ -277,7 +240,7 @@ function canonicalJson(value) {
 
 function findSessionRows(sheet, sessionId, keyHeader) {
   const width = sheet.getLastColumn();
-  const headers = sheet.getRange(1, 1, 1, width).getValues()[0];
+  const headers = sheet.getRange(1, 1, 1, width).getValues()[0].map(value => String(value).trim());
   const sessionColumn = headers.indexOf("Session ID") + 1;
   const keyColumn = keyHeader ? headers.indexOf(keyHeader) + 1 : sessionColumn;
   const rowCount = sheet.getLastRow() - 1;
@@ -597,7 +560,7 @@ function appendMappedRows(sheet, records) {
   if (records.length === 0) return;
 
   const width = sheet.getLastColumn();
-  const headers = sheet.getRange(1, 1, 1, width).getValues()[0];
+  const headers = sheet.getRange(1, 1, 1, width).getValues()[0].map(value => String(value).trim());
   const rows = records.map(record => headers.map(header =>
     Object.prototype.hasOwnProperty.call(record, header)
       ? asCellValue(record[header])

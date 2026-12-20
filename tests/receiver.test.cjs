@@ -11,14 +11,17 @@ function mockReceiver(){
   const sheets = new Map();
   const state = {locked:false, failSheet:null, failLock:false};
   class Sheet {
-    constructor(name){this.name=name;this.rows=[];this.maxRows=1000}
+    constructor(name){this.name=name;this.rows=[];this.maxRows=1000;this.maxColumns=26}
     getLastColumn(){return Math.max(0,...this.rows.map(r=>r.length))}
     getLastRow(){return this.rows.length}
     getMaxRows(){return this.maxRows}
+    getMaxColumns(){return this.maxColumns}
+    insertColumnsAfter(_,n){this.maxColumns+=n}
     insertRowsAfter(_,n){this.maxRows+=n}
     setFrozenRows(){}
     getRange(row,col,height=1,width=1){
       const sheet=this;
+      if(col+width-1>sheet.maxColumns||row+height-1>sheet.maxRows)throw Error("Range exceeds grid");
       return {
         getValues:()=>Array.from({length:height},(_,i)=>Array.from({length:width},(_,j)=>sheet.rows[row+i-1]?.[col+j-1]??'')),
         getValue:()=>sheet.rows[row-1]?.[col-1]??'',
@@ -83,3 +86,79 @@ for(const [label,mutate] of [
 });
 test('lock failure can be retried',()=>{const r=mockReceiver(),p=packet(activities[0]);r.state.failLock=true;assert.equal(r.post(p).success,false);assert.equal(r.sheets.size,0);r.state.failLock=false;assert.equal(r.post(p).saved,true)});
 test('formula-like text is escaped',()=>{const r=mockReceiver(),p=packet(activities[0]);p.student.name='=1+1';assert.equal(r.post(p).saved,true);const s=r.sheets.get('Submissions');assert.equal(s.rows[1][s.rows[0].indexOf('Student Name')],"'=1+1")});
+
+test('fresh 26-column sheet expands for the 32-column submissions schema',()=>{
+  const r=mockReceiver();assert.equal(r.post(packet(activities[0])).saved,true);
+  const s=r.sheets.get('Submissions');assert.equal(s.getMaxColumns(),32);assert.equal(s.rows[0].length,32)
+});
+test('schema expansion preserves a blank column and existing data',()=>{
+  const r=mockReceiver();assert.equal(r.post(packet(activities[0])).saved,true);
+  const s=r.sheets.get('Submissions');const idx=s.rows[0].indexOf('Revision Length');
+  s.rows[0][idx]='';s.rows[1][idx]='preserve me';
+  assert.equal(r.post(packet(activities[0],2)).saved,true);
+  assert.equal(s.rows[1][idx],'preserve me');assert.equal(s.rows[0][idx],'');
+  assert.equal(s.rows[0].at(-1),'Revision Length');assert.equal(s.rows[0].length,33)
+});
+
+// Exercise the unmodified production client in a minimal browser double. No HTTP
+// request can reach the live endpoint: all fetches are intercepted here.
+function clientHarness(receiver, activity, {homework=false, ackLoss=false, stored, local, difficulty='progressive', length='10'}={}) {
+  const elements=new Map(), listeners=new Map(), sent=[];
+  const storage=map=>({getItem:key=>map.get(key)??null,setItem:(key,value)=>map.set(key,value),removeItem:key=>map.delete(key)});
+  const tab=stored??new Map(), browser=local??new Map();
+  function element(){
+    const classes=new Set(), handlers=new Map();
+    return {value:'',textContent:'',innerHTML:'',style:{},children:[],disabled:false,
+      classList:{add:(...v)=>v.forEach(x=>classes.add(x)),remove:(...v)=>v.forEach(x=>classes.delete(x)),contains:x=>classes.has(x),toggle:(x,on)=>on?classes.add(x):classes.delete(x)},
+      addEventListener:(name,fn)=>handlers.set(name,fn),removeEventListener:name=>handlers.delete(name),click(){if(!this.disabled)return handlers.get('click')?.()},
+      appendChild(child){this.children.push(child);child.parentNode=this;return child},replaceChildren(){this.children=[]},setAttribute(){},focus(){},select(){}};
+  }
+  const get=id=>{if(!elements.has(id))elements.set(id,element());return elements.get(id)};
+  const doc={getElementById:get,querySelector:()=>null,querySelectorAll:()=>[],createElement:element,createTextNode:element};
+  const state={ackLoss,protocol:1};
+  const context=vm.createContext({document:doc,window:{screen:{width:1280,height:800},addEventListener:(n,fn)=>listeners.set(n,fn),setTimeout},
+    location:{search:'?activity='+activity.activityId+(homework?'&mode=homework&class=TEST':''),href:'https://example.invalid/'},
+    navigator:{userAgent:'Chrome/Test',platform:'Synthetic'},crypto:crypto.webcrypto,TextEncoder,URLSearchParams,URL,AbortSignal,structuredClone,
+    sessionStorage:storage(tab),localStorage:storage(browser),console:{log(){},error(){}},
+    fetch:async (url,options)=>{
+      let body;
+      if(url==='activities/manifest.json')body=manifest;
+      else if(url.startsWith('activities/'))body=activity;
+      else if(options?.method==='POST'){
+        const p=JSON.parse(options.body);sent.push(p);body=receiver.post(p);
+        if(state.ackLoss){state.ackLoss=false;throw Error('synthetic lost acknowledgement')}
+      }else if(url.includes('?sb3k=protocol'))body={...receiver.get(),submissionProtocol:state.protocol};
+      else throw Error('Unexpected fetch '+url);
+      return {ok:true,json:async()=>structuredClone(body)};
+    }});
+  vm.runInContext(readFileSync('script.js','utf8'),context);
+  const run=code=>vm.runInContext(code,context);
+  return {state,tab,browser,run,get,sent,async settle(){await new Promise(resolve=>setImmediate(resolve))},async begin(){
+    await this.settle();get('studentId').value='01234';get('studentName').value='Synthetic Client';get('studentClass').value='TEST';get('revisionDifficulty').value=difficulty;get('revisionLength').value=length;
+    await run('startActivity()');
+  },async finish(){
+    const n=run('activityQuestions.length');assert.ok(n>0);
+    for(let i=0;i<n;i++)run(`selectedAnswer = activityQuestions[currentQuestionIndex].${i%2?'answer':'options.find(o=>o!==activityQuestions[currentQuestionIndex].answer)'}; submitAnswer(); nextQuestion()`);
+    await this.settle();return n;
+  }};
+}
+test('real quiz client generates accepted packets for each activity',async()=>{
+  const receiver=mockReceiver();let questions=0;
+  for(const a of activities){const c=clientHarness(receiver,a);await c.begin();questions+=await c.finish();assert.equal(c.run('submissionConfirmed'),true,a.activityId);assert.equal(c.sent.length,1);assert.equal(c.sent[0].result.questionsAttempted,c.sent[0].responses.length)}
+  assert.equal(receiver.count('Submissions'),7);assert.equal(receiver.count('Question Responses'),questions)
+});
+test('real client retries a lost acknowledgement without duplicate rows',async()=>{
+  const r=mockReceiver(),c=clientHarness(r,activities[0],{homework:true,ackLoss:true});await c.begin();const n=await c.finish();
+  assert.equal(c.run('submissionConfirmed'),false);assert.equal(r.count('Submissions'),1);assert.equal(c.get('tryAgainButton').disabled,true);
+  await c.run('submitResultPacket(finalResultPacket)');assert.equal(c.run('submissionConfirmed'),true);
+  assert.deepEqual(c.sent[0],c.sent[1]);assert.equal(r.count('Submissions'),1);assert.equal(r.count('Question Responses'),n)
+});
+test('real client refuses to send when the receiver protocol is unavailable',async()=>{
+  const r=mockReceiver(),c=clientHarness(r,activities[0]);c.state.protocol=0;await c.begin();await c.finish();
+  assert.equal(c.sent.length,0);assert.equal(c.run('submissionConfirmed'),false);c.state.protocol=1;await c.run('submitResultPacket(finalResultPacket)');assert.equal(c.run('submissionConfirmed'),true)
+});
+test('real client resumes a pending result after new-tab recovery',async()=>{
+  const r=mockReceiver(),c=clientHarness(r,activities[0],{homework:true,ackLoss:true});await c.begin();const n=await c.finish();
+  const fresh=clientHarness(r,activities[0],{homework:true,local:c.browser});await fresh.begin();await fresh.settle();
+  assert.equal(fresh.run('submissionConfirmed'),true);assert.deepEqual(fresh.sent[0],c.sent[0]);assert.equal(r.count('Question Responses'),n);assert.equal(r.count('Submissions'),1)
+});

@@ -2,7 +2,9 @@
 
 - Correct duplicate HTML document declarations and synchronise displayed version.
 - Strengthen session identifiers with cryptographically generated randomness.
-- Server-side duplicate protection, deployment and classroom testing remain verification gates.
+- Receiver 0.3.9: packet validation, digest-backed idempotent retries and automatic sheet column expansion.
+- 22 synthetic regression tests, including production client-to-receiver tests and browser storage recovery.
+- Isolated Google Apps Script deployment and school-managed browser testing remain release gates.
 
 ## Prototype 0.4.8 — baseline
 
