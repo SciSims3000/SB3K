@@ -2,8 +2,9 @@
 
 - Correct duplicate HTML document declarations and synchronise displayed version.
 - Strengthen session identifiers with cryptographically generated randomness.
-- Receiver 0.3.9: packet validation, digest-backed idempotent retries and automatic sheet column expansion.
-- 22 synthetic regression tests, including production client-to-receiver tests and browser storage recovery.
+- Receiver 0.3.10: packet validation, digest-backed idempotent retries and automatic sheet column expansion.
+- 25 synthetic regression tests, including production client-to-receiver tests and browser storage recovery.
+- Require an explicit deployment sheet ID and environment; staging accepts only reserved synthetic identities.
 - Isolated Google Apps Script deployment and school-managed browser testing remain release gates.
 
 ## Prototype 0.4.8 — baseline

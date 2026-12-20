@@ -85,7 +85,9 @@ function doGet() {
   return createJsonResponse({
     success: true,
     service: "SB3K Results Receiver",
-    version: "0.3.9",
+    version: "0.3.10",
+    environment: PropertiesService.getScriptProperties().getProperty("SB3K_ENVIRONMENT") || "unconfigured",
+    configured: Boolean(PropertiesService.getScriptProperties().getProperty("SB3K_SPREADSHEET_ID")),
     submissionProtocol: 1,
     message: "The SB3K results receiver is running.",
     timestamp: new Date().toISOString()
@@ -109,7 +111,23 @@ function doPost(e) {
 
     validatePacket(packet);
 
-    const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+    const properties = PropertiesService.getScriptProperties();
+    const targetId = properties.getProperty("SB3K_SPREADSHEET_ID");
+    const environment = properties.getProperty("SB3K_ENVIRONMENT");
+    if (!targetId || !["staging", "production"].includes(environment)) {
+      throw new Error("Receiver target is not configured.");
+    }
+    if (environment === "staging") {
+      const student = packet.student;
+      const syntheticName = /^Synthetic(?:\b|$)/i.test(student.name);
+      const syntheticId = student.studentId === "00000" && !student.name;
+      if (student.className !== "TEST" || (!syntheticName && !syntheticId)) {
+        throw new Error("Staging accepts synthetic TEST identities only.");
+      }
+    }
+    // A deployed web app has no active spreadsheet. Open the configured ID
+    // rather than accepting any sheet ID supplied by the submitting client.
+    const spreadsheet = SpreadsheetApp.openById(targetId);
     const receivedTimestamp = new Date();
 
     const submissionsSheet = getOrCreateSheet(

@@ -7,7 +7,7 @@ const crypto = require('node:crypto');
 const source = readFileSync('apps-script/Code.gs','utf8');
 const manifest = JSON.parse(readFileSync('activities/manifest.json','utf8'));
 const activities = manifest.activities.map(a=>JSON.parse(readFileSync(a.path,'utf8')));
-function mockReceiver(){
+function mockReceiver(environment="production",targetId="synthetic-sheet"){
   const sheets = new Map();
   const state = {locked:false, failSheet:null, failLock:false};
   class Sheet {
@@ -37,7 +37,8 @@ function mockReceiver(){
   const ss={getSheetByName:n=>sheets.get(n),insertSheet:n=>{const s=new Sheet(n);sheets.set(n,s);return s}};
   const context=vm.createContext({
     console:{error(){},warn(){}},
-    SpreadsheetApp:{getActiveSpreadsheet:()=>ss,flush(){}},
+    SpreadsheetApp:{openById:id=>{assert.equal(id,targetId);return ss},flush(){}},
+    PropertiesService:{getScriptProperties:()=>({getProperty:key=>({SB3K_ENVIRONMENT:environment,SB3K_SPREADSHEET_ID:targetId})[key]??null})},
     LockService:{getScriptLock:()=>({waitLock(){if(state.failLock||state.locked)throw Error('busy');state.locked=true},releaseLock(){state.locked=false}})},
     ContentService:{MimeType:{JSON:'json'},createTextOutput:value=>({setMimeType(){return value}})},
     Utilities:{DigestAlgorithm:{SHA_256:'sha256'},Charset:{UTF_8:'utf8'},computeDigest:(_,value)=>Array.from(crypto.createHash('sha256').update(value).digest())}
@@ -161,4 +162,15 @@ test('real client resumes a pending result after new-tab recovery',async()=>{
   const r=mockReceiver(),c=clientHarness(r,activities[0],{homework:true,ackLoss:true});await c.begin();const n=await c.finish();
   const fresh=clientHarness(r,activities[0],{homework:true,local:c.browser});await fresh.begin();await fresh.settle();
   assert.equal(fresh.run('submissionConfirmed'),true);assert.deepEqual(fresh.sent[0],c.sent[0]);assert.equal(r.count('Question Responses'),n);assert.equal(r.count('Submissions'),1)
+});
+
+test('unconfigured web app refuses to write',()=>{
+  const r=mockReceiver('staging','');assert.equal(r.post(packet(activities[0])).success,false);assert.equal(r.sheets.size,0);assert.equal(r.get().configured,false)
+});
+test('staging rejects non-synthetic identity before writing',()=>{
+  const r=mockReceiver('staging'),p=packet(activities[0]);p.student.name='Not Synthetic';assert.equal(r.post(p).success,false);assert.equal(r.sheets.size,0);assert.equal(r.get().environment,'staging');
+  p.student.name='Synthetic Student';assert.equal(r.post(p).saved,true)
+});
+test('staging accepts reserved anonymous homework test ID',()=>{
+  const r=mockReceiver('staging'),p=packet(activities[0]);p.activity.mode='homework';p.student.name='';p.student.studentId='00000';assert.equal(r.post(p).saved,true)
 });
