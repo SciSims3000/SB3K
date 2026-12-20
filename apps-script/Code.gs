@@ -1,6 +1,8 @@
 const SUBMISSIONS_SHEET = "Submissions";
 const CURRICULUM_SHEET = "Curriculum Results";
 const RESPONSES_SHEET = "Question Responses";
+const RECEIPTS_SHEET = "Submission Receipts";
+const RECEIPT_HEADERS = ["Session ID", "Packet Digest"];
 
 const SUBMISSION_HEADERS = [
   "Received Timestamp",
@@ -83,7 +85,7 @@ function doGet() {
   return createJsonResponse({
     success: true,
     service: "SB3K Results Receiver",
-    version: "0.3.7",
+    version: "0.3.8",
     submissionProtocol: 1,
     message: "The SB3K results receiver is running.",
     timestamp: new Date().toISOString()
@@ -92,14 +94,17 @@ function doGet() {
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
+  let acquired = false;
 
   try {
     lock.waitLock(10000);
+    acquired = true;
 
     if (!e || !e.postData || !e.postData.contents) {
       throw new Error("No submission data was received.");
     }
 
+    if (e.postData.contents.length > 1000000) throw new Error("Result packet too large.");
     const packet = JSON.parse(e.postData.contents);
 
     validatePacket(packet);
@@ -127,6 +132,12 @@ function doPost(e) {
 
     const sessionId = packet.session.id;
 
+    // Reserve the session before writing any report rows. A retry must carry
+    // the same payload, even if a previous attempt stopped halfway through.
+    const receiptsSheet = getOrCreateSheet(spreadsheet, RECEIPTS_SHEET, RECEIPT_HEADERS);
+    reserveSession(receiptsSheet, packet);
+    SpreadsheetApp.flush();
+
     // Resume missing detail rows even for a legacy submission whose summary
     // was written before an interrupted request.
     appendCurriculumRows(curriculumSheet, packet, receivedTimestamp);
@@ -146,18 +157,15 @@ function doPost(e) {
       message: "SB3K results saved successfully."
     });
   } catch (error) {
-    console.error(error);
+    console.error("SB3K submission rejected or interrupted.");
 
     return createJsonResponse({
       success: false,
-      message:
-        error && error.message
-          ? error.message
-          : "The submission could not be saved."
+      message: "The submission could not be saved. Verify the result and retry."
     });
   } finally {
     try {
-      lock.releaseLock();
+      if (acquired) lock.releaseLock();
     } catch (error) {
       console.warn(
         "The script lock could not be released.",
@@ -246,6 +254,25 @@ function ensureHeaders(
     .setFontWeight("bold");
 
   sheet.setFrozenRows(1);
+}
+
+function reserveSession(sheet, packet) {
+  const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, canonicalJson(packet), Utilities.Charset.UTF_8)
+    .map(byte => (byte & 255).toString(16).padStart(2, "0")).join("");
+  const existing = findSessionRows(sheet, packet.session.id, "Packet Digest");
+  if (existing.length) {
+    if (existing.length !== 1 || existing[0] !== digest)
+      throw new Error("Session payload conflict.");
+    return;
+  }
+  appendMappedRow(sheet, { "Session ID": packet.session.id, "Packet Digest": digest });
+}
+
+function canonicalJson(value) {
+  if (Array.isArray(value)) return "[" + value.map(canonicalJson).join(",") + "]";
+  if (value !== null && typeof value === "object")
+    return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + canonicalJson(value[key])).join(",") + "}";
+  return JSON.stringify(value);
 }
 
 function findSessionRows(sheet, sessionId, keyHeader) {
@@ -588,44 +615,79 @@ function asCellValue(value) {
 }
 
 function validatePacket(packet) {
-  if (
-    !packet ||
-    typeof packet !== "object"
-  ) {
-    throw new Error(
-      "The result packet is invalid."
-    );
-  }
+  const fail = message => { throw new Error(message); };
+  const text = (value, limit = 1000) =>
+    typeof value === "string" && value.trim().length > 0 && value.length <= limit;
+  const count = value => Number.isSafeInteger(value) && value >= 0;
+  const marks = value => typeof value === "number" && Number.isFinite(value) && value >= 0;
+  const percent = (earned, available) => available ? Math.round(100 * earned / available) : 0;
+  if (!packet || typeof packet !== "object" || Array.isArray(packet)) fail("Invalid result packet.");
+  if (!text(packet.session?.id, 100) || !/^SB3K-\d{8}-[A-Z0-9]{1,40}$/.test(packet.session.id))
+    fail("Invalid session ID.");
+  if (!text(packet.activity?.id, 200)) fail("Invalid activity ID.");
+  const student = packet.student;
+  if (!student || ![student.studentId, student.name, student.className].every(v => typeof v === "string" && v.length <= 200))
+    fail("Invalid student details.");
+  if (student.identificationMethod === "studentId" ? !text(student.studentId, 200) :
+      student.identificationMethod !== "nameAndClass" || !text(student.name, 200) || !text(student.className, 200))
+    fail("Missing student identification.");
+  if (packet.activity.mode === "homework" && !/^\d{5}$/.test(student.studentId))
+    fail("Invalid homework student ID.");
 
-  if (typeof packet.session?.id !== "string" || !packet.session.id.trim()) {
-    throw new Error(
-      "The submission has no session ID."
-    );
-  }
+  const responses = packet.responses;
+  const curriculum = packet.curriculumResults;
+  if (!Array.isArray(responses) || responses.length < 1 || responses.length > 500 ||
+      !Array.isArray(curriculum) || curriculum.length > 500)
+    fail("Invalid submission detail rows.");
+  validateRowKeys(responses, "questionNumber");
+  validateRowKeys(responses, "questionId");
+  validateRowKeys(curriculum, "id");
 
-  if (!packet.activity?.id) {
-    throw new Error(
-      "The submission has no activity ID."
-    );
+  const calculated = new Map();
+  let earned = 0, available = 0, correct = 0;
+  for (const [index, row] of responses.entries()) {
+    if (row.questionNumber !== index + 1 || !text(row.questionId, 200) ||
+        row.sessionId !== packet.session.id || typeof row.isCorrect !== "boolean" ||
+        typeof row.selectedAnswer !== "string" || typeof row.correctAnswer !== "string" ||
+        row.isCorrect !== (row.selectedAnswer === row.correctAnswer) ||
+        !marks(row.marksAvailable) || row.marksAvailable <= 0 ||
+        row.marksAwarded !== (row.isCorrect ? row.marksAvailable : 0) ||
+        !Array.isArray(row.curriculum))
+      fail("Invalid question response.");
+    validateRowKeys(row.curriculum, "id");
+    earned += row.marksAwarded;
+    available += row.marksAvailable;
+    correct += Number(row.isCorrect);
+    for (const tag of row.curriculum) {
+      if (!text(tag.id, 200) || !text(tag.name, 1000)) fail("Invalid curriculum tag.");
+      const result = calculated.get(tag.id) || { name: tag.name, earned: 0, available: 0, correct: 0, total: 0 };
+      if (result.name !== tag.name) fail("Inconsistent curriculum name.");
+      result.earned += row.marksAwarded;
+      result.available += row.marksAvailable;
+      result.correct += Number(row.isCorrect);
+      result.total++;
+      calculated.set(tag.id, result);
+    }
   }
-
-  if (
-    packet.result?.score === undefined ||
-    packet.result?.totalMarks === undefined
-  ) {
-    throw new Error(
-      "The submission has no valid result."
-    );
+  const result = packet.result;
+  if (!result || !count(result.questionsAttempted) ||
+      result.questionsAttempted !== responses.length || result.questionsCorrect !== correct ||
+      result.questionsIncorrect !== responses.length - correct ||
+      result.score !== earned || result.totalMarks !== available ||
+      result.percentage !== percent(earned, available) ||
+      result.curriculumOutcomes !== calculated.size || curriculum.length !== calculated.size)
+    fail("Result totals do not match responses.");
+  for (const row of curriculum) {
+    const expected = calculated.get(row.id);
+    if (!expected || row.name !== expected.name || row.marksAwarded !== expected.earned ||
+        row.marksAvailable !== expected.available || row.correctQuestions !== expected.correct ||
+        row.totalQuestions !== expected.total || row.percentage !== percent(expected.earned, expected.available))
+      fail("Curriculum totals do not match responses.");
   }
-
-  validateRowKeys(packet.curriculumResults, "id");
-  validateRowKeys(packet.responses, "questionNumber");
 }
 
 function validateRowKeys(rows, field) {
-  if (rows === undefined) return;
   if (!Array.isArray(rows)) throw new Error("Invalid submission detail rows.");
-
   const keys = rows.map(row => String(row?.[field] ?? ""));
   if (keys.some(key => !key.trim()) || new Set(keys).size !== keys.length) {
     throw new Error("Missing or duplicate submission detail key.");
