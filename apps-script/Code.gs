@@ -85,7 +85,7 @@ function doGet() {
   return createJsonResponse({
     success: true,
     service: "SB3K Results Receiver",
-    version: "0.3.10",
+    version: "0.3.11",
     environment: PropertiesService.getScriptProperties().getProperty("SB3K_ENVIRONMENT") || "unconfigured",
     configured: Boolean(PropertiesService.getScriptProperties().getProperty("SB3K_SPREADSHEET_ID")),
     submissionProtocol: 1,
@@ -588,6 +588,15 @@ function appendMappedRows(sheet, records) {
   const firstRow = sheet.getLastRow() + 1;
   const missingRows = firstRow + rows.length - 1 - sheet.getMaxRows();
   if (missingRows > 0) sheet.insertRowsAfter(sheet.getMaxRows(), missingRows);
+  // Sheets may coerce text such as "00000" or "01/02" to numbers or dates.
+  // Apply plain-text formatting to new identity and answer cells before writing.
+  const textHeaders = new Set(["Student ID", "Student Name", "Class", "Selected Answer", "Correct Answer"]);
+  for (let index = 0; index < headers.length;) {
+    if (!textHeaders.has(headers[index])) { index++; continue; }
+    const start = index;
+    while (index < headers.length && textHeaders.has(headers[index])) index++;
+    sheet.getRange(firstRow, start + 1, rows.length, index - start).setNumberFormat("@");
+  }
   sheet.getRange(firstRow, 1, rows.length, width).setValues(rows);
 }
 

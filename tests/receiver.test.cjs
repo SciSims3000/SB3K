@@ -11,7 +11,7 @@ function mockReceiver(environment="production",targetId="synthetic-sheet"){
   const sheets = new Map();
   const state = {locked:false, failSheet:null, failLock:false};
   class Sheet {
-    constructor(name){this.name=name;this.rows=[];this.maxRows=1000;this.maxColumns=26}
+    constructor(name){this.name=name;this.rows=[];this.maxRows=1000;this.maxColumns=26;this.formats=new Map()}
     getLastColumn(){return Math.max(0,...this.rows.map(r=>r.length))}
     getLastRow(){return this.rows.length}
     getMaxRows(){return this.maxRows}
@@ -27,9 +27,10 @@ function mockReceiver(environment="production",targetId="synthetic-sheet"){
         getValue:()=>sheet.rows[row-1]?.[col-1]??'',
         setValues(values){
           if(state.failSheet===sheet.name && row>1){state.failSheet=null;throw Error('injected write failure')}
-          values.forEach((line,i)=>line.forEach((v,j)=>{(sheet.rows[row+i-1]??=[])[col+j-1]=v}));return this
+          values.forEach((line,i)=>line.forEach((v,j)=>{(sheet.rows[row+i-1]??=[])[col+j-1]=typeof v==="string"&&/^0[0-9]+$/.test(v)&&sheet.formats.get((row+i)+":"+(col+j))!=="@"?Number(v):v}));return this
         },
         setFontWeight(){return this},
+        setNumberFormat(format){for(let i=0;i<height;i++)for(let j=0;j<width;j++)sheet.formats.set((row+i)+":"+(col+j),format);return this},
         createTextFinder(value){return {matchEntireCell(){return this},matchCase(){return this},findAll(){return Array.from({length:height},(_,i)=>row+i).filter(r=>sheet.rows[r-1]?.[col-1]===value).map(r=>({getRow:()=>r}))}}}
       }
     }
@@ -173,4 +174,16 @@ test('staging rejects non-synthetic identity before writing',()=>{
 });
 test('staging accepts reserved anonymous homework test ID',()=>{
   const r=mockReceiver('staging'),p=packet(activities[0]);p.activity.mode='homework';p.student.name='';p.student.studentId='00000';assert.equal(r.post(p).saved,true)
+});
+
+test('leading-zero student IDs and numeric-looking answer strings remain text in every reporting sheet',()=>{
+  const r=mockReceiver('staging'),p=packet(activities[0]);p.student.studentId='01234';
+  // The first response is incorrect; its marks remain unchanged.
+  p.responses[0].selectedAnswer='00001';p.responses[0].correctAnswer='00002';
+  assert.equal(r.post(p).saved,true);
+  for(const name of ['Submissions','Question Responses','Curriculum Results']){
+    const s=r.sheets.get(name);const col=s.rows[0].indexOf('Student ID');
+    assert.equal(s.rows[1][col],'01234');assert.equal(s.formats.get('2:'+(col+1)),'@')
+  }
+  const s=r.sheets.get('Question Responses');assert.equal(s.rows[1][s.rows[0].indexOf('Selected Answer')],'00001');assert.equal(s.rows[1][s.rows[0].indexOf('Correct Answer')],'00002')
 });
