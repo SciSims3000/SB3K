@@ -83,7 +83,7 @@ const RESPONSE_HEADERS = [
 
 // The queue is an append-only intake journal. A row is never deleted or sorted.
 // Packet chunks are cleared only after all reporting rows have been flushed.
-const RECEIVER_VERSION = "0.3.15";
+const RECEIVER_VERSION = "0.3.16";
 const QUEUE_SHEET = "Submission Queue";
 const QUEUE_CHUNK_SIZE = 30000;
 const QUEUE_CHUNKS = 35;
@@ -825,7 +825,7 @@ function appendMappedRows(sheet, records, headers) {
   if (missingRows > 0) sheet.insertRowsAfter(sheet.getMaxRows(), missingRows);
   // Sheets may coerce text such as "00000" or "01/02" to numbers or dates.
   // Apply plain-text formatting to new identity and answer cells before writing.
-  const textHeaders = new Set(["Student ID", "Student Name", "Class", "Selected Answer", "Correct Answer"]);
+  const textHeaders = new Set(["Activity Version", "Student ID", "Student Name", "Class", "Selected Answer", "Correct Answer"]);
   for (let index = 0; index < headers.length;) {
     if (!textHeaders.has(headers[index])) { index++; continue; }
     const start = index;
