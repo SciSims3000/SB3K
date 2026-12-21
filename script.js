@@ -1,6 +1,6 @@
 // Stabilisation branch: no production receiver or credential is bundled.
 const RESULTS_ENDPOINT = window.SB3K_STAGING_CONFIG?.resultsEndpoint || "";
-const PLATFORM_VERSION = "0.4.12";
+const PLATFORM_VERSION = "0.4.13";
 const IDENTITY_PROTOCOL = "five-digit-v1";
 const validCode = value => typeof value === "string" && /^[0-9]{5}$/.test(value);
 const validClass = value => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9 ._&+\/-]{0,39}$/.test(value) && /[A-Za-z]/.test(value) && value === value.trim();
@@ -11,7 +11,7 @@ let revisionDifficulty = "standard";
 let revisionLength = "10";
 
 function supportsDifficulty() {
-    return REVISION_LEVELS.every(level =>
+    return activity.settings?.fixedQuestionSet !== true && REVISION_LEVELS.every(level =>
         activity.questions.some(question => question.difficulty === level));
 }
 
