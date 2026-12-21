@@ -2,7 +2,7 @@ const RESULTS_ENDPOINT =
     "https://script.google.com/macros/s/AKfycbyxn8eNICoQrmQei-WsbTm8HqE4WQFz-dX1eTmgkbp4eu5mhFZAWwL6NAMlvHbSUhqzOg/exec";
 
 const PLATFORM_VERSION =
-    "0.4.9";
+    "0.4.10";
 
 const REVISION_LEVELS = ["easy", "standard", "hard"];
 let revisionDifficulty = "standard";
@@ -27,6 +27,10 @@ let sessionCompletedAt = "";
 let finalResultPacket = null;
 let submissionInProgress = false;
 let submissionConfirmed = false;
+let submissionReportingPending = false;
+let submissionRetryTimer = null;
+let automaticRetryCount = 0;
+const MAX_AUTOMATIC_RETRIES = 4;
 const LEGACY_SESSION_KEY = "sb3k-session-v1";
 const DEFAULT_ACTIVITY_ID = "demo-science-7-1";
 const activityParams = new URLSearchParams(location.search);
@@ -331,6 +335,9 @@ function createNewSession() {
     finalResultPacket = null;
     submissionInProgress = false;
     submissionConfirmed = false;
+    submissionReportingPending = false;
+    automaticRetryCount = 0;
+    cancelSubmissionRetry();
 
     console.log(
         "Session started:",
@@ -370,6 +377,7 @@ function saveSession() {
             studentResponses,
             finalResultPacket,
             submissionConfirmed,
+            submissionReportingPending,
             homeworkKey,
             revisionDifficulty,
             revisionLength
@@ -419,6 +427,7 @@ function restoreSession(persistentKey) {
         score, sessionId, sessionStartedAt, sessionCompletedAt,
         studentResponses, finalResultPacket, submissionConfirmed
     } = saved);
+    submissionReportingPending = saved.submissionReportingPending === true;
     homeworkKey = saved.homeworkKey ?? persistentKey;
     revisionDifficulty = saved.revisionDifficulty ?? "standard";
     revisionLength = saved.revisionLength ?? "10";
@@ -1188,23 +1197,45 @@ window.addEventListener("online", () => {
     if (submissionInProgress) {
         retryAfterReconnect = true;
     } else {
-        submitResultPacket(finalResultPacket);
+        scheduleSubmissionRetry(finalResultPacket);
     }
 });
 
+function cancelSubmissionRetry() {
+    if (submissionRetryTimer !== null) window.clearTimeout(submissionRetryTimer);
+    submissionRetryTimer = null;
+}
+
+function scheduleSubmissionRetry(packet) {
+    if (automaticRetryCount >= MAX_AUTOMATIC_RETRIES || submissionConfirmed ||
+        submissionRetryTimer !== null || navigator.onLine === false) return false;
+    const delay = Math.round(3000 * 2 ** automaticRetryCount * (1 + Math.random()));
+    automaticRetryCount++;
+    submissionRetryTimer = window.setTimeout(() => {
+        submissionRetryTimer = null;
+        if (finalResultPacket === packet && !submissionConfirmed)
+            submitResultPacket(packet);
+    }, delay);
+    return true;
+}
+
 function showSubmissionConfirmed() {
+    cancelSubmissionRetry();
     document.getElementById("tryAgainButton").disabled = false;
     document.getElementById("returnStartButton").disabled = false;
     setSubmissionStatus(
         "success",
-        "Results sent",
-        "Your results have been saved to Google Sheets."
+        submissionReportingPending ? "Results received" : "Results sent",
+        submissionReportingPending
+            ? "Your results have been safely received. Teacher reports will update shortly."
+            : "Your results have been saved to Google Sheets."
     );
 }
 
 async function submitResultPacket(packet) {
     if (submissionInProgress || submissionConfirmed || !packet) return;
 
+    cancelSubmissionRetry();
     submissionInProgress = true;
     const retryButton = document.getElementById("retrySubmissionButton");
     retryButton.classList.add("hidden");
@@ -1223,7 +1254,9 @@ async function submitResultPacket(packet) {
             cache: "no-store",
             signal: AbortSignal.timeout(10000)
         });
-        if (!readiness.ok || (await readiness.json()).submissionProtocol !== 1) {
+        const health = await readiness.json();
+        const protocol = health.submissionProtocol;
+        if (!readiness.ok || ![1, 2].includes(protocol) || (protocol === 2 && !health.queueReady)) {
             throw new Error("Acknowledged submissions are unavailable");
         }
 
@@ -1236,29 +1269,30 @@ async function submitResultPacket(packet) {
         if (!response.ok) throw new Error("Submission response failed");
 
         const receipt = await response.json();
-        if (receipt.saved !== true || receipt.sessionId !== packet.session.id) {
+        if (receipt.saved !== true || receipt.sessionId !== packet.session.id ||
+            (protocol === 2 && receipt.queueAccepted !== true)) {
             throw new Error("Submission was not acknowledged");
         }
 
+        submissionReportingPending = receipt.reportingPending === true;
         submissionConfirmed = true;
         saveSession();
         showSubmissionConfirmed();
     } catch {
-        setSubmissionStatus(
-            "error",
-            "Results not yet confirmed",
-            saved === "browser"
+        const retryScheduled = scheduleSubmissionRetry(packet);
+        const recovery = saved === "browser"
                 ? "Results are saved in this browser. Retry now, or reopen this activity and enter the same student details."
                 : saved
                 ? "Your results are saved in this tab. Try sending again before closing it."
-                : "Keep this page open and try sending again. Browser storage is unavailable."
-        );
+                : "Keep this page open and try sending again. Browser storage is unavailable.";
+        setSubmissionStatus("error", "Results not yet confirmed", recovery +
+            (retryScheduled ? " Automatic retry scheduled; keep this page open." : ""));
         retryButton.classList.remove("hidden");
     } finally {
         submissionInProgress = false;
         if (retryAfterReconnect) {
             retryAfterReconnect = false;
-            if (!submissionConfirmed) submitResultPacket(packet);
+            if (!submissionConfirmed) scheduleSubmissionRetry(packet);
         }
     }
 }
@@ -1940,3 +1974,4 @@ function escapeHtml(value) {
 
     return element.innerHTML;
 }
+
