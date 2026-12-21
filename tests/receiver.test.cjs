@@ -439,3 +439,12 @@ test('assignment link to actual player, queued reports and exact-version homewor
   assert.deepEqual(completion.rows.filter(r=>!r.complete).map(r=>r.id),['00000','00003','00004']);
   assert.equal(project().meta.completed,4);assert.equal(project().meta.pending,0);
 });
+
+test('fixed generated question set bypasses adaptive difficulty and sends all selected answers',async()=>{
+  const a=structuredClone(activities.find(a=>a.questions.some(q=>q.difficulty==='easy')&&a.questions.some(q=>q.difficulty==='standard')&&a.questions.some(q=>q.difficulty==='hard')));
+  a.questions=['easy','standard','hard'].flatMap(d=>a.questions.filter(q=>q.difficulty===d).slice(0,4));
+  a.settings.fixedQuestionSet=true;
+  const r=mockReceiver('staging'),c=clientHarness(r,a);await c.begin();
+  assert.equal(c.run('supportsDifficulty()'),false);assert.equal(await c.finish(),12);
+  assert.equal(c.sent[0].responses.length,12);assert.equal(c.run('submissionConfirmed'),true);
+});
