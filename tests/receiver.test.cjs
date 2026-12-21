@@ -9,7 +9,9 @@ const manifest = JSON.parse(readFileSync('activities/manifest.json','utf8'));
 const activities = manifest.activities.map(a=>JSON.parse(readFileSync(a.path,'utf8')));
 function mockReceiver(environment="production",targetId="synthetic-sheet"){
   const sheets = new Map();
-  const state = {locked:false, failSheet:null, failLock:false};
+  const state = {locked:false, workerLocked:false, failSheet:null, failLock:false, failFlush:false};
+  const props={SB3K_ENVIRONMENT:environment,SB3K_SPREADSHEET_ID:targetId};
+  const triggers=[];
   class Sheet {
     constructor(name){this.name=name;this.rows=[];this.maxRows=1000;this.maxColumns=26;this.formats=new Map()}
     getLastColumn(){return Math.max(0,...this.rows.map(r=>r.length))}
@@ -38,14 +40,18 @@ function mockReceiver(environment="production",targetId="synthetic-sheet"){
   const ss={getSheetByName:n=>sheets.get(n),insertSheet:n=>{const s=new Sheet(n);sheets.set(n,s);return s}};
   const context=vm.createContext({
     console:{error(){},warn(){}},
-    SpreadsheetApp:{openById:id=>{assert.equal(id,targetId);return ss},flush(){}},
-    PropertiesService:{getScriptProperties:()=>({getProperty:key=>({SB3K_ENVIRONMENT:environment,SB3K_SPREADSHEET_ID:targetId})[key]??null})},
-    LockService:{getScriptLock:()=>({waitLock(){if(state.failLock||state.locked)throw Error('busy');state.locked=true},releaseLock(){state.locked=false}})},
+    SpreadsheetApp:{openById:id=>{assert.equal(id,targetId);return ss},flush(){if(state.failFlush){state.failFlush=false;throw Error("injected uncertain flush")}}},
+    PropertiesService:{getScriptProperties:()=>({getProperty:key=>props[key]??null,setProperty:(k,v)=>{props[k]=v}})},
+    ScriptApp:{getProjectTriggers:()=>triggers,newTrigger:name=>({timeBased(){return this},everyMinutes(){return this},create(){const t={getHandlerFunction:()=>name,getUniqueId:()=>"owner-trigger"};triggers.push(t);return t}})},
+    LockService:{getScriptLock:()=>({waitLock(){if(state.failLock||state.locked)throw Error('busy');state.locked=true},releaseLock(){state.locked=false}}),getUserLock:()=>({tryLock(){if(state.workerLocked)return false;state.workerLocked=true;return true},releaseLock(){state.workerLocked=false}})},
     ContentService:{MimeType:{JSON:'json'},createTextOutput:value=>({setMimeType(){return value}})},
     Utilities:{DigestAlgorithm:{SHA_256:'sha256'},Charset:{UTF_8:'utf8'},computeDigest:(_,value)=>Array.from(crypto.createHash('sha256').update(value).digest())}
   });
   vm.runInContext(source,context);
-  return {state,sheets,post:packet=>JSON.parse(context.doPost({postData:{contents:JSON.stringify(packet)}})),get:()=>JSON.parse(context.doGet()),count:name=>(sheets.get(name)?.getLastRow()??1)-1};
+  const process=()=>context.processSubmissionQueue();
+  if(targetId){context.setupQueueWorker();process()}
+  const enqueue=packet=>JSON.parse(context.doPost({postData:{contents:JSON.stringify(packet)}}));
+  return {state,sheets,props,triggers,context,enqueue,process,post:packet=>{const ack=enqueue(packet);if(ack.saved)process();return ack},get:()=>JSON.parse(context.doGet()),count:name=>(sheets.get(name)?.getLastRow()??1)-1};
 }
 function packet(activity, index=1){
   const id='SB3K-20261221-'+index.toString(16).padStart(24,'0').toUpperCase();
@@ -65,7 +71,7 @@ function packet(activity, index=1){
 test('all seven activities and 506 questions produce accepted packets',()=>{
   const r=mockReceiver();let total=0;
   activities.forEach((a,i)=>{const p=packet(a,i+1);total+=p.responses.length;assert.equal(r.post(p).saved,true,a.activityId)});
-  assert.equal(total,506);assert.equal(r.count('Submissions'),7);assert.equal(r.count('Question Responses'),506);assert.equal(r.get().submissionProtocol,1)
+  assert.equal(total,506);assert.equal(r.count('Submissions'),7);assert.equal(r.count('Question Responses'),506);assert.equal(r.get().submissionProtocol,2)
 });
 test('identical retries, including reordered object keys, are idempotent',()=>{
   const r=mockReceiver(),p=packet(activities[0]);
@@ -74,19 +80,19 @@ test('identical retries, including reordered object keys, are idempotent',()=>{
 });
 for(const sheet of ['Curriculum Results','Question Responses','Submissions'])test('recover interrupted '+sheet+' write',()=>{
   const r=mockReceiver(),p=packet(activities[0]);r.state.failSheet=sheet;
-  assert.equal(r.post(p).success,false);assert.equal(r.post(p).saved,true);assert.equal(r.count('Submissions'),1);assert.equal(r.count('Question Responses'),p.responses.length);assert.equal(r.count('Curriculum Results'),p.curriculumResults.length)
+  assert.equal(r.enqueue(p).saved,true);assert.equal(r.process().failed,1);assert.equal(r.post(p).saved,true);assert.equal(r.count('Submissions'),1);assert.equal(r.count('Question Responses'),p.responses.length);assert.equal(r.count('Curriculum Results'),p.curriculumResults.length)
 });
 test('changed payload cannot write under a reserved session, including after interruption',()=>{
   const r=mockReceiver(),p=packet(activities[0]);r.state.failSheet='Question Responses';
-  assert.equal(r.post(p).success,false);const altered=structuredClone(p);altered.student.name='Other Synthetic';
+  assert.equal(r.enqueue(p).saved,true);assert.equal(r.process().failed,1);const altered=structuredClone(p);altered.student.name='Other Synthetic';
   assert.equal(r.post(altered).success,false);assert.equal(r.count('Submissions'),0);assert.equal(r.post(p).saved,true);assert.equal(r.post(altered).success,false)
 });
 for(const [label,mutate] of [
   ['missing responses',p=>delete p.responses],['forged score',p=>p.result.score++],['duplicate question',p=>p.responses[1].questionId=p.responses[0].questionId],['mismatched session',p=>p.responses[0].sessionId='wrong'],['wrong curriculum totals',p=>p.curriculumResults[0].percentage++],['invalid homework ID',p=>{p.activity.mode='homework';p.student.studentId='123'}],['missing identity',p=>p.student.studentId=''],['incorrect marking',p=>p.responses[0].isCorrect=true]
 ])test('reject '+label+' before any writes',()=>{
-  const r=mockReceiver(),p=packet(activities[0]);mutate(p);assert.equal(r.post(p).success,false);assert.equal(r.sheets.size,0)
+  const r=mockReceiver(),p=packet(activities[0]);mutate(p);assert.equal(r.post(p).success,false);assert.equal(r.count("Submission Queue"),0);assert.equal(r.count("Submissions"),0)
 });
-test('lock failure can be retried',()=>{const r=mockReceiver(),p=packet(activities[0]);r.state.failLock=true;assert.equal(r.post(p).success,false);assert.equal(r.sheets.size,0);r.state.failLock=false;assert.equal(r.post(p).saved,true)});
+test('lock failure can be retried',()=>{const r=mockReceiver(),p=packet(activities[0]);r.state.failLock=true;assert.equal(r.post(p).success,false);assert.equal(r.count("Submission Queue"),0);assert.equal(r.count("Submissions"),0);r.state.failLock=false;assert.equal(r.post(p).saved,true)});
 test('formula-like text is escaped',()=>{const r=mockReceiver(),p=packet(activities[0]);p.student.name='=1+1';assert.equal(r.post(p).saved,true);const s=r.sheets.get('Submissions');assert.equal(s.rows[1][s.rows[0].indexOf('Student Name')],"'=1+1")});
 
 test('fresh 26-column sheet expands for the 32-column submissions schema',()=>{
@@ -117,8 +123,9 @@ function clientHarness(receiver, activity, {homework=false, ackLoss=false, store
   }
   const get=id=>{if(!elements.has(id))elements.set(id,element());return elements.get(id)};
   const doc={getElementById:get,querySelector:()=>null,querySelectorAll:()=>[],createElement:element,createTextNode:element};
-  const state={ackLoss,protocol:1};
-  const context=vm.createContext({document:doc,window:{screen:{width:1280,height:800},addEventListener:(n,fn)=>listeners.set(n,fn),setTimeout},
+  const state={ackLoss,protocol:2};
+  const timers=new Map();let timerId=0;
+  const context=vm.createContext({document:doc,window:{screen:{width:1280,height:800},addEventListener:(n,fn)=>listeners.set(n,fn),setTimeout:(fn,ms)=>{const id=++timerId;timers.set(id,{fn,ms});return id},clearTimeout:id=>timers.delete(id)},
     location:{search:'?activity='+activity.activityId+(homework?'&mode=homework&class=TEST':''),href:'https://example.invalid/'},
     navigator:{userAgent:'Chrome/Test',platform:'Synthetic'},crypto:crypto.webcrypto,TextEncoder,URLSearchParams,URL,AbortSignal,structuredClone,
     sessionStorage:storage(tab),localStorage:storage(browser),console:{log(){},error(){}},
@@ -135,7 +142,7 @@ function clientHarness(receiver, activity, {homework=false, ackLoss=false, store
     }});
   vm.runInContext(readFileSync('script.js','utf8'),context);
   const run=code=>vm.runInContext(code,context);
-  return {state,tab,browser,run,get,sent,async settle(){await new Promise(resolve=>setImmediate(resolve))},async begin(){
+  return {state,tab,browser,run,get,sent,timers,async settle(){await new Promise(resolve=>setImmediate(resolve))},async begin(){
     await this.settle();get('studentId').value='01234';get('studentName').value='Synthetic Client';get('studentClass').value='TEST';get('revisionDifficulty').value=difficulty;get('revisionLength').value=length;
     await run('startActivity()');
   },async finish(){
@@ -157,7 +164,7 @@ test('real client retries a lost acknowledgement without duplicate rows',async()
 });
 test('real client refuses to send when the receiver protocol is unavailable',async()=>{
   const r=mockReceiver(),c=clientHarness(r,activities[0]);c.state.protocol=0;await c.begin();await c.finish();
-  assert.equal(c.sent.length,0);assert.equal(c.run('submissionConfirmed'),false);c.state.protocol=1;await c.run('submitResultPacket(finalResultPacket)');assert.equal(c.run('submissionConfirmed'),true)
+  assert.equal(c.sent.length,0);assert.equal(c.run('submissionConfirmed'),false);c.state.protocol=2;await c.run('submitResultPacket(finalResultPacket)');assert.equal(c.run('submissionConfirmed'),true)
 });
 test('real client resumes a pending result after new-tab recovery',async()=>{
   const r=mockReceiver(),c=clientHarness(r,activities[0],{homework:true,ackLoss:true});await c.begin();const n=await c.finish();
@@ -166,10 +173,10 @@ test('real client resumes a pending result after new-tab recovery',async()=>{
 });
 
 test('unconfigured web app refuses to write',()=>{
-  const r=mockReceiver('staging','');assert.equal(r.post(packet(activities[0])).success,false);assert.equal(r.sheets.size,0);assert.equal(r.get().configured,false)
+  const r=mockReceiver('staging','');assert.equal(r.post(packet(activities[0])).success,false);assert.equal(r.count("Submission Queue"),0);assert.equal(r.count("Submissions"),0);assert.equal(r.get().configured,false)
 });
 test('staging rejects non-synthetic identity before writing',()=>{
-  const r=mockReceiver('staging'),p=packet(activities[0]);p.student.name='Not Synthetic';assert.equal(r.post(p).success,false);assert.equal(r.sheets.size,0);assert.equal(r.get().environment,'staging');
+  const r=mockReceiver('staging'),p=packet(activities[0]);p.student.name='Not Synthetic';assert.equal(r.post(p).success,false);assert.equal(r.count("Submission Queue"),0);assert.equal(r.count("Submissions"),0);assert.equal(r.get().environment,'staging');
   p.student.name='Synthetic Student';assert.equal(r.post(p).saved,true)
 });
 test('staging accepts reserved anonymous homework test ID',()=>{
@@ -186,4 +193,109 @@ test('leading-zero student IDs and numeric-looking answer strings remain text in
     assert.equal(s.rows[1][col],'01234');assert.equal(s.formats.get('2:'+(col+1)),'@')
   }
   const s=r.sheets.get('Question Responses');assert.equal(s.rows[1][s.rows[0].indexOf('Selected Answer')],'00001');assert.equal(s.rows[1][s.rows[0].indexOf('Correct Answer')],'00002')
+});
+
+test('durable intake acknowledges before reporting; worker lock does not block intake',()=>{
+  const r=mockReceiver('staging'),p=packet(activities[0]);
+  r.state.workerLocked=true;
+  const ack=r.enqueue(p);assert.equal(ack.saved,true);assert.equal(ack.queueAccepted,true);assert.equal(ack.reportingPending,true);
+  assert.equal(r.count('Submission Queue'),1);assert.equal(r.count('Submissions'),0);
+  assert.equal(r.process().busy,true);r.state.workerLocked=false;
+  assert.equal(r.process().processed,1);
+  assert.equal(r.count('Submissions'),1);assert.equal(r.count('Question Responses'),10);
+  const row=r.sheets.get('Submission Queue').rows[1];assert.equal(row[2],'DONE');assert.ok(row.slice(7).every(v=>v===''));
+  assert.equal(r.enqueue(p).reportingPending,false);assert.equal(r.count('Submission Queue'),1)
+});
+test('30 distinct queued packets drain in bounded batches, retaining exactly one report each',()=>{
+  const r=mockReceiver('staging');
+  for(let i=1;i<=30;i++)assert.equal(r.enqueue(packet(activities[0],i)).saved,true);
+  assert.equal(r.count('Submission Queue'),30);assert.equal(r.count('Submissions'),0);
+  assert.equal(r.process().processed,20);assert.equal(r.process().processed,10);
+  assert.equal(r.count('Submissions'),30);assert.equal(r.count('Curriculum Results'),150);
+  assert.equal(r.count('Question Responses'),300);assert.equal(r.count('Submission Receipts'),30);
+  assert.equal(r.process().processed,0)
+});
+test('identical retry is accepted both before and after processing; changed packet never acknowledged',()=>{
+  const r=mockReceiver('staging'),p=packet(activities[0]);assert.equal(r.enqueue(p).saved,true);
+  assert.equal(r.enqueue(p).reportingPending,true);
+  const other=structuredClone(p);other.student.name='Synthetic Changed';
+  assert.equal(r.enqueue(other).success,false);assert.equal(r.process().processed,1);
+  assert.equal(r.enqueue(p).reportingPending,false);assert.equal(r.enqueue(other).success,false);
+  assert.equal(r.count('Submission Queue'),1);assert.equal(r.count('Submissions'),1)
+});
+test('intake write failure never acknowledged; uncertain flush recovered idempotently',()=>{
+  const r=mockReceiver('staging'),p=packet(activities[0]);r.state.failSheet='Submission Queue';
+  assert.equal(r.enqueue(p).success,false);assert.equal(r.count('Submission Queue'),0);
+  r.state.failFlush=true;assert.equal(r.enqueue(p).success,false);assert.equal(r.count('Submission Queue'),1);
+  assert.equal(r.enqueue(p).saved,true);assert.equal(r.process().processed,1);assert.equal(r.count('Submission Queue'),1)
+});
+test('stale worker heartbeat and missing trigger fail closed',()=>{
+  const r=mockReceiver('staging'),p=packet(activities[0]);r.props.SB3K_QUEUE_HEARTBEAT=String(Date.now()-600000);
+  assert.equal(r.get().queueReady,false);assert.equal(r.enqueue(p).success,false);
+  r.process();assert.equal(r.get().queueReady,true);delete r.props.SB3K_QUEUE_TRIGGER_ID;
+  assert.equal(r.get().queueReady,false);assert.equal(r.enqueue(p).success,false);assert.equal(r.count('Submission Queue'),0)
+});
+test('worker failure retains packet; fresh packets are prioritised on next pass',()=>{
+  const r=mockReceiver('staging'),p=packet(activities[0]);assert.equal(r.enqueue(p).saved,true);
+  r.state.failSheet='Question Responses';assert.equal(r.process().failed,1);
+  const row=r.sheets.get('Submission Queue').rows[1];assert.equal(row[2],'PENDING');assert.equal(row[5],1);assert.ok(row[7].startsWith('~'));
+  assert.equal(r.enqueue(packet(activities[0],2)).saved,true);assert.equal(r.process().processed,2);
+  const rows=r.sheets.get('Submissions').rows;assert.equal(rows[1][1],packet(activities[0],2).session.id);assert.equal(rows[2][1],p.session.id)
+});
+test('queued payload tampering is not materialised or cleared',()=>{
+  const r=mockReceiver('staging'),p=packet(activities[0]);assert.equal(r.enqueue(p).saved,true);
+  const row=r.sheets.get('Submission Queue').rows[1];row[7]=row[7].replace('Synthetic Test','Synthetic Altered');
+  assert.equal(r.process().failed,1);assert.equal(r.count('Submissions'),0);assert.equal(row[2],'PENDING');assert.ok(row[7].includes('Altered'))
+});
+test('large Unicode payload round-trips through bounded text chunks',()=>{
+  const r=mockReceiver('staging'),p=packet(activities[0]);p.responses[0].questionText='x'.repeat(29999)+'🚀'.repeat(32000);
+  assert.equal(r.enqueue(p).saved,true);const row=r.sheets.get('Submission Queue').rows[1];
+  assert.ok(row.slice(7).every(v=>v.length<=30001));
+  assert.equal(r.process().processed,1);const responses=r.sheets.get('Question Responses').rows;
+  assert.equal(responses[1][responses[0].indexOf('Question Text')],p.responses[0].questionText)
+});
+test('legacy receipt conflict rejected before queue acknowledgement',()=>{
+  const r=mockReceiver('staging'),p=packet(activities[0]);assert.equal(r.post(p).saved,true);
+  // Model previously materialised protocol 1 receipt without a queue row.
+  r.sheets.get('Submission Queue').rows.length=1;
+  const changed=structuredClone(p);changed.student.name='Synthetic Changed';
+  assert.equal(r.enqueue(changed).success,false);assert.equal(r.count('Submission Queue'),0);
+  assert.equal(r.enqueue(p).saved,true);assert.equal(r.process().processed,1);assert.equal(r.count('Submissions'),1)
+});
+test('owner trigger setup is idempotent and mismatched trigger event rejected',()=>{
+  const r=mockReceiver('staging');r.context.setupQueueWorker();assert.equal(r.triggers.length,1);
+  assert.throws(()=>r.context.processSubmissionQueue({triggerUid:'other'}),/Unregistered/);
+  assert.equal(r.context.processSubmissionQueue({triggerUid:'owner-trigger'}).processed,0)
+});
+test('client distinguishes durable queue receipt from completed reporting and preserves on reload',async()=>{
+  const r=mockReceiver('staging');r.post=r.enqueue;
+  const c=clientHarness(r,activities[0]);await c.begin();await c.finish();
+  assert.equal(c.run('submissionConfirmed'),true);assert.equal(c.run('submissionReportingPending'),true);
+  assert.equal(c.get('submissionStatusTitle').textContent,'Results received');assert.equal(r.count('Submissions'),0);
+  const fresh=clientHarness(r,activities[0],{stored:c.tab});await fresh.settle();
+  assert.equal(fresh.get('submissionStatusTitle').textContent,'Results received');assert.equal(fresh.sent.length,0);
+  assert.equal(r.process().processed,1)
+});
+test('client schedules bounded jittered retries with the identical packet',async()=>{
+  const r=mockReceiver(),c=clientHarness(r,activities[0]);r.state.failLock=true;await c.begin();await c.finish();
+  const first=c.sent[0];assert.equal(c.run('automaticRetryCount'),1);
+  for(let i=0;i<4;i++){
+    const retry=c.timers.get(c.run('submissionRetryTimer'));assert.ok(retry);
+    assert.ok(retry.ms>=3000*2**i&&retry.ms<=6000*2**i);
+    retry.fn();await c.settle();
+  }
+  assert.equal(c.run('automaticRetryCount'),4);assert.equal(c.run('submissionRetryTimer'),null);
+  assert.equal(c.sent.length,5);for(const p of c.sent)assert.deepEqual(p,first);
+  r.state.failLock=false;await c.run('submitResultPacket(finalResultPacket)');assert.equal(c.run('submissionConfirmed'),true);
+  assert.equal(r.count('Submissions'),1)
+});
+test('client will not POST when protocol 2 queue is unready',async()=>{
+  const r=mockReceiver();r.props.SB3K_QUEUE_HEARTBEAT='0';
+  const c=clientHarness(r,activities[0]);await c.begin();await c.finish();assert.equal(c.sent.length,0);
+  assert.equal(c.run('submissionConfirmed'),false);r.process();await c.run('submitResultPacket(finalResultPacket)');assert.equal(c.run('submissionConfirmed'),true)
+});
+test('protocol 1 acknowledged receiver is still supported during transition',async()=>{
+  const r=mockReceiver(),post=r.post;r.post=p=>{const result=post(p);return {saved:result.saved,sessionId:result.sessionId}};
+  const c=clientHarness(r,activities[0]);c.state.protocol=1;await c.begin();await c.finish();
+  assert.equal(c.run('submissionConfirmed'),true);assert.equal(c.get('submissionStatusTitle').textContent,'Results sent')
 });
