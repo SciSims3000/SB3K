@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en-AU">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Teacher dashboard | StudyBuddy 3000</title>
+<link rel="stylesheet" href="dashboard.css"></head>
+<body>
+<header class="top"><div class="brand"><span class="mark">SB</span><div>StudyBuddy 3000<small>Teacher workspace</small></div></div><span class="demo">Synthetic demo · no real student data</span></header>
+<main>
+<div class="intro"><div><h1>Learning overview</h1><p>Find the concepts to revisit, compare classes and inspect responses.</p></div><button id="export" class="outline">↓ Export filtered attempts (.csv)</button></div>
+<section class="filters" aria-label="Report filters">
+<label>Activity<select id="activity"></select></label><label>Class<select id="class"></select></label><label>Mode<select id="mode"></select></label><label>Attempts<select id="attempts"><option value="latest">Latest per student / activity / mode</option><option value="all">All completed attempts</option></select></label><button id="reset" class="plain">Reset filters</button>
+</section>
+<p id="scope" class="scope" role="status"></p>
+<div id="metrics" class="metrics"></div>
+<div class="panels"><section class="panel concepts"><div class="panel-title"><h2>Curriculum understanding</h2><span>Lowest first</span></div><div id="concepts"></div><p class="note">Marks earned ÷ marks available for each tag. Questions with multiple tags contribute to each relevant concept.</p></section>
+<section class="panel"><div class="panel-title"><h2>Class comparison</h2><span>Selected activity</span></div><div id="classes"></div><div class="callout" id="focus"></div></section></div>
+<section class="panel"><div class="panel-title"><div><h2>Questions to revisit</h2><p>Lowest percentage first. Inspect common incorrect answers before deciding what to reteach.</p></div></div><div class="scroll"><table><thead><tr><th>Question</th><th>Marks earned</th><th>Incorrect</th><th>Most common incorrect answer</th><th></th></tr></thead><tbody id="questions"></tbody></table></div></section>
+<section class="panel"><div class="panel-title"><div><h2>Student results</h2><p>One row per student and class. Select a student to inspect their included attempts.</p></div><label class="search"><span>Find a student</span><input id="search" type="search" placeholder="Name or ID"></label></div><div class="scroll"><table><thead><tr><th>Student</th><th>Class</th><th>Attempts</th><th>Marks earned</th><th>Last submitted</th><th></th></tr></thead><tbody id="students"></tbody></table></div><p id="studentCount" class="note"></p></section>
+<footer>SB3K teacher dashboard prototype v0.1 · Synthetic data only. No live reporting connection, student roster or authentication.</footer>
+</main><dialog id="detail"><div class="dialog-head"><h2 id="detailTitle"></h2><button id="close" class="outline">Close</button></div><div id="detailBody"></div></dialog>
+<script src="analytics.js"></script><script src="demo-fixtures.js"></script><script src="dashboard.js"></script>
+</body></html>
