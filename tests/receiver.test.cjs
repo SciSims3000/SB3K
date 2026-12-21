@@ -32,7 +32,7 @@ function mockReceiver(environment="production",targetId="synthetic-sheet"){
         setValues(values){
           if(state.failSheet===sheet.name && row>1){state.failSheet=null;throw Error('injected write failure')}
           state.writes.push({sheet:sheet.name,row,height});
-          values.forEach((line,i)=>line.forEach((v,j)=>{(sheet.rows[row+i-1]??=[])[col+j-1]=typeof v==="string"&&/^0[0-9]+$/.test(v)&&sheet.formats.get((row+i)+":"+(col+j))!=="@"?Number(v):v}));return this
+          values.forEach((line,i)=>line.forEach((v,j)=>{(sheet.rows[row+i-1]??=[])[col+j-1]=typeof v==="string"&&/^(?:0[0-9]+|[0-9]+\.[0-9]+)$/.test(v)&&sheet.formats.get((row+i)+":"+(col+j))!=="@"?Number(v):v}));return this
         },
         setFontWeight(){return this},
         setNumberFormat(format){for(let i=0;i<height;i++)for(let j=0;j<width;j++)sheet.formats.set((row+i)+":"+(col+j),format);return this},
@@ -113,7 +113,7 @@ test('schema expansion preserves a blank column and existing data',()=>{
 
 // Exercise the unmodified production client in a minimal browser double. No HTTP
 // request can reach the live endpoint: all fetches are intercepted here.
-function clientHarness(receiver, activity, {homework=false, ackLoss=false, stored, local, difficulty='progressive', length='10'}={}) {
+function clientHarness(receiver, activity, {homework=false, ackLoss=false, stored, local, difficulty='progressive', length='10', studentCode='00012', assignmentURL}={}) {
   const elements=new Map(), listeners=new Map(), sent=[];
   const storage=map=>({getItem:key=>map.get(key)??null,setItem:(key,value)=>map.set(key,value),removeItem:key=>map.delete(key)});
   const tab=stored??new Map(), browser=local??new Map();
@@ -129,7 +129,7 @@ function clientHarness(receiver, activity, {homework=false, ackLoss=false, store
   const state={ackLoss,protocol:2};
   const timers=new Map();let timerId=0;
   const context=vm.createContext({document:doc,window:{SB3K_STAGING_CONFIG:{resultsEndpoint:'https://script.google.com/macros/s/synthetic/exec'},screen:{width:1280,height:800},addEventListener:(n,fn)=>listeners.set(n,fn),setTimeout:(fn,ms)=>{const id=++timerId;timers.set(id,{fn,ms});return id},clearTimeout:id=>timers.delete(id)},
-    location:{search:'?activity='+activity.activityId+(homework?'&mode=homework&class=TEST':''),href:'https://example.invalid/'},
+    location:{search:assignmentURL?new URL(assignmentURL).search:'?activity='+activity.activityId+(homework?'&mode=homework&class=TEST':''),href:assignmentURL||'https://example.invalid/'},
     navigator:{userAgent:'Chrome/Test',platform:'Synthetic'},crypto:crypto.webcrypto,TextEncoder,URLSearchParams,URL,AbortSignal,structuredClone,
     sessionStorage:storage(tab),localStorage:storage(browser),console:{log(){},error(){}},
     fetch:async (url,options)=>{
@@ -146,7 +146,7 @@ function clientHarness(receiver, activity, {homework=false, ackLoss=false, store
   vm.runInContext(readFileSync('script.js','utf8'),context);
   const run=code=>vm.runInContext(code,context);
   return {state,tab,browser,run,get,sent,timers,async settle(){await new Promise(resolve=>setImmediate(resolve))},async begin(){
-    await this.settle();get('studentId').value='00012';get('studentClass').value='TEST';get('revisionDifficulty').value=difficulty;get('revisionLength').value=length;
+    await this.settle();get('studentId').value=studentCode;get('studentClass').value='TEST';get('revisionDifficulty').value=difficulty;get('revisionLength').value=length;
     await run('startActivity()');
   },async finish(){
     const n=run('activityQuestions.length');assert.ok(n>0);
@@ -377,3 +377,65 @@ test('nonadjacent queue completion leaves rejected packet intact',()=>{
 });
 
 test('immutable historical synthetic queued packet is processed and acknowledged but a new legacy identity is refused',()=>{const r=mockReceiver('staging'),p=packet(activities[0]);p.student.name='Synthetic Legacy';p.student.studentId='01234';assert.equal(r.enqueue(p).success,false);const digest=r.context.packetDigest(p),chunks=r.context.encodeQueuePacket(p);r.sheets.get('Submission Queue').appendRow([p.session.id,digest,'PENDING',new Date(),' ',0,'',...chunks]);assert.equal(r.process().processed,1);assert.equal(r.enqueue(p).saved,true);const different=structuredClone(p);different.session.id='SB3K-20261221-9999';for(const row of different.responses)row.sessionId=different.session.id;assert.equal(r.enqueue(different).success,false);});
+
+
+test('exact numeric-looking activity versions remain distinct strings in all three Sheets reports',()=>{
+  const r=mockReceiver('staging');
+  for(const [i,version] of ['1.0','1.00','01.0'].entries()){
+    const p=packet(activities[0],i+1);p.activity.activityVersion=version;
+    assert.equal(r.enqueue(p).saved,true);
+  }
+  assert.equal(r.process().processed,3);
+  for(const name of ['Submissions','Question Responses','Curriculum Results']){
+    const sheet=r.sheets.get(name),col=sheet.rows[0].indexOf('Activity Version');
+    assert.ok(col>=0);
+    assert.deepEqual([...new Set(sheet.rows.slice(1).map(row=>row[col]))],['1.0','1.00','01.0']);
+    for(let row=2;row<=sheet.getLastRow();row++)assert.equal(sheet.formats.get(row+':'+(col+1)),'@');
+  }
+});
+
+test('assignment link to actual player, queued reports and exact-version homework roster reconcile together',async()=>{
+  const receiver=mockReceiver('staging');receiver.post=receiver.enqueue;
+  const a=activities[0],base='https://staging.example.org/SB3K/';
+  const html=readFileSync('teacher/assignments/index.html','utf8');
+  const model=html.split('<script id="assignment-model">')[1].split('</script>')[0];
+  const A=vm.runInNewContext(model+';Assignments',{URL,URLSearchParams});
+  const [assignment]=A.make({environment:'staging',base,entry:manifest.activities[0],activity:a,classes:'TEST',due:'',confirmed:true,time:'2026-12-21T00:00:00Z'});
+  const link=A.studentLink(assignment.base,assignment.activityId,assignment.classCode);
+  const version=a.version;
+  assert.equal(assignment.version,version);
+  assert.equal(new URL(link).searchParams.get('mode'),'homework');
+  const rosterModule=require('../teacher/classes/roster.js'),analytics=require('../teacher/analytics.js');
+  const codes=['00000','00001','00002','00003','00004'];
+  const roster=rosterModule.parseCSV('ZipGrade ID,Class\n'+codes.map(id=>id+',TEST').join('\n'),{privateStage:true});
+  const project=()=>{
+    const raw={};
+    for(const [key,name] of Object.entries({submissions:'Submissions',curriculum:'Curriculum Results',responses:'Question Responses',receipts:'Submission Receipts',queue:'Submission Queue'})){
+      const sheet=receiver.sheets.get(name);
+      raw[key]=sheet?sheet.rows.slice(1).map(row=>Object.fromEntries(sheet.rows[0].map((h,i)=>[h,row[i] instanceof Date?row[i].toISOString():row[i]??'']))):[];
+    }
+    const ctx=vm.createContext({raw:JSON.parse(JSON.stringify(raw))});
+    vm.runInContext(readFileSync('teacher/apps-script/Code.gs','utf8'),ctx);
+    return vm.runInContext('projectCompleted_(raw)',ctx);
+  };
+  const tracked=()=>rosterModule.track(roster,analytics.completed(project()).accepted,{className:'TEST',activityId:a.activityId,version,privateStage:true});
+  for(const studentCode of ['00001','00002']){
+    const c=clientHarness(receiver,a,{assignmentURL:link,studentCode});
+    await c.begin();await c.finish();
+    assert.equal(c.run('submissionConfirmed'),true);
+    assert.equal(c.sent[0].activity.mode,'homework');assert.equal(c.sent[0].activity.activityVersion,version);
+    assert.equal(c.sent[0].student.studentId,studentCode);
+  }
+  assert.equal(tracked().completed,0);assert.equal(project().meta.pending,2);
+  assert.equal(receiver.process().processed,2);
+  const otherVersion=structuredClone(a);otherVersion.version=version+'0';
+  const different=clientHarness(receiver,otherVersion,{assignmentURL:link,studentCode:'00003'});
+  await different.begin();await different.finish();
+  const practice=clientHarness(receiver,a,{studentCode:'00004'});
+  await practice.begin();await practice.finish();
+  assert.equal(receiver.process().processed,2);
+  const completion=tracked();assert.equal(completion.total,5);assert.equal(completion.completed,2);
+  assert.deepEqual(completion.rows.filter(r=>r.complete).map(r=>r.id),['00001','00002']);
+  assert.deepEqual(completion.rows.filter(r=>!r.complete).map(r=>r.id),['00000','00003','00004']);
+  assert.equal(project().meta.completed,4);assert.equal(project().meta.pending,0);
+});
