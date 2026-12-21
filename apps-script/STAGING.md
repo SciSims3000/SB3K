@@ -1,3 +1,23 @@
+# Receiver 0.3.12 / client 0.4.10 — queued intake staging gate
+
+**Not cleared for production.** The earlier 0.3.11 concurrent browser test failed the first-attempt gate, despite recovering every result. The queued candidate changes acknowledgement semantics: protocol 2, `saved: true` and `queueAccepted: true` mean the full digest-checked packet has been durably flushed to the Submission Queue; `reportingPending: true` means detailed reporting is not yet complete. Identical retries return the same durable acceptance; mismatched digests are rejected. The client labels queued results "Results received" and retains unsent packets while making up to four automatic jittered retries (manual retry remains available). Protocol 1 receivers remain supported by this client.
+
+## Staging setup for the queue candidate
+
+1. Confirm this is the separate synthetic-only staging project, with the existing staging spreadsheet ID and environment properties; keep the web app private. Save the new `Code.gs`.
+2. In the editor, run `setupQueueWorker` **as the existing script/spreadsheet owner only**. It creates a private Submission Queue tab and registers exactly one owner time-driven trigger scheduled every minute. Review any new Apps Script trigger-management authorization. Do not create duplicate triggers from other accounts. Do not sort, delete rows in, or edit this queue.
+3. Run `processSubmissionQueue` once in the editor; confirm the worker runs without errors and the trigger exists. The queue health flag is false until a registered worker has run, and false after a heartbeat becomes more than five minutes old. This is an intake gate, not proof all pending reports have completed.
+4. Deploy a new version of the **staging** receiver only, retaining owner-only access. Verify health version 0.3.12, protocol 2, environment staging, configured true and queueReady true before synthetic submissions.
+5. Temporarily enable anonymous staging access only for a controlled live test. Test one synthetic submission first, check queued receipt and eventual DONE report rows; then run bounded 5/10/30-student bursts. Verify all individual session counts across the queue, submission, curriculum, response and receipt tabs. Verify identical retries and recovery from partial writes. Restore private access after testing.
+6. **Operational controls:** The worker uses a separate owner user lock to prevent concurrent report writers; intake uses a short script lock. The worker processes a maximum 20 packets and starts no new packet after 45 seconds of processing, then resumes on the next tick. Pending packets are retained on failures; inspect their Attempts/Last Error fields and Apps Script execution logs. Completed queue entries retain only session ID, digest, state, timestamps and attempts, and clear raw packet chunks after reports flush. Unfinished raw packets contain student details, so a retention and privacy plan plus operator monitoring must be approved before any real data. Do not run older synchronous deployments or direct legacy writers against the same sheet while the new worker is active.
+7. Rollback: first stop intake and ensure queued entries are processed or preserved for recovery; then remove only the registered staging worker trigger if retiring it. Never delete pending rows, clear their packets or silently downgrade a queued acceptance into a lost result.
+
+Local in-memory tests: **40 passing**. Coverage includes 30 distinct enqueued sessions drained in bounded batches (not a live load test), interrupted report processing, identical and conflicting retries, stale heartbeat, missing/mismatched trigger, queue write/uncertain flush failure, packet digest tampering, Unicode chunking, legacy receipts, queue-aware browser status/reload, protocol compatibility and bounded retries. The actual trigger schedule, latency, readback and concurrency remain unverified until the live staging gate is run. Production remains unchanged.
+
+---
+
+## Historical receiver 0.3.11 / client 0.4.9 evidence
+
 # Receiver 0.3.11 — staging gate
 
 Run from the repository root: `node --test tests/receiver.test.cjs`.
