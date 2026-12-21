@@ -83,7 +83,7 @@ const RESPONSE_HEADERS = [
 
 // The queue is an append-only intake journal. A row is never deleted or sorted.
 // Packet chunks are cleared only after all reporting rows have been flushed.
-const RECEIVER_VERSION = "0.3.14";
+const RECEIVER_VERSION = "0.3.15";
 const QUEUE_SHEET = "Submission Queue";
 const QUEUE_CHUNK_SIZE = 30000;
 const QUEUE_CHUNKS = 35;
@@ -111,20 +111,27 @@ function doGet() {
   return createJsonResponse({
     success: true, service: "SB3K Results Receiver", version: RECEIVER_VERSION,
     environment: config.environment || "unconfigured", configured: config.configured,
-    submissionProtocol: 2, queueReady: config.queueReady,
+    submissionProtocol: 2, identityProtocol: "five-digit-v1", queueReady: config.queueReady,
     message: config.queueReady ? "The SB3K intake queue is ready." : "The SB3K intake queue is not ready.",
     timestamp: new Date().toISOString()
   });
 }
 
-function validateIdentity(packet, environment) {
+function validateIdentity(packet, environment, historical = false) {
   if (environment === "staging") {
     const student = packet.student;
-    const syntheticName = /^Synthetic(?:\b|$)/i.test(student.name);
-    const syntheticId = student.studentId === "00000" && !student.name;
-    if (student.className !== "TEST" || (!syntheticName && !syntheticId))
-      throw new Error("Staging accepts synthetic TEST identities only.");
+    const reservedCode = /^000[0-9]{2}$/.test(student.studentId) && student.name === "";
+    const legacySynthetic = historical && /^Synthetic(?:\b|$)/i.test(student.name);
+    if (student.className !== "TEST" || (!reservedCode && !legacySynthetic))
+      throw new Error("Staging accepts synthetic TEST codes 00000–00099 only.");
   }
+}
+function validateCodeIdentity(student) {
+  if (!student || Object.keys(student).some(k => !["studentId","name","className","identificationMethod"].includes(k)) || typeof student.studentId !== "string" || !/^\d{5}$/.test(student.studentId) ||
+      student.name !== "" || student.identificationMethod !== "studentId" ||
+      typeof student.className !== "string" || student.className !== student.className.trim() ||
+      !/^[A-Za-z0-9][A-Za-z0-9 ._&+\/-]{0,39}$/.test(student.className) || !/[A-Za-z]/.test(student.className))
+    throw new Error("Five-digit code and class required; names are not accepted.");
 }
 
 function packetDigest(packet) {
@@ -183,10 +190,10 @@ function doPost(e) {
     if (!e || !e.postData || !e.postData.contents) throw new Error("No submission data.");
     if (e.postData.contents.length > 1000000) throw new Error("Result packet too large.");
     const packet = JSON.parse(e.postData.contents);
-    validatePacket(packet);
+    validatePacket(packet, true);
     const config = receiverConfig();
     if (!config.queueReady) throw new Error("Queue worker not ready.");
-    validateIdentity(packet, config.environment);
+    validateIdentity(packet, config.environment, true);
     const digest = packetDigest(packet);
     const chunks = encodeQueuePacket(packet);
 
@@ -222,6 +229,9 @@ function doPost(e) {
         throw new Error("Queue session payload conflict.");
       return queueAck(sessionId, prior[2] !== "DONE");
     }
+    validateCodeIdentity(packet.student);
+    if (!["practice","homework"].includes(packet.activity.mode)) throw new Error("Invalid activity mode.");
+    validateIdentity(packet, config.environment);
     // Append to the contiguous queue; avoid repeated row-dimension calls.
     queue.appendRow([sessionId, digest, "PENDING", new Date(), "", 0, "", ...chunks]);
     SpreadsheetApp.flush(); // never acknowledge before the entire packet is durable
@@ -305,8 +315,8 @@ function processSubmissionQueue(event) {
         if (row[2] !== "PENDING") continue;
         try {
           const packet = decodeQueuePacket(row);
-          validatePacket(packet);
-          validateIdentity(packet, config.environment);
+          validatePacket(packet, true);
+          validateIdentity(packet, config.environment, true);
           if (packet.session.id !== row[0] || packetDigest(packet) !== row[1])
             throw new Error("Queue integrity check failed.");
           entries.push({index, row, packet});
@@ -829,7 +839,7 @@ function asCellValue(value) {
   return typeof value === "string" && value.startsWith("=") ? "'" + value : value;
 }
 
-function validatePacket(packet) {
+function validatePacket(packet, historical = false) {
   const fail = message => { throw new Error(message); };
   const text = (value, limit = 1000) =>
     typeof value === "string" && value.trim().length > 0 && value.length <= limit;
@@ -841,6 +851,7 @@ function validatePacket(packet) {
     fail("Invalid session ID.");
   if (!text(packet.activity?.id, 200)) fail("Invalid activity ID.");
   const student = packet.student;
+  if (!historical) validateCodeIdentity(student);
   if (!student || ![student.studentId, student.name, student.className].every(v => typeof v === "string" && v.length <= 200))
     fail("Invalid student details.");
   if (student.identificationMethod === "studentId" ? !text(student.studentId, 200) :

@@ -8,7 +8,7 @@ function makeDemoData(){
   const repeats=(i+ai)%5===0?2:1,mode=ai===0?'homework':'practice';
   for(let rep=0;rep<repeats;rep++){
    const id='DEMO-'+String(++seq).padStart(4,'0'),date='2026-12-'+String(10+rep*3+ai).padStart(2,'0')+'T'+String(9+ci).padStart(2,'0')+':'+String(i).padStart(2,'0')+':00Z';
-   const base={'Session ID':id,'Received Timestamp':date,'Activity ID':a.activityId,'Activity Title':a.title,'Activity Version':a.version,Mode:mode,'Student ID':'DEMO-'+cl+'-'+String(i).padStart(2,'0'),'Student Name':'Demo '+cl+'-'+String(i).padStart(2,'0'),Class:cl};
+   const base={'Session ID':id,'Received Timestamp':date,'Activity ID':a.activityId,'Activity Title':a.title,'Activity Version':a.version,Mode:mode,'Student ID':String(90000+ci*100+i).padStart(5,'0'),'Student Name':'',Class:cl};
    const concepts=new Map();let score=0,total=0,correct=0;
    for(const [qi,q] of a.questions.entries()){
     const chance=Math.max(.16,Math.min(.96,.79-ci*.07+(i%7-3)*.055+rep*.12-(qi===5||qi===8?.40:qi===3?.17:0)));

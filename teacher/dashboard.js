@@ -22,8 +22,8 @@ function render(){
  $('export').disabled=!view.rows.length;renderStudents();
 }
 function renderStudents(){
- const term=$('search').value.trim().toLowerCase(),list=view.students.filter(s=>(s.name+' '+s.id+' '+s.className).toLowerCase().includes(term));
- $('students').innerHTML=list.length?list.map(s=>'<tr><td><b>'+esc(s.name)+'</b><small>'+esc(s.id)+'</small></td><td>'+esc(s.className)+'</td><td>'+s.attempts+'</td><td><strong>'+percentage(s.percent)+'</strong><small>'+s.earned+'/'+s.available+' marks</small></td><td>'+esc(when(s.latest))+'</td><td><button class="textbtn" data-student="'+view.students.indexOf(s)+'">View attempts</button></td></tr>').join(''):'<tr><td colspan="6">'+empty('No students match this selection.')+'</td></tr>';
+ const term=$('search').value.trim().toLowerCase(),list=view.students.filter(s=>(s.id+' '+s.className).toLowerCase().includes(term));
+ $('students').innerHTML=list.length?list.map(s=>'<tr><td><b>'+esc(s.id)+'</b></td><td>'+esc(s.className)+'</td><td>'+s.attempts+'</td><td><strong>'+percentage(s.percent)+'</strong><small>'+s.earned+'/'+s.available+' marks</small></td><td>'+esc(when(s.latest))+'</td><td><button class="textbtn" data-student="'+view.students.indexOf(s)+'">View attempts</button></td></tr>').join(''):'<tr><td colspan="6">'+empty('No students match this selection.')+'</td></tr>';
  $('studentCount').textContent=list.length+' of '+view.students.length+' students shown. Search affects only this table; CSV uses the report filters.';
 }
 function show(title,html){$('detailTitle').textContent=title;$('detailBody').innerHTML=html;$('detail').showModal();}

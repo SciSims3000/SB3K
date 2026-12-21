@@ -58,7 +58,7 @@ function grouped_(rows){
   return out;
 }
 function testIdentity_(r){
-  return r.Class==='TEST'&&(/^Synthetic(?:\b|$)/i.test(String(r['Student Name']||''))||(String(r['Student ID'])==='00000'&&!r['Student Name']));
+  return r.Class==='TEST'&&typeof r['Student ID']==='string'&&/^\d{5}$/.test(r['Student ID'])&&(/^Synthetic(?:\b|$)/i.test(String(r['Student Name']||''))||(/^000\d{2}$/.test(r['Student ID'])&&!r['Student Name']));
 }
 function projectCompleted_(raw){
   const indexes=Object.fromEntries(Object.keys(raw).map(k=>[k,grouped_(raw[k])]));
@@ -82,7 +82,8 @@ function projectCompleted_(raw){
       !p.every(x=>Number(x['Marks Available'])>0&&Number(x['Marks Awarded'])>=0&&Number(x['Marks Awarded'])<=Number(x['Marks Available']))){
       rejected++;continue;
     }
-    result.submissions.push(summary);result.curriculum.push(...c);result.responses.push(...p);
+    const codeOnly=r=>({...r,'Student Name':''});
+    result.submissions.push(codeOnly(summary));result.curriculum.push(...c.map(codeOnly));result.responses.push(...p.map(codeOnly));
     // Do not send digests, raw packets, device identifiers or spreadsheet ID to browser.
     result.receipts.push({'Session ID':id});result.queue.push({'Session ID':id,State:'DONE'});
   }

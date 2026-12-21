@@ -22,15 +22,16 @@
   "studentFields": {
     "studentId": {
       "enabled": true,
-      "required": false
+      "required": true
     },
     "name": {
-      "enabled": true,
-      "requiredWithoutStudentId": true
+      "enabled": false,
+      "requiredWithoutStudentId": false
     },
     "class": {
       "enabled": true,
-      "requiredWithoutStudentId": true
+      "required": true,
+      "requiredWithoutStudentId": false
     }
   },
   "questions": [

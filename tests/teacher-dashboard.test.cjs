@@ -3,7 +3,7 @@ const A=require('../teacher/analytics.js'),{makeDemoData,ACTIVITIES}=require('..
 const data=makeDemoData(),model=A.completed(data),base={attempts:'latest'};
 test('fixture is synthetic, all completed reports join exactly once, pending is excluded',()=>{
  assert.equal(model.accepted.length,data.submissions.length);assert.equal(model.excluded,0);assert.equal(model.pending,1);
- assert.ok(data.submissions.every(r=>r['Student ID'].startsWith('DEMO-')));
+ assert.ok(data.submissions.every(r=>/^\d{5}$/.test(r['Student ID'])&&r['Student Name']===''));
 });
 test('latest attempt policy retains one session per student, activity version and mode',()=>{
  const all=A.select(model,{attempts:'all'}),latest=A.select(model,base);
@@ -33,7 +33,7 @@ test('empty selection yields no invented zero percent',()=>{const v=A.select(mod
 test('all activity view keeps question IDs from separate activities distinct',()=>{const v=A.select(model,base);assert.equal(v.questions.length,16);assert.equal(v.classes.length,3);});
 test('CSV uses filtered attempts, escapes formulas and preserves leading zero IDs as text convention',()=>{
  const v=A.select(model,{...base,className:'7B'});assert.equal(A.csv(v.rows).split('\r\n').length,v.attemptCount+1);
- const c=A.csv([{'Student Name':'=1+1','Student ID':'00001','Activity Title':'A,"B"'}]);assert.ok(c.includes('"\'=1+1"'));assert.ok(c.includes('"\'00001"'));assert.ok(c.includes('"A,""B"""'));
+ const c=A.csv([{'Class':'=1+1','Student ID':'00001','Activity Title':'A,"B"'}]);assert.ok(c.includes('"\'=1+1"'));assert.ok(c.includes('"\'00001"'));assert.ok(c.includes('"A,""B"""'));
 });
 test('dashboard renders filters, handles empty results and opens inspection dialogs',()=>{
  const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
@@ -41,8 +41,8 @@ test('dashboard renders filters, handles empty results and opens inspection dial
  function el(id){if(!els.has(id))els.set(id,{id,value:id==='attempts'?'latest':'',innerHTML:'',textContent:'',events:{},replaceChildren(...children){this.children=children;this.value=children[0]?.value||'';},addEventListener(k,v){this.events[k]=v;},showModal(){this.open=true;},close(){this.open=false;}});return els.get(id);}
  const context=vm.createContext({console,document:{getElementById:el},Option:function(text,value){this.text=text;this.value=value;},Intl,Date});
  for(const file of ['analytics.js','demo-fixtures.js','dashboard.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../teacher',file),'utf8'),context,{filename:file});
- assert.match(el('metrics').innerHTML,/Students with results/);assert.match(el('questions').innerHTML,/data-question="0"/);assert.match(el('students').innerHTML,/Demo 7A/);
- el('class').value='7B';el('class').events.change();assert.match(el('students').innerHTML,/Demo 7B/);assert.doesNotMatch(el('students').innerHTML,/Demo 7A/);
+ assert.match(el('metrics').innerHTML,/Students with results/);assert.match(el('questions').innerHTML,/data-question="0"/);assert.match(el('students').innerHTML,/90001/);
+ el('class').value='7B';el('class').events.change();assert.match(el('students').innerHTML,/90101/);assert.doesNotMatch(el('students').innerHTML,/90001/);
  el('questions').events.click({target:{closest:()=>({dataset:{question:'0'}})}});assert.equal(el('detail').open,true);assert.match(el('detailBody').innerHTML,/Correct answer/);
  el('close').events.click();assert.equal(el('detail').open,false);
  el('students').events.click({target:{closest:()=>({dataset:{student:'0'}})}});assert.match(el('detailBody').innerHTML,/Curriculum breakdown/);

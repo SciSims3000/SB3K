@@ -43,3 +43,5 @@ test('generated dashboard scripts parse and no demo dataset or endpoint is embed
  for(const [,js] of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(js);
  assert.ok(!html.includes('makeDemoData'));assert.ok(html.includes('google.script.run'));assert.ok(html.includes('main[hidden]'));
 });
+
+test('private reporting accepts new reserved code-only staged records and strips historical synthetic names',()=>{const old=makeRaw(),legacy=setup(old).run();assert.equal(legacy.submissions[0]['Student Name'],'');const d=makeRaw();for(const k of ['submissions','responses','curriculum'])for(const r of d[k]){r['Student ID']='00001';r['Student Name']=''}const out=setup(d).run();assert.equal(out.meta.completed,1);assert.equal(out.submissions[0]['Student ID'],'00001');for(const k of ['submissions','responses','curriculum'])assert.ok(out[k].every(r=>r['Student Name']===''));});

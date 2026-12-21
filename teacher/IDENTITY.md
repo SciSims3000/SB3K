@@ -1,0 +1,15 @@
+# Code-only identity contract — staging 0.4.12 / receiver 0.3.15
+
+All new practice and homework attempts must supply a five-character ASCII decimal string and a class code. Codes such as `00001` are preserved as text and never coerced to a number. The name entry and name-based identity fallback are removed. The submission schema retains the historical `name` property as an empty string for compatibility; no names are collected in new attempts. The identifier is not an authentication credential.
+
+In the isolated staging environment, only the class `TEST` and reserved fictional codes `00000` through `00099` are permitted. The public demo class manager uses separate fictional offline classes. Real student codes and class details must not be used in staging. The student UI, server validation, teacher assignment tool, editor defaults, all seven existing activity definitions, and teacher reports now use the code-only contract. Activity versions and all 506 questions are unchanged. Teacher reporting excludes invalid/legacy name-only identities from tracked completion; historical valid-code synthetic results can be read without exposing names. The old sheet columns and historical records are not deleted.
+
+## Coordinated staging cutover (not yet deployed)
+
+1. Reconcile pending browser submissions from the older client and drain the existing synthetic staging queue first. Preserve historical receipts and workbook data. The receiver retains historical validation for already accepted immutable queue packets and exact digest-matched retries, not new submissions. A new or changed session must satisfy the strict code-only policy.
+2. Update the staging receiver code only. Run its queue worker setup under the existing owner and confirm health returns `version: 0.3.15`, `submissionProtocol: 2`, `identityProtocol: five-digit-v1`, `environment: staging`, and `queueReady: true`. Never change production receiver access or configuration for this test.
+3. Deploy the staging student player with the reviewed staging receiver URL in the deployed copy of `staging-config.js`. The committed config is intentionally empty. The new player refuses to POST unless the configured Apps Script receiver is ready, explicitly staging, and advertises this identity contract. Old local recovery keys are not reused; finish or reconcile old pending attempts before switching. Never add a production URL to the staging config.
+4. Update the separate owner-only private reporting project with the reviewed Code.gs and generated Dashboard.html. Verify the new code-only reporting and original security gates; no real data.
+5. Test both modes, rejected codes, first and repeat submissions, leading-zero persistence, assignment links and code-only completion with synthetic data on a school-compatible device before considering production promotion.
+
+Five-digit codes identify a record but do not prove who entered it. Production rollout still requires validated class enrolment, approved access controls, retention, and school-device testing. No deployment or data migration is performed by these repository changes.

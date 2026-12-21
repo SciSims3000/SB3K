@@ -1,8 +1,10 @@
-const RESULTS_ENDPOINT =
-    "https://script.google.com/macros/s/AKfycbyxn8eNICoQrmQei-WsbTm8HqE4WQFz-dX1eTmgkbp4eu5mhFZAWwL6NAMlvHbSUhqzOg/exec";
-
-const PLATFORM_VERSION =
-    "0.4.11";
+// Stabilisation branch: no production receiver or credential is bundled.
+const RESULTS_ENDPOINT = window.SB3K_STAGING_CONFIG?.resultsEndpoint || "";
+const PLATFORM_VERSION = "0.4.12";
+const IDENTITY_PROTOCOL = "five-digit-v1";
+const validCode = value => typeof value === "string" && /^[0-9]{5}$/.test(value);
+const validClass = value => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9 ._&+\/-]{0,39}$/.test(value) && /[A-Za-z]/.test(value) && value === value.trim();
+const validStagingIdentity = student => validCode(student?.studentId) && /^000[0-9]{2}$/.test(student.studentId) && student.className === "TEST" && student.name === "" && student.identificationMethod === "studentId";
 
 const REVISION_LEVELS = ["easy", "standard", "hard"];
 let revisionDifficulty = "standard";
@@ -31,12 +33,12 @@ let submissionReportingPending = false;
 let submissionRetryTimer = null;
 let automaticRetryCount = 0;
 const MAX_AUTOMATIC_RETRIES = 5;
-const LEGACY_SESSION_KEY = "sb3k-session-v1";
+const LEGACY_SESSION_KEY = "sb3k-code-session-v2";
 const DEFAULT_ACTIVITY_ID = "demo-science-7-1";
 const activityParams = new URLSearchParams(location.search);
 let selectedActivityId = activityParams.get("activity");
 const assignedClass = selectedActivityId && activityParams.get("mode") === "homework"
-    ? (activityParams.get("class") ?? "").trim().slice(0, 40)
+    ? (activityParams.get("class") ?? "").trim()
     : "";
 let sessionStorageKey;
 let homeworkKey;
@@ -142,7 +144,7 @@ function renderActivityPicker(entries, entry) {
         builder.addEventListener("submit", event => {
             event.preventDefault();
             const className = document.getElementById("homeworkClass").value.trim();
-            if (!className) return;
+            if (className !== "TEST") return;
 
             const url = new URL(location.href);
             url.search = new URLSearchParams({ activity: entry.id, mode: "homework", class: className });
@@ -165,16 +167,14 @@ function renderActivityHeading() {
     document.getElementById("revisionOptions").classList.toggle("hidden", !supportsDifficulty());
     document.getElementById("revisionDifficulty").value = revisionDifficulty;
     document.getElementById("revisionLength").value = revisionLength;
-    const homework = activity.mode === "homework";
     const idInput = document.getElementById("studentId");
-    idInput.inputMode = homework ? "numeric" : "text";
-    idInput.required = homework;
-    document.getElementById("studentIdOptional").classList.toggle("hidden", homework);
-    document.getElementById("alternativeIdentification").classList.toggle("hidden", homework);
-    if (homework) {
-        document.getElementById("entryHelp").textContent =
-            "Enter your five-digit ZipGrade Student ID. Use the same ID to resume in this browser.";
-    }
+    idInput.inputMode = "numeric";
+    idInput.required = true;
+    const classInput = document.getElementById("studentClass");
+    classInput.required = true;
+    classInput.readOnly = Boolean(assignedClass);
+    if (assignedClass) classInput.value = assignedClass;
+    document.getElementById("entryHelp").textContent = "Enter your five-digit code and class. Staging accepts only fictional TEST codes 00000–00099. Use the same code and class to resume.";
 
     document.getElementById("activityTitle").textContent = activity.title;
     document.getElementById("activityInfo").textContent =
@@ -215,12 +215,6 @@ async function startActivity() {
             .value
             .trim();
 
-    const nameInput =
-        document
-            .getElementById("studentName")
-            .value
-            .trim();
-
     const classInput = assignedClass ||
         document
             .getElementById("studentClass")
@@ -239,36 +233,25 @@ async function startActivity() {
         return;
     }
 
-    if ((assignedClass || activity?.mode === "homework") && !/^[0-9]{5}$/.test(studentIdInput)) {
-        errorBox.textContent = "Enter your five-digit ZipGrade Student ID.";
+    if (!validCode(studentIdInput)) {
+        errorBox.textContent = "Enter exactly five digits, including leading zeroes.";
         return;
     }
-
-    const hasStudentId =
-        studentIdInput.length > 0;
-
-    const hasNameAndClass =
-        nameInput.length > 0 &&
-        classInput.length > 0;
-
-    if (
-        !hasStudentId &&
-        !hasNameAndClass
-    ) {
-        errorBox.textContent =
-            "Enter your Student ID, or enter both your name and class.";
-
+    if (!validClass(classInput)) {
+        errorBox.textContent = "Enter a valid class code.";
+        return;
+    }
+    if (!validStagingIdentity({studentId:studentIdInput,className:classInput,name:"",identificationMethod:"studentId"})) {
+        errorBox.textContent = "Staging accepts only fictional TEST codes 00000–00099.";
         return;
     }
 
     identifyingStudent = true;
     try {
-        const identity = hasStudentId
-            ? ["id", studentIdInput.toLowerCase()]
-            : ["name", nameInput.toLowerCase(), classInput.toLowerCase()];
+        const identity = [selectedActivityId, activity?.mode || "practice", studentIdInput, classInput];
         const digest = await crypto.subtle.digest("SHA-256",
-            new TextEncoder().encode(JSON.stringify(assignedClass ? [selectedActivityId, identity, assignedClass] : [selectedActivityId, identity])));
-        homeworkKey = "sb3k-homework:" + Array.from(new Uint8Array(digest),
+            new TextEncoder().encode(JSON.stringify(identity)));
+        homeworkKey = "sb3k-code-resume-v2:" + Array.from(new Uint8Array(digest),
             byte => byte.toString(16).padStart(2, "0")).join("");
     } catch {
         homeworkKey = null;
@@ -285,16 +268,12 @@ async function startActivity() {
     student.studentId =
         studentIdInput;
 
-    student.name =
-        nameInput;
+    student.name = "";
 
     student.className =
         classInput;
 
-    student.identificationMethod =
-        hasStudentId
-            ? "studentId"
-            : "nameAndClass";
+    student.identificationMethod = "studentId";
 
     revisionDifficulty = document.getElementById("revisionDifficulty").value || "standard";
     revisionLength = document.getElementById("revisionLength").value || "10";
@@ -417,7 +396,7 @@ function restoreSession(persistentKey) {
         return;
     }
 
-    if (saved?.activity?.activityId !== selectedActivityId || !saved.sessionId) {
+    if (saved?.activity?.activityId !== selectedActivityId || !saved.sessionId || !validStagingIdentity(saved.student) || (assignedClass && saved.student.className !== assignedClass)) {
         return;
     }
 
@@ -1088,19 +1067,8 @@ function showResults() {
         questionsAttempted -
         questionsCorrect;
 
-    const displayName =
-        student.name ||
-        student.studentId ||
-        "Student";
-
-    const identificationText =
-        student
-            .identificationMethod ===
-        "studentId"
-            ? student.studentId
-            : student.name +
-              " • " +
-              student.className;
+    const displayName = student.studentId;
+    const identificationText = student.studentId + " • " + student.className;
 
     document.getElementById(
         "resultsGreeting"
@@ -1250,13 +1218,16 @@ async function submitResultPacket(packet) {
     );
 
     try {
+        if (!RESULTS_ENDPOINT || !/^https:\/\/script\.google\.com\//.test(RESULTS_ENDPOINT) || !validStagingIdentity(packet.student)) {
+            throw new Error("Staging receiver not configured or identity invalid");
+        }
         const readiness = await fetch(RESULTS_ENDPOINT + "?sb3k=protocol", {
             cache: "no-store",
             signal: AbortSignal.timeout(10000)
         });
         const health = await readiness.json();
         const protocol = health.submissionProtocol;
-        if (!readiness.ok || ![1, 2].includes(protocol) || (protocol === 2 && !health.queueReady)) {
+        if (!readiness.ok || protocol !== 2 || !health.queueReady || health.environment !== "staging" || health.identityProtocol !== IDENTITY_PROTOCOL) {
             throw new Error("Acknowledged submissions are unavailable");
         }
 
@@ -1925,10 +1896,6 @@ function returnToStart() {
 
     document.getElementById(
         "studentId"
-    ).value = "";
-
-    document.getElementById(
-        "studentName"
     ).value = "";
 
     document.getElementById(
