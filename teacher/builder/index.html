@@ -8,6 +8,7 @@
 dialog{border:1px solid var(--line);border-radius:14px;color:var(--ink);width:min(900px,95vw);max-height:90vh;padding:22px;overflow:auto}dialog::backdrop{background:#102e4b99}.library-entry{border:1px solid var(--line);border-radius:9px;padding:12px;display:grid;gap:8px}.library-entry h3{overflow-wrap:anywhere}.library-revs{display:grid;gap:8px;max-height:260px;overflow:auto}.revision-row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.library-info{font-size:13px;color:var(--muted)}
 #review-dialog{width:min(1000px,95vw)}.review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.review-stat{background:#edf5f6;border-radius:8px;padding:12px}.review-stat strong{display:block;font-size:24px;color:var(--navy)}.review-table{border-collapse:collapse;width:100%;font-size:14px}.review-table th,.review-table td{text-align:left;padding:8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.review-table th{background:#edf5f6}.review-table td:nth-child(n+2),.review-table th:nth-child(n+2){text-align:right}.review-scroll{overflow:auto;max-height:300px}.review-chips{display:flex;gap:6px;flex-wrap:wrap}.review-chips button{padding:3px 8px;font-size:13px}.review-issue{border-left:3px solid #c17d40;padding-left:10px}.review-bar{height:7px;background:#dce8ea;border-radius:5px;overflow:hidden;margin-top:4px}.review-bar span{display:block;height:100%;background:var(--teal)}@media(max-width:600px){.review-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.review-table{font-size:12px}}
 #bulk-dialog{width:min(1050px,95vw)}#bulk-text{min-height:170px;font:13px/1.45 ui-monospace,monospace}#bulk-preview .review-table td{text-align:left;vertical-align:top;white-space:pre-wrap}#bulk-preview .review-table th{text-align:left}#bulk-preview .review-table td:first-child{white-space:nowrap}#bulk-preview .review-scroll{max-height:320px}#bulk-preview .review-table td:nth-child(2){min-width:200px}.bulk-help{background:#edf5f6;border-radius:8px;padding:12px;font-size:13px;overflow-wrap:anywhere}
+#generate-dialog{width:min(1050px,95vw)}#generate-tags{min-height:130px}#generate-preview .review-table td{text-align:left;vertical-align:top}#generate-preview .review-table th{text-align:left}#generate-preview .review-scroll{max-height:330px}
 </style>
 </head>
 <body>
@@ -15,7 +16,7 @@ dialog{border:1px solid var(--line);border-radius:14px;color:var(--ink);width:mi
 <div class="notice"><span id="message" role="status">Drafts stay in this browser. Exported files are not published automatically.</span></div>
 <main>
 <aside class="stack">
-<section class="card stack"><div class="row between"><h2>Question bank</h2><span id="count" class="muted"></span></div><input id="search" type="search" aria-label="Search questions" placeholder="Search questions or tags"><div class="q-list" id="questions"></div><button class="primary" id="add">+ Add question</button><button id="addtf">+ True / false</button><button id="bulk-import">Import question bank</button></section>
+<section class="card stack"><div class="row between"><h2>Question bank</h2><span id="count" class="muted"></span></div><input id="search" type="search" aria-label="Search questions" placeholder="Search questions or tags"><div class="q-list" id="questions"></div><button class="primary" id="add">+ Add question</button><button id="addtf">+ True / false</button><button id="bulk-import">Import question bank</button><button id="generate-quiz">Generate quiz from bank</button></section>
 <section class="card stack"><h2>Activity check</h2><div id="validation" aria-live="polite"></div><small id="stats"></small><button id="review-bank">Review question bank</button></section>
 </aside>
 <div class="stack">
@@ -27,6 +28,7 @@ dialog{border:1px solid var(--line);border-radius:14px;color:var(--ink);width:mi
 <dialog id="library-dialog" aria-labelledby="library-title"><div class="stack"><div class="row between"><h2 id="library-title">Activity library</h2><button id="close-library">Close</button></div><p class="muted">Saved revisions are stored on this browser only. Export a backup before changing devices or clearing browser data.</p><div class="toolbar"><button id="backup-library">Export library backup</button><button id="restore-library">Import backup</button><input id="library-file" type="file" accept=".json,application/json" hidden></div><input id="library-search" type="search" aria-label="Search activities" placeholder="Search by title, ID, topic or subject"><label class="check"><input id="include-archived" type="checkbox"> Show archived activities</label><p id="library-message" role="status"></p><div id="library-list" class="stack"></div></div></dialog>
 <dialog id="review-dialog" aria-labelledby="review-title"><div class="stack"><div class="row between"><h2 id="review-title">Question bank review</h2><button id="close-review">Close</button></div><p class="muted">Review evidence before publishing. These suggestions do not change questions or replace teacher judgement.</p><div id="review-content" class="stack"></div></div></dialog>
 <dialog id="bulk-dialog" aria-labelledby="bulk-title"><div class="stack"><div class="row between"><h2 id="bulk-title">Import question bank</h2><button id="bulk-close">Close</button></div><p class="muted">Paste cells copied from a spreadsheet or open a CSV / TSV file. Check every row before appending to your working draft.</p><div class="row"><button id="bulk-template">Download CSV template</button><button id="bulk-open-file">Open CSV / TSV</button><input id="bulk-file" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" hidden></div><div class="bulk-help"><strong>Required columns:</strong> Question, Option A, Option B, Correct. Add Option C–F as needed (leave unused options blank). Correct accepts A–F or 1–6. Optional: Marks (default 1), Difficulty (easy / standard / hard), Feedback, Curriculum IDs and Curriculum Names (paired with | separators).</div><label for="bulk-text">Question rows, including column headings</label><textarea id="bulk-text" spellcheck="false" placeholder="Question,Option A,Option B,Option C,Option D,Correct"></textarea><div class="row"><button id="bulk-check" class="primary">Preview import</button><button id="bulk-apply" disabled>Append questions</button><span id="bulk-status" role="status" class="muted"></span></div><div id="bulk-preview" class="stack"></div></div></dialog>
+<dialog id="generate-dialog" aria-labelledby="generate-title"><div class="stack"><div class="row between"><h2 id="generate-title">Generate quiz from bank</h2><button id="generate-close">Close</button></div><p class="muted">Select a fixed quiz from the current working bank. The source bank stays unchanged.</p><div class="fields"><label>New activity ID<input id="generate-id" placeholder="my-quiz"></label><label>New quiz title<input id="generate-name"></label><label>Number of questions<input type="number" min="1" max="500" step="1" id="generate-count"></label><label>Difficulty<select id="generate-difficulty"><option value="any">Any difficulty</option><option value="mixed">Mixed labelled levels (balance where possible)</option><option value="easy">Easy only</option><option value="standard">Standard only</option><option value="hard">Hard only</option><option value="unspecified">Not specified only</option></select></label><label>Selection strategy<select id="generate-strategy"><option value="coverage">Prioritise curriculum coverage</option><option value="random">Random selection</option></select></label><label>Curriculum tags (optional; choose multiple)<select id="generate-tags" multiple size="5"></select><small>None selected = all questions. Selected tags match any of those tags.</small></label></div><button id="generate-preview-button" class="primary">Generate preview / reroll</button><div id="generate-status" class="muted" role="status"></div><div id="generate-preview" class="stack"></div><div class="row"><button id="generate-save" class="primary" disabled>Save as new library activity</button><button id="generate-download" disabled>Download generated JSON</button></div><small>Review the selected questions and marks. A saved generated quiz is a new editable library activity, not a published assignment.</small></div></dialog>
 <script id="builder-model">
 const Builder=(()=>{
 const clone=x=>JSON.parse(JSON.stringify(x)), object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x), nonempty=x=>typeof x==='string'&&x.trim()!=='';
@@ -46,7 +48,7 @@ if(!object(a)){err('activity','Activity must be an object.');return errors}
 for(const k of ['activityId','title','subject','yearLevel','topic','version'])if(!nonempty(a[k]))err('activity',k+' is required.');
 if(nonempty(a.activityId)&&!/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(a.activityId))err('activity','Activity ID must use letters, numbers, hyphens or underscores.');
 if(!['practice','homework'].includes(a.mode))err('activity','Select practice or homework mode.');
-if(!object(a.settings))err('settings','Missing settings.');else{for(const k of flags)if(typeof a.settings[k]!=='boolean')err('settings',k+' must be true or false.');if(!Number.isFinite(a.settings.passingPercentage)||a.settings.passingPercentage<0||a.settings.passingPercentage>100)err('settings','Passing percentage must be 0–100.');for(const k of feedbackFlags)if(typeof a.settings.feedback?.[k]!=='boolean')err('settings','Feedback '+k+' must be true or false.')}
+if(!object(a.settings))err('settings','Missing settings.');else{if(a.settings.fixedQuestionSet!==undefined&&typeof a.settings.fixedQuestionSet!=='boolean')err('settings','Fixed question set must be true or false.');for(const k of flags)if(typeof a.settings[k]!=='boolean')err('settings',k+' must be true or false.');if(!Number.isFinite(a.settings.passingPercentage)||a.settings.passingPercentage<0||a.settings.passingPercentage>100)err('settings','Passing percentage must be 0–100.');for(const k of feedbackFlags)if(typeof a.settings.feedback?.[k]!=='boolean')err('settings','Feedback '+k+' must be true or false.')}
 if(a.studentFields?.studentId?.enabled!==true||a.studentFields?.studentId?.required!==true||a.studentFields?.name?.enabled!==false||a.studentFields?.name?.requiredWithoutStudentId!==false||a.studentFields?.class?.enabled!==true||a.studentFields?.class?.required!==true||a.studentFields?.class?.requiredWithoutStudentId!==false)err('settings','Five-digit Student ID and class are required; names disabled.');
 if(!Array.isArray(a.questions)||!a.questions.length){err('questions','Add at least one question.');return errors}
 const ids=new Set();a.questions.forEach((q,i)=>{const k='q'+i,e=m=>err(k,'Q'+(i+1)+': '+m);
@@ -165,7 +167,39 @@ function bulkApply(raw,a){
  const existing=result.removePlaceholder?[]:a.questions;
  return {...a,questions:[...existing,...result.questions.map(r=>r.question)]};
 }
-return {clone,normaliseIdentity,newActivity,newQuestion,nextId,duplicate,move,setOption,removeOption,validate,parse,serialise,reviewBank,bulkTemplate,bulkPreview,bulkApply,bulkTextLimit};
+function generateQuiz(source,config,rng=Math.random){
+ const issues=validate(source);if(issues.length)throw Error('Resolve source bank issues first: '+issues[0].message);
+ const {id,title,count,difficulty='any',tags=[],strategy='coverage'}=config;
+ if(typeof id!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(id)||id.toLowerCase()===source.activityId.toLowerCase())throw Error('Enter a new activity ID distinct from the source.');
+ if(!nonempty(title))throw Error('Enter a quiz title.');
+ if(!Number.isSafeInteger(count)||count<1||count>500)throw Error('Choose 1–500 questions.');
+ const levels=['easy','standard','hard','unspecified'];
+ if(!['any','mixed',...levels].includes(difficulty)||!['coverage','random'].includes(strategy)||!Array.isArray(tags)||new Set(tags).size!==tags.length)throw Error('Invalid selection options.');
+ const level=q=>q.difficulty||'unspecified',tagIDs=q=>q.curriculum.map(t=>t.id);
+ const allTags=new Map();for(const q of source.questions)for(const t of q.curriculum){if(!allTags.has(t.id))allTags.set(t.id,new Set());allTags.get(t.id).add(t.name)}
+ if(tags.some(t=>!allTags.has(t)))throw Error('Choose curriculum tags from the source bank.');
+ const wanted=new Set(tags.length?tags:allTags.keys());
+ const candidates=source.questions.filter(q=>(difficulty==='any'||(difficulty==='mixed'?level(q)!=='unspecified':level(q)===difficulty))&&(!tags.length||tagIDs(q).some(t=>wanted.has(t))));
+ if(count>candidates.length)throw Error('Only '+candidates.length+' questions match those filters. Reduce the count or widen the filters.');
+ const remaining=candidates.slice();for(let i=remaining.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[remaining[i],remaining[j]]=[remaining[j],remaining[i]]}
+ const selected=[],tagCounts=new Map([...wanted].map(t=>[t,0])),levelCounts=Object.fromEntries(levels.map(l=>[l,0]));
+ const rank=q=>{const ts=tagIDs(q).filter(t=>wanted.has(t)),coverage=strategy==='coverage'?ts.filter(t=>tagCounts.get(t)===0).length:0,spread=strategy==='coverage'&&ts.length?ts.reduce((sum,t)=>sum+1/(1+tagCounts.get(t)),0)/ts.length:0;
+  return [coverage,difficulty==='mixed'?1/(1+levelCounts[level(q)]):0,spread]};
+ const greater=(a,b)=>{for(let i=0;i<a.length;i++){if(a[i]>b[i])return true;if(a[i]<b[i])return false}return false};
+ while(selected.length<count){
+  let best=0,score=rank(remaining[0]);for(let i=1;i<remaining.length;i++){const r=rank(remaining[i]);if(greater(r,score)){best=i;score=r}}
+  const [q]=remaining.splice(best,1);selected.push(q);levelCounts[level(q)]++;for(const t of tagIDs(q))if(wanted.has(t))tagCounts.set(t,tagCounts.get(t)+1)
+ }
+ // Shuffle the selected set irrespective of its greedy selection order. The player may also shuffle presentation.
+ for(let i=selected.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[selected[i],selected[j]]=[selected[j],selected[i]]}
+ const activity=clone(source);activity.activityId=id;activity.title=title.trim();activity.version='1.0';activity.settings.fixedQuestionSet=true;activity.questions=selected.map(clone);
+ serialise(activity);
+ const report={eligible:candidates.length,count,marks:selected.reduce((n,q)=>n+q.marks,0),difficulty:levelCounts,
+   tags:[...wanted].map(id=>({id,names:[...allTags.get(id)],available:candidates.filter(q=>tagIDs(q).includes(id)).length,selected:tagCounts.get(id)})),
+   unmapped:selected.filter(q=>!q.curriculum.length).length};
+ return {activity,report};
+}
+return {clone,normaliseIdentity,newActivity,newQuestion,nextId,duplicate,move,setOption,removeOption,validate,parse,serialise,reviewBank,bulkTemplate,bulkPreview,bulkApply,bulkTextLimit,generateQuiz};
 })();
 </script>
 <script id="library-model">
@@ -208,7 +242,7 @@ function field(label,path,value,type='text'){return '<label>'+esc(label)+'<input
 function check(label,path,value){return '<label class="check"><input type="checkbox" data-field="'+path+'" '+(value?'checked':'')+'>'+esc(label)+'</label>'}
 function options(values,current){return values.map(([v,l])=>'<option value="'+esc(v)+'" '+(v===current?'selected':'')+'>'+esc(l)+'</option>').join('')}
 function renderMeta(){const a=activity,s=a.settings,f=s.feedback;
-$('metadata').innerHTML='<div class="fields">'+field('Activity ID','activityId',a.activityId)+field('Version','version',a.version)+field('Title','title',a.title)+field('Topic','topic',a.topic)+field('Subject','subject',a.subject)+field('Year level','yearLevel',a.yearLevel)+'<label>Mode<select data-field="mode">'+options([['practice','Practice'],['homework','Homework']],a.mode)+'</select></label>'+field('Passing percentage','settings.passingPercentage',s.passingPercentage,'number')+'</div><div class="section fields">'+[['Shuffle questions','shuffleQuestions'],['Shuffle options','shuffleOptions'],['Allow back navigation','allowBack'],['Show final score','showFinalScore']].map(([l,k])=>check(l,'settings.'+k,s[k])).join('')+'</div><div class="section"><h3>Feedback</h3><div class="fields">'+[['After each question','afterEachQuestion'],['On results screen','onResultsScreen'],['Show correct answers','showCorrectAnswers'],['Show explanations','showExplanations']].map(([l,k])=>check(l,'settings.feedback.'+k,f[k])).join('')+'</div></div><small>Student identification: required five-digit ZipGrade code and class; names disabled.</small>';
+$('metadata').innerHTML='<div class="fields">'+field('Activity ID','activityId',a.activityId)+field('Version','version',a.version)+field('Title','title',a.title)+field('Topic','topic',a.topic)+field('Subject','subject',a.subject)+field('Year level','yearLevel',a.yearLevel)+'<label>Mode<select data-field="mode">'+options([['practice','Practice'],['homework','Homework']],a.mode)+'</select></label>'+field('Passing percentage','settings.passingPercentage',s.passingPercentage,'number')+'</div><div class="section fields">'+[['Shuffle questions','shuffleQuestions'],['Shuffle options','shuffleOptions'],['Allow back navigation','allowBack'],['Show final score','showFinalScore'],['Fixed question set (no adaptive revision selection)','fixedQuestionSet']].map(([l,k])=>check(l,'settings.'+k,s[k])).join('')+'</div><div class="section"><h3>Feedback</h3><div class="fields">'+[['After each question','afterEachQuestion'],['On results screen','onResultsScreen'],['Show correct answers','showCorrectAnswers'],['Show explanations','showExplanations']].map(([l,k])=>check(l,'settings.feedback.'+k,f[k])).join('')+'</div></div><small>Student identification: required five-digit ZipGrade code and class; names disabled.</small>';
 }
 function renderList(){const term=$('search').value.toLowerCase();const invalid=new Set(Builder.validate(activity).map(e=>e.key));$('count').textContent=activity.questions.length+' questions';$('questions').innerHTML=activity.questions.map((q,i)=>({q,i})).filter(({q})=>[q.id,q.question,q.difficulty,...q.curriculum.map(t=>t.id+' '+t.name)].join(' ').toLowerCase().includes(term)).map(({q,i})=>'<button data-index="'+i+'" class="'+(i===selected?'active':'')+'" '+(i===selected?'aria-current="true"':'')+'><span class="num">'+(i+1)+'</span><div>'+esc(q.question||'Untitled question')+'<small>'+esc(q.id)+' · '+q.marks+' mark'+(q.marks===1?'':'s')+(q.difficulty?' · '+esc(q.difficulty):'')+(invalid.has('q'+i)?' · Needs attention':'')+'</small></div></button>').join('')||'<p class="empty">No matching questions.</p>'}
 function renderEditor(){const q=activity.questions[selected];if(!q){$('editor').innerHTML='<p class="empty">Add a question to get started.</p>';return}
@@ -258,6 +292,29 @@ $('bulk-apply').onclick=()=>{
  if(!bulkSnapshot||bulkSnapshot.raw!==$('bulk-text').value||bulkSnapshot.draft!==JSON.stringify(activity.questions)){resetBulk();$('bulk-status').textContent='The import or working bank changed. Preview again.';return}
  try{const before=activity.questions.length,pristine=Builder.bulkPreview(bulkSnapshot.raw,activity).removePlaceholder;activity=Builder.bulkApply(bulkSnapshot.raw,activity);const count=activity.questions.length-before+(pristine?1:0);selected=activity.questions.length-count;previewChoice=null;$('search').value='';$('bulk-text').value='';resetBulk();$('bulk-dialog').close();renderAll();save();message('Appended '+count+' question'+(count===1?'':'s')+' to the working draft. Review the bank before publishing.')}catch(err){resetBulk();$('bulk-status').textContent=err.message}
 };
+let generated=null;
+function resetGenerator(){generated=null;$('generate-save').disabled=true;$('generate-download').disabled=true;$('generate-preview').innerHTML='';$('generate-status').textContent=''}
+function generatorConfig(){return {id:$('generate-id').value.trim(),title:$('generate-name').value.trim(),count:Number($('generate-count').value),difficulty:$('generate-difficulty').value,strategy:$('generate-strategy').value,tags:[...$('generate-tags').selectedOptions].map(o=>o.value)}}
+$('generate-quiz').onclick=()=>{
+ resetGenerator();$('generate-id').value=(activity.activityId||'quiz')+'-generated';$('generate-name').value=(activity.title||'Quiz')+' – generated quiz';$('generate-count').value=String(Math.min(30,activity.questions.length));$('generate-difficulty').value='any';$('generate-strategy').value='coverage';
+ const tags=Builder.reviewBank(activity).coverage;$('generate-tags').innerHTML=tags.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.id+' · '+t.names.join(' / '))+'</option>').join('');
+ $('generate-dialog').showModal();
+};
+for(const id of ['generate-id','generate-name','generate-count','generate-difficulty','generate-strategy','generate-tags'])$(id).addEventListener('input',resetGenerator);
+$('generate-close').onclick=()=>{$('generate-dialog').close();resetGenerator()};
+$('generate-preview-button').onclick=()=>{
+ resetGenerator();try{
+ const config=generatorConfig(),result=Builder.generateQuiz(activity,config),r=result.report;
+ generated={...result,source:JSON.stringify(activity),config:JSON.stringify(config)};
+ $('generate-status').textContent=r.count+' selected from '+r.eligible+' eligible questions · '+r.marks+' marks';
+ const missing=r.tags.filter(t=>t.selected===0);
+ $('generate-preview').innerHTML='<div class="status">Fixed quiz: students receive all '+r.count+' selected questions. Source remains unchanged.</div><p>Difficulty: '+Object.entries(r.difficulty).map(([k,n])=>esc(k)+': '+n).join(' · ')+'</p>'+(missing.length?'<p class="status invalid">Coverage is incomplete: '+esc(missing.map(t=>t.id).join(', '))+'. Adjust the filters or count and reroll.</p>':'')+'<p class="muted">Coverage balancing is a best-effort selection, not guaranteed. Questions can count towards multiple tags. '+r.unmapped+' selected without tags.</p>'+(r.tags.length?'<div class="review-scroll"><table class="review-table"><thead><tr><th>Curriculum tag</th><th>Eligible</th><th>Selected</th></tr></thead><tbody>'+r.tags.map(t=>'<tr><td>'+esc(t.id+' · '+t.names.join(' / '))+'</td><td>'+t.available+'</td><td>'+t.selected+'</td></tr>').join('')+'</tbody></table></div>':'')+'<div class="review-scroll"><table class="review-table"><thead><tr><th>Question</th><th>Difficulty</th><th>Marks</th><th>Correct answer</th></tr></thead><tbody>'+result.activity.questions.map(q=>'<tr><td>'+esc(q.question)+'</td><td>'+esc(q.difficulty||'unspecified')+'</td><td>'+q.marks+'</td><td>'+esc(q.answer)+'</td></tr>').join('')+'</tbody></table></div>';
+ $('generate-save').disabled=false;$('generate-download').disabled=false;
+ }catch(e){$('generate-status').textContent=e.message}
+};
+function currentGenerated(){if(!generated||generated.source!==JSON.stringify(activity)||generated.config!==JSON.stringify(generatorConfig())){resetGenerator();throw Error('The source or options changed. Generate a new preview.')}return generated.activity}
+$('generate-save').onclick=()=>{try{const quiz=currentGenerated();const l=readLibrary();if(l.entries.some(e=>ActivityLibrary.latest(e).activity.activityId.toLowerCase()===quiz.activityId.toLowerCase()))throw Error('That activity ID already exists in the library. Choose a different ID and generate again.');const result=ActivityLibrary.save(l,quiz,null,uniqueId(),new Date().toISOString());writeLibrary(result.library);$('generate-save').disabled=true;$('generate-status').textContent='Saved as a new library activity. Open it from Activity library; the current source bank is unchanged.'}catch(e){$('generate-status').textContent=e.message}};
+$('generate-download').onclick=()=>{try{const quiz=currentGenerated();downloadJSON(quiz.activityId+'.json',quiz);$('generate-status').textContent='Generated quiz JSON downloaded. Source bank unchanged.'}catch(e){$('generate-status').textContent=e.message}};
 function changed(){previewChoice=null;save();refresh()}
 function renderAll(){renderMeta();renderEditor();refresh()}
 function select(i){selected=i;previewChoice=null;renderEditor();refresh()}
@@ -299,6 +356,7 @@ if(typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'){
  if(view==='library')$('library').onclick();
  else if(view==='review')$('review-bank').onclick();
  else if(view==='bulk')$('bulk-import').onclick();
+ else if(view==='generate')$('generate-quiz').onclick();
 }
 </script>
 </body></html>
