@@ -83,7 +83,7 @@ const RESPONSE_HEADERS = [
 
 // The queue is an append-only intake journal. A row is never deleted or sorted.
 // Packet chunks are cleared only after all reporting rows have been flushed.
-const RECEIVER_VERSION = "0.3.13";
+const RECEIVER_VERSION = "0.3.14";
 const QUEUE_SHEET = "Submission Queue";
 const QUEUE_CHUNK_SIZE = 30000;
 const QUEUE_CHUNKS = 35;
@@ -295,32 +295,55 @@ function processSubmissionQueue(event) {
       .sort((a, b) => a.attempts - b.attempts || a.index - b.index)
       .map(row => row.index) : [];
     config.properties.setProperty(QUEUE_HEARTBEAT, String(Date.now()));
-    for (const index of pending.slice(0, 20)) {
+    // Small bounded batches amortise Sheets calls without extending the
+    // worker's scheduling budget or holding the intake lock.
+    for (let offset = 0; offset < Math.min(pending.length, 20); offset += 5) {
       if (Date.now() >= stopAt) break;
-      const row = queue.getRange(index, 1, 1, QUEUE_HEADERS.length).getValues()[0];
-      if (row[2] !== "PENDING") continue;
-      try {
-        const packet = decodeQueuePacket(row);
-        validatePacket(packet);
-        validateIdentity(packet, config.environment);
-        if (packet.session.id !== row[0] || packetDigest(packet) !== row[1])
-          throw new Error("Queue integrity check failed.");
-        writeReports(spreadsheet, packet, row[3]);
-        // The entire retained payload is cleared only after durable reports.
-        const completed = [row[0], row[1], "DONE", row[3], new Date(), Number(row[5] || 0) + 1,
-          "", ...Array(QUEUE_CHUNKS).fill("")];
-        queue.getRange(index, 1, 1, QUEUE_HEADERS.length).setValues([completed]);
-        SpreadsheetApp.flush();
-        processed++;
-      } catch (error) {
-        // Do not overwrite a possibly committed DONE row after an uncertain flush.
-        const state = queue.getRange(index, 3).getValue();
-        if (state === "PENDING") {
-          queue.getRange(index, 6, 1, 2).setValues([[Number(row[5] || 0) + 1, "Reporting incomplete; retained for retry"]]);
-          SpreadsheetApp.flush();
+      const entries = [];
+      for (const index of pending.slice(offset, offset + 5)) {
+        const row = queue.getRange(index, 1, 1, QUEUE_HEADERS.length).getValues()[0];
+        if (row[2] !== "PENDING") continue;
+        try {
+          const packet = decodeQueuePacket(row);
+          validatePacket(packet);
+          validateIdentity(packet, config.environment);
+          if (packet.session.id !== row[0] || packetDigest(packet) !== row[1])
+            throw new Error("Queue integrity check failed.");
+          entries.push({index, row, packet});
+        } catch (error) {
+          markReportingFailure(queue, {index, row});
+          failed++;
         }
-        failed++;
-        console.error("SB3K queue reporting incomplete.");
+      }
+      if (!entries.length) continue;
+      let accepted = [];
+      try {
+        const plan = planReports(spreadsheet, entries);
+        accepted = plan.accepted;
+        for (const entry of plan.rejected) {
+          markReportingFailure(queue, entry);
+          failed++;
+        }
+        if (!accepted.length) continue;
+        // Each phase is separately durable. A retry re-reads the actual
+        // keys from Sheets; no cached write state survives a failed batch.
+        appendMappedRows(plan.receipts.sheet, plan.receiptRows, plan.receipts.headers);
+        SpreadsheetApp.flush();
+        appendMappedRows(plan.curriculum.sheet, plan.curriculumRows, plan.curriculum.headers);
+        appendMappedRows(plan.responses.sheet, plan.responseRows, plan.responses.headers);
+        SpreadsheetApp.flush();
+        appendMappedRows(plan.submissions.sheet, plan.submissionRows, plan.submissions.headers);
+        SpreadsheetApp.flush();
+        completeQueueEntries(queue, accepted);
+        processed += accepted.length;
+      } catch (error) {
+        // No uncertain write is retried inside the same invocation.
+        // A later trigger reconstructs the plan from durable report keys.
+        for (const entry of (accepted.length ? accepted : entries)) {
+          if (markReportingFailure(queue, entry)) failed++;
+          else processed++;
+        }
+        break;
       }
     }
     config.properties.setProperty(QUEUE_HEARTBEAT, String(Date.now()));
@@ -330,19 +353,93 @@ function processSubmissionQueue(event) {
   }
 }
 
-function writeReports(spreadsheet, packet, receivedTimestamp) {
-  const submissionsSheet = getOrCreateSheet(spreadsheet, SUBMISSIONS_SHEET, SUBMISSION_HEADERS);
-  const curriculumSheet = getOrCreateSheet(spreadsheet, CURRICULUM_SHEET, CURRICULUM_HEADERS);
-  const responsesSheet = getOrCreateSheet(spreadsheet, RESPONSES_SHEET, RESPONSE_HEADERS);
-  const receiptsSheet = getOrCreateSheet(spreadsheet, RECEIPTS_SHEET, RECEIPT_HEADERS);
-  reserveSession(receiptsSheet, packet);
+function markReportingFailure(queue, entry) {
+  // Never overwrite a possibly committed DONE row after an uncertain flush.
+  if (queue.getRange(entry.index, 3).getValue() === "DONE") return false;
+  queue.getRange(entry.index, 6, 1, 2).setValues([[Number(entry.row[5] || 0) + 1, "Reporting incomplete; retained for retry"]]);
   SpreadsheetApp.flush();
-  appendCurriculumRows(curriculumSheet, packet, receivedTimestamp);
-  appendResponseRows(responsesSheet, packet, receivedTimestamp);
+  console.error("SB3K queue reporting incomplete.");
+  return true;
+}
+
+function completeQueueEntries(queue, entries) {
+  // Group adjacent queue rows, without touching concurrent intake appends or
+  // previously completed/skipped rows. The payload is cleared only here.
+  const sorted = entries.slice().sort((a, b) => a.index - b.index);
+  const completedAt = new Date();
+  for (let i = 0; i < sorted.length;) {
+    const first = sorted[i].index;
+    const rows = [];
+    do {
+      const row = sorted[i++].row;
+      rows.push([row[0], row[1], "DONE", row[3], completedAt, Number(row[5] || 0) + 1,
+        "", ...Array(QUEUE_CHUNKS).fill("")]);
+    } while (i < sorted.length && sorted[i].index === first + rows.length);
+    queue.getRange(first, 1, rows.length, QUEUE_HEADERS.length).setValues(rows);
+  }
   SpreadsheetApp.flush();
-  if (findSessionRows(submissionsSheet, packet.session.id).length === 0)
-    appendSubmissionRow(submissionsSheet, packet, receivedTimestamp);
-  SpreadsheetApp.flush();
+}
+
+function reportingIndex(spreadsheet, name, requiredHeaders, keyHeader, sessionIds) {
+  const sheet = getOrCreateSheet(spreadsheet, name, requiredHeaders);
+  const width = sheet.getLastColumn();
+  const headers = sheet.getRange(1, 1, 1, width).getValues()[0].map(value => String(value).trim());
+  const sessionColumn = headers.indexOf("Session ID") + 1;
+  const keyColumn = headers.indexOf(keyHeader) + 1;
+  const count = sheet.getLastRow() - 1;
+  const keys = new Map([...sessionIds].map(id => [id, []]));
+  // Avoid transferring an unbounded historical report table into memory.
+  // For moderate sheets, two narrow column reads replace per-packet lookups.
+  if (count > 10000) {
+    for (const id of sessionIds) keys.set(id, findSessionRows(sheet, id, keyHeader));
+  } else if (count > 0) {
+    const sessions = sheet.getRange(2, sessionColumn, count, 1).getValues();
+    const values = keyColumn === sessionColumn ? sessions : sheet.getRange(2, keyColumn, count, 1).getValues();
+    for (let i = 0; i < count; i++) {
+      const existing = keys.get(String(sessions[i][0]));
+      if (existing) existing.push(String(values[i][0]));
+    }
+  }
+  return {sheet, headers, keys};
+}
+
+function planReports(spreadsheet, entries) {
+  const ids = new Set(entries.map(entry => entry.packet.session.id));
+  const receipts = reportingIndex(spreadsheet, RECEIPTS_SHEET, RECEIPT_HEADERS, "Packet Digest", ids);
+  const curriculum = reportingIndex(spreadsheet, CURRICULUM_SHEET, CURRICULUM_HEADERS, "Curriculum ID", ids);
+  const responses = reportingIndex(spreadsheet, RESPONSES_SHEET, RESPONSE_HEADERS, "Question Number", ids);
+  const submissions = reportingIndex(spreadsheet, SUBMISSIONS_SHEET, SUBMISSION_HEADERS, "Session ID", ids);
+  const plan = {receipts, curriculum, responses, submissions, accepted: [], rejected: [],
+    receiptRows: [], curriculumRows: [], responseRows: [], submissionRows: []};
+  const occurrences = new Map();
+  for (const entry of entries) {
+    const id = entry.packet.session.id;
+    occurrences.set(id, (occurrences.get(id) || 0) + 1);
+  }
+  for (const entry of entries) {
+    const {packet, row} = entry;
+    const id = packet.session.id;
+    const prior = receipts.keys.get(id);
+    // Reject inconsistent existing state instead of silently completing it.
+    const curr = curriculum.keys.get(id), resp = responses.keys.get(id);
+    const summary = submissions.keys.get(id);
+    const allowedCurr = new Set(packet.curriculumResults.map(result => String(result.id)));
+    const allowedResp = new Set(packet.responses.map(result => String(result.questionNumber)));
+    const validKeys = (keys, allowed) => new Set(keys).size === keys.length && keys.every(key => allowed.has(key));
+    if (occurrences.get(id) !== 1 || prior.length > 1 || (prior.length && prior[0] !== row[1]) ||
+        summary.length > 1 || !validKeys(curr, allowedCurr) || !validKeys(resp, allowedResp)) {
+      plan.rejected.push(entry);
+      continue;
+    }
+    const currRows = buildCurriculumRows(packet, row[3], new Set(curr));
+    const respRows = buildResponseRows(packet, row[3], new Set(resp));
+    if (!prior.length) plan.receiptRows.push({"Session ID": id, "Packet Digest": row[1]});
+    plan.curriculumRows.push(...currRows);
+    plan.responseRows.push(...respRows);
+    if (!summary.length) plan.submissionRows.push(buildSubmissionRow(packet, row[3]));
+    plan.accepted.push(entry);
+  }
+  return plan;
 }
 
 function getOrCreateSheet(
@@ -388,17 +485,6 @@ function ensureHeaders(sheet, requiredHeaders) {
   }
 }
 
-function reserveSession(sheet, packet) {
-  const digest = packetDigest(packet);
-  const existing = findSessionRows(sheet, packet.session.id, "Packet Digest");
-  if (existing.length) {
-    if (existing.length !== 1 || existing[0] !== digest)
-      throw new Error("Session payload conflict.");
-    return;
-  }
-  appendMappedRow(sheet, { "Session ID": packet.session.id, "Packet Digest": digest });
-}
-
 function canonicalJson(value) {
   if (Array.isArray(value)) return "[" + value.map(canonicalJson).join(",") + "]";
   if (value !== null && typeof value === "object")
@@ -426,8 +512,7 @@ function findSessionRows(sheet, sessionId, keyHeader) {
     .map(cell => String(sheet.getRange(cell.getRow(), keyColumn).getValue()));
 }
 
-function appendSubmissionRow(
-  sheet,
+function buildSubmissionRow(
   packet,
   receivedTimestamp
 ) {
@@ -536,23 +621,19 @@ function appendSubmissionRow(
       "Yes"
   };
 
-  appendMappedRow(
-    sheet,
-    rowData
-  );
+  return rowData;
 }
 
-function appendCurriculumRows(
-  sheet,
+function buildCurriculumRows(
   packet,
-  receivedTimestamp
+  receivedTimestamp,
+  savedKeys
 ) {
   const curriculumResults =
     Array.isArray(packet.curriculumResults)
       ? packet.curriculumResults
       : [];
 
-  const savedKeys = new Set(findSessionRows(sheet, packet.session.id, "Curriculum ID"));
   const rows = [];
   curriculumResults.forEach(result => {
     const key = String(result.id);
@@ -613,20 +694,19 @@ function appendCurriculumRows(
 
     rows.push(rowData);
   });
-  appendMappedRows(sheet, rows);
+  return rows;
 }
 
-function appendResponseRows(
-  sheet,
+function buildResponseRows(
   packet,
-  receivedTimestamp
+  receivedTimestamp,
+  savedKeys
 ) {
   const responses =
     Array.isArray(packet.responses)
       ? packet.responses
       : [];
 
-  const savedKeys = new Set(findSessionRows(sheet, packet.session.id, "Question Number"));
   const rows = [];
   responses.forEach(response => {
     const key = String(response.questionNumber);
@@ -717,18 +797,13 @@ function appendResponseRows(
 
     rows.push(rowData);
   });
-  appendMappedRows(sheet, rows);
+  return rows;
 }
 
-function appendMappedRow(sheet, rowData) {
-  appendMappedRows(sheet, [rowData]);
-}
-
-function appendMappedRows(sheet, records) {
+function appendMappedRows(sheet, records, headers) {
   if (records.length === 0) return;
 
-  const width = sheet.getLastColumn();
-  const headers = sheet.getRange(1, 1, 1, width).getValues()[0].map(value => String(value).trim());
+  const width = headers.length;
   const rows = records.map(record => headers.map(header =>
     Object.prototype.hasOwnProperty.call(record, header)
       ? asCellValue(record[header])
