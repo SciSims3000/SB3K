@@ -29,3 +29,16 @@ Run `node --test tests/teacher-builder.test.cjs tests/teacher-library.test.cjs` 
 For the authorised maintainer's staging submission process, see [teacher publishing](../publishing/README.md). The repository is public; review quiz content before pushing anything to GitHub.
 
 Once a quiz is deployed to a checked student catalogue, use [Assignments](../assignments/index.html) to create homework links for one or more classes. Draft review packages are not available to students until deployed.
+
+## Question-bank review
+
+Choose **Review question bank** in Activity check before saving or preparing a review package. The review uses the current working draft, including unsaved and incomplete questions.
+
+- Curriculum coverage lists the mapped question and mark counts per tag; overlapping tags are not additive. It flags inconsistent names for the same tag ID and unmapped questions, but cannot tell whether the entire syllabus is covered without a syllabus mapping.
+- Difficulty counts include unspecified difficulty. Correct-answer position counts are separated by the number of options (2–6), so true/false questions are not compared to four-option questions.
+- In fixed-option quizzes, the panel flags uneven position counts where there are at least as many valid questions as option positions. In fixed-question and fixed-option order, it flags runs of three or more identical answer positions. When options are shuffled, stored counts remain visible without claiming students see that order.
+- Repeated question text (case and whitespace normalised), missing feedback, missing or ambiguous answers, and incomplete curriculum mapping are advisory. Select a question button to return directly to that question in the editor.
+
+The review does not alter the activity, block exports beyond existing schema validation, or make claims about question accuracy, difficulty validity, distractor quality or conceptual coverage. It performs no network requests and needs no student data.
+
+Run `node --test tests/teacher-builder.test.cjs` for the review calculations, all seven activity banks, and simulated review-dialog navigation checks.
