@@ -1,0 +1,13 @@
+# Private staging teacher dashboard
+
+Do not add these files to the existing student submission receiver. Create a separate standalone Apps Script project called **SB3K Private Staging Teacher Dashboard** while signed in to the staging workbook's authorised owner account.
+
+1. Copy Code.gs, Dashboard.html (HTML file named Dashboard) and appsscript.json into that project. The generated HTML contains the analytics and interface; rebuild it with `python3 teacher/apps-script/build-dashboard.py` after changing the prototype.
+2. In Project Settings, set script properties: `SB3K_TEACHER_EMAIL` to the verified staging owner email; `SB3K_REPORTING_SPREADSHEET_ID` to the synthetic staging workbook ID; `SB3K_REPORTING_ENVIRONMENT` to `staging`. Do not commit these values or use the production workbook.
+3. Deploy as a web app, executing as the accessing user, with access limited to **Only myself**. Verify the manifest requests only spreadsheets.readonly and userinfo.email; review and grant Google authorisation as the owner. If this combination is unavailable under organisational policy, stop. Never open access to anyone or deploy inside the public receiver.
+4. Open the deployment as the owner and verify the report against the synthetic staging queue. Check refresh, filters, drill-down and CSV with synthetic data. Verify that access as another/unsigned account fails. Do not send real student data or grant other teachers access.
+5. Reconcile excluded records separately; the dashboard never changes or repairs records.
+
+This connector requires a matching active and effective owner identity, the explicitly configured staging environment and the exact synthetic workbook title. It admits only unique DONE queue entries with matching digest receipts and internally consistent synthetic summaries and details. Earlier summaries without queue entries are excluded. The queue payload columns are not read and digests are not returned to the client. A refresh is a read-only snapshot, not a real-time transactional report. No enrolment roster or multi-teacher authorisation has been implemented. Do not use for real student information or release until the school's governance and device checks have passed.
+
+Run tests from the repository root: `node --test tests/*.test.cjs`.
