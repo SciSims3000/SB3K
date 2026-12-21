@@ -2,6 +2,8 @@
 from pathlib import Path
 p=Path(__file__).resolve().parent.parent
 html=(p/'index.html').read_text()
+# The public workspace navigation does not belong on the private Apps Script origin.
+html=html.replace('<a href="workspace/index.html" style="color:white;font-weight:700;text-decoration:underline">Teacher workspace</a>','')
 html=html.replace('<link rel="stylesheet" href="dashboard.css">','<style>\n'+(p/'dashboard.css').read_text()+'\n'+(p/'classes/roster.css').read_text()+'\n#loading{max-width:1370px;margin:18px auto;padding:14px 24px;color:#34556e} main[hidden]{display:none}</style>')
 html=html.replace('Synthetic demo · no real student data','Private staging · synthetic only')
 html=html.replace('<main>','<div id="loading" role="status">Loading verified staging reports…</div><main hidden id="report">')
