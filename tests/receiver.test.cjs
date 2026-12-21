@@ -21,8 +21,10 @@ function mockReceiver(environment="production",targetId="synthetic-sheet"){
     insertColumnsAfter(_,n){this.maxColumns+=n}
     insertRowsAfter(_,n){this.maxRows+=n}
     setFrozenRows(){}
+    appendRow(values){const row=this.getLastRow()+1;if(row>this.maxRows)this.maxRows=row;this.getRange(row,1,1,values.length).setValues([values]);return this}
     getRange(row,col,height=1,width=1){
       const sheet=this;
+      if(row==="A2:A"){row=2;col=1;height=sheet.maxRows-1;width=1}
       if(col+width-1>sheet.maxColumns||row+height-1>sheet.maxRows)throw Error("Range exceeds grid");
       return {
         getValues:()=>Array.from({length:height},(_,i)=>Array.from({length:width},(_,j)=>sheet.rows[row+i-1]?.[col+j-1]??'')),
@@ -39,11 +41,11 @@ function mockReceiver(environment="production",targetId="synthetic-sheet"){
   }
   const ss={getSheetByName:n=>sheets.get(n),insertSheet:n=>{const s=new Sheet(n);sheets.set(n,s);return s}};
   const context=vm.createContext({
-    console:{error(){},warn(){}},
+    console:{error(){},warn(){},info(){}},
     SpreadsheetApp:{openById:id=>{assert.equal(id,targetId);return ss},flush(){if(state.failFlush){state.failFlush=false;throw Error("injected uncertain flush")}}},
     PropertiesService:{getScriptProperties:()=>({getProperty:key=>props[key]??null,setProperty:(k,v)=>{props[k]=v}})},
     ScriptApp:{getProjectTriggers:()=>triggers,newTrigger:name=>({timeBased(){return this},everyMinutes(){return this},create(){const t={getHandlerFunction:()=>name,getUniqueId:()=>"owner-trigger"};triggers.push(t);return t}})},
-    LockService:{getScriptLock:()=>({waitLock(){if(state.failLock||state.locked)throw Error('busy');state.locked=true},releaseLock(){state.locked=false}}),getUserLock:()=>({tryLock(){if(state.workerLocked)return false;state.workerLocked=true;return true},releaseLock(){state.workerLocked=false}})},
+    LockService:{getScriptLock:()=>({tryLock(){if(state.failLock||state.locked)return false;state.locked=true;return true},waitLock(){if(state.failLock||state.locked)throw Error('busy');state.locked=true},releaseLock(){state.locked=false}}),getUserLock:()=>({tryLock(){if(state.workerLocked)return false;state.workerLocked=true;return true},releaseLock(){state.workerLocked=false}})},
     ContentService:{MimeType:{JSON:'json'},createTextOutput:value=>({setMimeType(){return value}})},
     Utilities:{DigestAlgorithm:{SHA_256:'sha256'},Charset:{UTF_8:'utf8'},computeDigest:(_,value)=>Array.from(crypto.createHash('sha256').update(value).digest())}
   });
@@ -279,13 +281,13 @@ test('client distinguishes durable queue receipt from completed reporting and pr
 test('client schedules bounded jittered retries with the identical packet',async()=>{
   const r=mockReceiver(),c=clientHarness(r,activities[0]);r.state.failLock=true;await c.begin();await c.finish();
   const first=c.sent[0];assert.equal(c.run('automaticRetryCount'),1);
-  for(let i=0;i<4;i++){
+  for(let i=0;i<5;i++){
     const retry=c.timers.get(c.run('submissionRetryTimer'));assert.ok(retry);
-    assert.ok(retry.ms>=3000*2**i&&retry.ms<=6000*2**i);
+    assert.ok(retry.ms>=Math.min(30000,3000*2**i)&&retry.ms<=3*Math.min(30000,3000*2**i));
     retry.fn();await c.settle();
   }
-  assert.equal(c.run('automaticRetryCount'),4);assert.equal(c.run('submissionRetryTimer'),null);
-  assert.equal(c.sent.length,5);for(const p of c.sent)assert.deepEqual(p,first);
+  assert.equal(c.run('automaticRetryCount'),5);assert.equal(c.run('submissionRetryTimer'),null);
+  assert.equal(c.sent.length,6);for(const p of c.sent)assert.deepEqual(p,first);
   r.state.failLock=false;await c.run('submitResultPacket(finalResultPacket)');assert.equal(c.run('submissionConfirmed'),true);
   assert.equal(r.count('Submissions'),1)
 });
@@ -298,4 +300,35 @@ test('protocol 1 acknowledged receiver is still supported during transition',asy
   const r=mockReceiver(),post=r.post;r.post=p=>{const result=post(p);return {saved:result.saved,sessionId:result.sessionId}};
   const c=clientHarness(r,activities[0]);c.state.protocol=1;await c.begin();await c.finish();
   assert.equal(c.run('submissionConfirmed'),true);assert.equal(c.get('submissionStatusTitle').textContent,'Results sent')
+});
+
+test('busy intake returns retryable response without persisting or unlocking another sender',()=>{
+  const r=mockReceiver('staging'),p=packet(activities[0]);
+  r.state.locked=true;
+  const busy=r.enqueue(p);assert.equal(busy.saved,undefined);assert.equal(busy.retryable,true);assert.equal(busy.code,'INTAKE_BUSY');
+  assert.equal(r.count('Submission Queue'),0);assert.equal(r.state.locked,true);
+  r.state.locked=false;assert.equal(r.enqueue(p).saved,true);assert.equal(r.state.locked,false);
+});
+test('append grows the queue at the grid boundary and preserves existing packets',()=>{
+  const r=mockReceiver('staging'),q=r.sheets.get('Submission Queue');q.maxRows=2;
+  assert.equal(r.enqueue(packet(activities[0],1)).saved,true);
+  assert.equal(r.enqueue(packet(activities[0],2)).saved,true);
+  assert.equal(q.maxRows,3);assert.equal(r.count('Submission Queue'),2);
+  assert.equal(r.process().processed,2);
+});
+test('30 real client instances recover automatically from simulated initial contention, without changing packet',async()=>{
+  const receiver=mockReceiver('staging');receiver.post=receiver.enqueue;
+  const clients=Array.from({length:30},()=>clientHarness(receiver,activities[0]));
+  await Promise.all(clients.map(c=>c.begin()));
+  receiver.state.failLock=true;
+  await Promise.all(clients.map(c=>c.finish()));
+  assert.ok(clients.every(c=>!c.run('submissionConfirmed')&&c.sent.length===1));
+  receiver.state.failLock=false;
+  for(const c of clients){
+    const timer=c.timers.get(c.run('submissionRetryTimer'));assert.ok(timer);
+    timer.fn();await c.settle();assert.equal(c.run('submissionConfirmed'),true);assert.deepEqual(c.sent[0],c.sent[1]);
+  }
+  assert.equal(receiver.process().processed,20);assert.equal(receiver.process().processed,10);
+  assert.equal(receiver.count('Submission Queue'),30);assert.equal(receiver.count('Submissions'),30);
+  assert.equal(receiver.count('Curriculum Results'),150);assert.equal(receiver.count('Question Responses'),300);assert.equal(receiver.count('Submission Receipts'),30);
 });
