@@ -83,7 +83,7 @@ const RESPONSE_HEADERS = [
 
 // The queue is an append-only intake journal. A row is never deleted or sorted.
 // Packet chunks are cleared only after all reporting rows have been flushed.
-const RECEIVER_VERSION = "0.3.12";
+const RECEIVER_VERSION = "0.3.13";
 const QUEUE_SHEET = "Submission Queue";
 const QUEUE_CHUNK_SIZE = 30000;
 const QUEUE_CHUNKS = 35;
@@ -164,9 +164,9 @@ function requireQueue(spreadsheet) {
 }
 
 function queueSessionRows(sheet, sessionId) {
-  const count = sheet.getLastRow() - 1;
-  if (count <= 0) return [];
-  return sheet.getRange(2, 1, count, 1).createTextFinder(sessionId)
+  // Search the entire session column so no pre-lock row-count snapshot
+  // can exclude a row just appended by another sender.
+  return sheet.getRange("A2:A").createTextFinder(sessionId)
     .matchEntireCell(true).matchCase(true).findAll().map(cell => cell.getRow());
 }
 
@@ -190,12 +190,30 @@ function doPost(e) {
     const digest = packetDigest(packet);
     const chunks = encodeQueuePacket(packet);
 
-    // Only intake is protected by the script lock; the worker never holds it.
-    lock.waitLock(10000);
-    acquired = true;
+    // The worker never holds the intake lock. Schema and legacy receipt
+    // reads are deliberately outside it. Legacy receipts are immutable;
+    // new receipts can only be created by the worker from an existing queue
+    // row, which we re-read under the lock. Older writers must be disabled.
     const spreadsheet = SpreadsheetApp.openById(config.targetId);
     const queue = requireQueue(spreadsheet);
     const sessionId = packet.session.id;
+    const receipts = spreadsheet.getSheetByName(RECEIPTS_SHEET);
+    if (receipts) {
+      const existing = findSessionRows(receipts, sessionId, "Packet Digest");
+      if (existing.length && (existing.length !== 1 || existing[0] !== digest))
+        throw new Error("Legacy receipt payload conflict.");
+    }
+
+    const waitingSince = Date.now();
+    if (!lock.tryLock(12000)) {
+      console.warn("SB3K intake busy; wait ms=" + (Date.now() - waitingSince));
+      return createJsonResponse({success: false, retryable: true, code: "INTAKE_BUSY",
+        message: "Intake is busy. Retry the same result."});
+    }
+    acquired = true;
+    const lockedSince = Date.now();
+    // No unprotected session index or cached results are trusted here.
+    // The session lookup and append are one serialised operation.
     const matches = queueSessionRows(queue, sessionId);
     if (matches.length) {
       if (matches.length !== 1) throw new Error("Duplicate queue session.");
@@ -204,19 +222,10 @@ function doPost(e) {
         throw new Error("Queue session payload conflict.");
       return queueAck(sessionId, prior[2] !== "DONE");
     }
-    // Preserve the earlier protocol's trusted digest when upgrading a sheet.
-    const receipts = spreadsheet.getSheetByName(RECEIPTS_SHEET);
-    if (receipts) {
-      const existing = findSessionRows(receipts, sessionId, "Packet Digest");
-      if (existing.length && (existing.length !== 1 || existing[0] !== digest))
-        throw new Error("Legacy receipt payload conflict.");
-    }
-    const row = queue.getLastRow() + 1;
-    if (row > queue.getMaxRows()) queue.insertRowsAfter(queue.getMaxRows(), row - queue.getMaxRows());
-    queue.getRange(row, 1, 1, QUEUE_HEADERS.length).setValues([[
-      sessionId, digest, "PENDING", new Date(), "", 0, "", ...chunks
-    ]]);
+    // Append to the contiguous queue; avoid repeated row-dimension calls.
+    queue.appendRow([sessionId, digest, "PENDING", new Date(), "", 0, "", ...chunks]);
     SpreadsheetApp.flush(); // never acknowledge before the entire packet is durable
+    console.info("SB3K intake timing ms: wait=" + (lockedSince - waitingSince) + " critical=" + (Date.now() - lockedSince));
     return queueAck(sessionId, true);
   } catch (error) {
     console.error("SB3K intake rejected or interrupted.");
