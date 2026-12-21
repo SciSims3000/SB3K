@@ -6,6 +6,8 @@ Local in-memory suite: **43 passing** including simulated initial contention aff
 
 Staging upgrade: keep endpoint owner-only, confirm all existing queue entries DONE, replace Code.gs, run setupQueueWorker (existing owner trigger must be reused, not duplicated), then processSubmissionQueue to refresh version-bound heartbeat. Deploy a new private version. Use synthetic 1/5/10/30 progressive browser gates, log initial acceptance independently of automatic retry recovery, and verify report integrity and raw-packet clearing. Do not treat retry success alone as a first-attempt pass; stop escalation when a controlled gate fails. Restore owner-only access and remove any temporary test harness. Production unchanged.
 
+Private staging deployment completed 21/12/2026: exact Code.gs verified after paste, setup and manual worker refresh completed, one owner minute trigger retained. Deployment version 4; authenticated GET confirmed v0.3.13, protocol 2, staging, configured=true and queueReady=true. One scheduled execution failed during the code/version registration transition (logs unavailable; cause unconfirmed); the subsequent scheduled execution completed. Owner-only access retained. Live POST and automatic-retry concurrency tests are still outstanding.
+
 ---
 
 # Receiver 0.3.12 / client 0.4.10 — queued intake staging gate
