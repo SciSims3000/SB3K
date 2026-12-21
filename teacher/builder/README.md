@@ -58,3 +58,15 @@ Required headers: `Question, Option A, Option B, Correct`. Add `Option C` throug
 The import processes CSV quoting, escaped quotes, multiline cells, UTF-8 BOM and spreadsheet TSV. Each row must match the header column count. The importer permits up to 500 total questions in the working bank and at most one million input characters. Imported text is never executed, uploaded or published; keep real student data out of activity content. Other activity settings (including shuffling) are not changed.
 
 Verification: `node --test tests/teacher-bulk-import.test.cjs`.
+
+## Generate a quiz from a question bank
+
+Open a validated bank in the editor, then select **Generate quiz from bank** (also available from the teacher workspace). Set a new ID and title, the question count (1–500), difficulty and optional curriculum tags. With no tags selected, all questions are eligible. Selecting tags accepts questions mapped to any of the selected tags.
+
+Choose curriculum coverage to prioritise uncovered tags and then spread the selection across the bank. Random selection removes the coverage preference. Mixed difficulty balances labelled easy, standard and hard questions where possible, excluding unspecified difficulty. Coverage is best-effort: insufficient counts, overlapping tags and uneven source banks can prevent an even spread.
+
+Preview the proposed questions, answers, marks, difficulty distribution and missing tags before saving. Reroll or adjust the criteria as needed. Save as a separate activity in the local library or download its JSON. The source bank and its active draft remain unchanged. The new activity starts at version 1.0; an existing library activity ID cannot be overwritten by the generator.
+
+Generated activities set `settings.fixedQuestionSet: true`, which the v0.4.13 player honours by bypassing adaptive difficulty sampling. Normal presentation shuffling still applies if enabled. Review and publish through the existing staging-only workflow; generation does not publish or send results.
+
+Verification: `node --test tests/teacher-generator.test.cjs tests/receiver.test.cjs`.
