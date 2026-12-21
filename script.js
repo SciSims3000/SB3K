@@ -2,7 +2,7 @@ const RESULTS_ENDPOINT =
     "https://script.google.com/macros/s/AKfycbyxn8eNICoQrmQei-WsbTm8HqE4WQFz-dX1eTmgkbp4eu5mhFZAWwL6NAMlvHbSUhqzOg/exec";
 
 const PLATFORM_VERSION =
-    "0.4.10";
+    "0.4.11";
 
 const REVISION_LEVELS = ["easy", "standard", "hard"];
 let revisionDifficulty = "standard";
@@ -30,7 +30,7 @@ let submissionConfirmed = false;
 let submissionReportingPending = false;
 let submissionRetryTimer = null;
 let automaticRetryCount = 0;
-const MAX_AUTOMATIC_RETRIES = 4;
+const MAX_AUTOMATIC_RETRIES = 5;
 const LEGACY_SESSION_KEY = "sb3k-session-v1";
 const DEFAULT_ACTIVITY_ID = "demo-science-7-1";
 const activityParams = new URLSearchParams(location.search);
@@ -1209,7 +1209,7 @@ function cancelSubmissionRetry() {
 function scheduleSubmissionRetry(packet) {
     if (automaticRetryCount >= MAX_AUTOMATIC_RETRIES || submissionConfirmed ||
         submissionRetryTimer !== null || navigator.onLine === false) return false;
-    const delay = Math.round(3000 * 2 ** automaticRetryCount * (1 + Math.random()));
+    const delay = Math.round(Math.min(30000, 3000 * 2 ** automaticRetryCount) * (1 + 2 * Math.random()));
     automaticRetryCount++;
     submissionRetryTimer = window.setTimeout(() => {
         submissionRetryTimer = null;
