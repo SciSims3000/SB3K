@@ -11,12 +11,15 @@ function makeRaw(){
 function setup(d=makeRaw(),opts={}){
  const props={SB3K_TEACHER_EMAIL:'teacher@example.test',SB3K_REPORTING_SPREADSHEET_ID:'fixed-stage',SB3K_REPORTING_ENVIRONMENT:'staging',...opts.props};
  let calls=0, read=[];
- const ctx=vm.createContext({PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]})},Session:{getActiveUser:()=>({getEmail:()=>opts.active??'teacher@example.test'}),getEffectiveUser:()=>({getEmail:()=>opts.effective??'teacher@example.test'})},SpreadsheetApp:{openById:id=>{
- calls++;assert.equal(id,'fixed-stage');return {getName:()=>opts.title??'SB3K STAGING — synthetic only',getSheetByName:name=>{
- const key={'Submissions':'submissions','Curriculum Results':'curriculum','Question Responses':'responses','Submission Receipts':'receipts','Submission Queue':'queue'}[name];
- const rows=d[key], headers=key==='queue'?['Session ID','Packet Digest','State','Private payload']:Object.keys(rows[0]||{});
- return {getLastColumn:()=>headers.length,getLastRow:()=>rows.length+1,getRange:(r,c,n,w)=>{read.push({key,w});return {getValues:()=>r===1?[headers.slice(0,w)]:rows.map(x=>headers.slice(0,w).map(h=>x[h]??''))}}};
- }};}}});
+ const names={'Submissions':'submissions','Curriculum Results':'curriculum','Question Responses':'responses','Submission Receipts':'receipts','Submission Queue':'queue'};
+ const ctx=vm.createContext({PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]})},Session:{getActiveUser:()=>({getEmail:()=>opts.active??'teacher@example.test'}),getEffectiveUser:()=>({getEmail:()=>opts.effective??'teacher@example.test'})},Sheets:{Spreadsheets:{get:id=>{
+ calls++;assert.equal(id,'fixed-stage');return {properties:{title:opts.title??'SB3K STAGING — synthetic only',timeZone:'Australia/Sydney'},sheets:Object.entries(names).map(([title,key])=>({properties:{title,gridProperties:{rowCount:100,columnCount:key==='queue'?40:30}}}))};
+ },Values:{get:(id,range,args)=>{
+ assert.equal(id,'fixed-stage');assert.equal(args.valueRenderOption,'UNFORMATTED_VALUE');
+ const [,name,col]=range.match(/^'([^']+)'!A1:([A-Z]+)\d+$/),key=names[name],w=[...col].reduce((a,c)=>a*26+c.charCodeAt(0)-64,0);
+ const rows=d[key],headers=key==='queue'?['Session ID','Packet Digest','State','Private payload']:Object.keys(rows[0]||{});
+ read.push({key,w});return {values:[headers.slice(0,w),...rows.map(x=>headers.slice(0,w).map(h=>x[h]??''))]};
+ }}}}});
  vm.runInContext(code,ctx);
  return {run:()=>vm.runInContext('getDashboardData()',ctx),calls:()=>calls,read};
 }
