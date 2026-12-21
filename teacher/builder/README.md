@@ -25,3 +25,5 @@ Use **Save revision** to add the current working draft to the library, or append
 The library uses browser-local storage (not a cloud account). Clearing site data, switching browser profiles or using a different device can make drafts unavailable. Export backups regularly. Browser storage quotas may limit the number of revisions. No student results, credentials or publishing tokens are stored. Publishing still requires a separate authenticated, reviewed process.
 
 Run `node --test tests/teacher-builder.test.cjs tests/teacher-library.test.cjs` to verify both authoring and library workflows.
+
+For the authorised maintainer's staging submission process, see [teacher publishing](../publishing/README.md). The repository is public; review quiz content before pushing anything to GitHub.
