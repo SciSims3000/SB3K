@@ -27,20 +27,29 @@ function doGet(){
   try {authorisedConfig_();return HtmlService.createHtmlOutputFromFile('Dashboard').setTitle('SB3K | Private staging teacher dashboard');}
   catch(e){return HtmlService.createHtmlOutput('<h2>Teacher reporting unavailable</h2><p>Sign in with the authorised staging owner account.</p>');}
 }
-function readProjected_(ss,key){
-  const spec=REPORT_SPECS[key], sheet=ss.getSheetByName(spec.name);
+function columnName_(n){
+  let out='';while(n>0){n--;out=String.fromCharCode(65+n%26)+out;n=Math.floor(n/26);}return out;
+}
+function readProjected_(id,metadata,key){
+  const spec=REPORT_SPECS[key], sheet=metadata.sheets.find(s=>s.properties.title===spec.name);
   if(!sheet)throw Error('Required report tab is missing.');
-  // Queue payloads are NEVER read: only its first three tracking columns.
-  const width=key==='queue'?3:sheet.getLastColumn(),rowCount=sheet.getLastRow();
-  if(width<1||width>100||rowCount<1||rowCount-1>REPORT_LIMITS[key])throw Error('Report exceeds private staging read limits.');
-  const headers=sheet.getRange(1,1,1,width).getValues()[0].map(v=>String(v).trim());
+  const grid=sheet.properties.gridProperties;
+  const width=key==='queue'?3:key==='receipts'?2:grid.columnCount;
+  // Refuse oversized grids rather than silently truncating records.
+  if(width<1||width>100||grid.rowCount<1||grid.rowCount>REPORT_LIMITS[key]+1)throw Error('Report exceeds private staging read limits.');
+  const range="'"+spec.name+"'!A1:"+columnName_(width)+grid.rowCount;
+  const values=Sheets.Spreadsheets.Values.get(id,range,{valueRenderOption:'UNFORMATTED_VALUE',dateTimeRenderOption:'SERIAL_NUMBER'}).values||[];
+  const headers=(values[0]||[]).map(v=>String(v).trim());
   if(new Set(headers.filter(Boolean)).size!==headers.filter(Boolean).length||spec.fields.some(f=>!headers.includes(f)))throw Error('Report schema does not match.');
   const indices=spec.fields.map(f=>headers.indexOf(f));
-  if(rowCount===1)return [];
-  const rows=sheet.getRange(2,1,rowCount-1,width).getValues();
-  return rows.filter(row=>row[headers.indexOf('Session ID')]).map(row=>Object.fromEntries(spec.fields.map((f,i)=>{
-    const v=row[indices[i]];
-    return [f,v instanceof Date?v.toISOString():v];
+  return values.slice(1).filter(row=>row[headers.indexOf('Session ID')]).map(row=>Object.fromEntries(spec.fields.map((f,i)=>{
+    let v=row[indices[i]]??'';
+    // Date serials represent local wall time in the spreadsheet timezone.
+    if(f==='Received Timestamp'&&typeof v==='number'){
+      const wall=new Date(Math.round((v-25569)*86400000)).toISOString().slice(0,19);
+      v=Utilities.parseDate(wall,metadata.properties.timeZone,"yyyy-MM-dd'T'HH:mm:ss").toISOString();
+    }
+    return [f,v];
   })));
 }
 function grouped_(rows){
@@ -82,10 +91,10 @@ function projectCompleted_(raw){
 }
 function getDashboardData(){
   const config=authorisedConfig_();
-  const ss=SpreadsheetApp.openById(config.id);
-  if(ss.getName()!==STAGING_TITLE)throw Error('Only the synthetic staging workbook is permitted.');
+  const metadata=Sheets.Spreadsheets.get(config.id,{fields:'properties(title,timeZone),sheets(properties(title,gridProperties(rowCount,columnCount)))'});
+  if(metadata.properties.title!==STAGING_TITLE)throw Error('Only the synthetic staging workbook is permitted.');
   // Read queue first: newly completed entries after this snapshot wait for next refresh.
-  const raw={queue:readProjected_(ss,'queue')};
-  for(const k of ['submissions','receipts','curriculum','responses'])raw[k]=readProjected_(ss,k);
+  const raw={queue:readProjected_(config.id,metadata,'queue')};
+  for(const k of ['submissions','receipts','curriculum','responses'])raw[k]=readProjected_(config.id,metadata,k);
   return projectCompleted_(raw);
 }
