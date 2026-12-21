@@ -48,6 +48,13 @@
       "subject": "Science",
       "yearLevel": "Year 7",
       "path": "activities/year7-mixtures-revision.json"
+    },
+    {
+      "id": "synthetic-publishing-check",
+      "title": "Synthetic publishing workflow check (staging only)",
+      "subject": "Science",
+      "yearLevel": "Year 7",
+      "path": "activities/synthetic-publishing-check.json"
     }
   ]
 }
