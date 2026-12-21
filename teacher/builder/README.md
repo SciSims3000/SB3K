@@ -42,3 +42,19 @@ Choose **Review question bank** in Activity check before saving or preparing a r
 The review does not alter the activity, block exports beyond existing schema validation, or make claims about question accuracy, difficulty validity, distractor quality or conceptual coverage. It performs no network requests and needs no student data.
 
 Run `node --test tests/teacher-builder.test.cjs` for the review calculations, all seven activity banks, and simulated review-dialog navigation checks.
+
+
+## Bulk question-bank import
+
+Choose **Import question bank** in the editor or **Import bank** in the teacher workspace. Download the CSV template, fill it in using your spreadsheet application, then upload CSV / TSV or copy the header and cells directly into the import box. The template includes two editable examples; remove those rows if you do not want to import them.
+
+Required headers: `Question, Option A, Option B, Correct`. Add `Option C` through `Option F` for additional consecutive options; leave unused trailing options empty. Specify the answer as A–F or 1–6 (one-based). Use two options for true/false. Optional headers are `Marks` (default 1), `Difficulty` (easy, standard, hard), `Feedback`, `Curriculum IDs` and `Curriculum Names`. For multiple tags, use paired pipe-separated values, for example SCI-1 | SCI-2 and Concept one | Concept two. Every ID must have its corresponding name. Headings are case-insensitive; unknown or duplicate columns are rejected.
+
+1. Preview import to see the proposed questions, correct answers, marks, tags and advisory notes.
+2. Correct all invalid rows before appending. Duplicate question text, absent feedback or unmapped questions are flagged as suggestions and can be reviewed in the editor.
+3. Append the validated batch. Existing questions, metadata and library history are retained, new IDs are assigned, and only a single completely untouched starter question is removed. This is not a replace or publish operation.
+4. Review the bank and save a revision before preparing a review package.
+
+The import processes CSV quoting, escaped quotes, multiline cells, UTF-8 BOM and spreadsheet TSV. Each row must match the header column count. The importer permits up to 500 total questions in the working bank and at most one million input characters. Imported text is never executed, uploaded or published; keep real student data out of activity content. Other activity settings (including shuffling) are not changed.
+
+Verification: `node --test tests/teacher-bulk-import.test.cjs`.
