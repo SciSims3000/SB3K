@@ -7,6 +7,7 @@
 :root{color-scheme:light;--navy:#102e4b;--teal:#087c82;--ink:#17334a;--muted:#526b7c;--line:#d6e2e8;--bg:#eef4f7}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 system-ui,sans-serif;color:var(--ink)}header{background:var(--navy);color:white;padding:18px max(20px,calc((100vw - 1500px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}h1,h2,h3,p{margin:0}h1{font-size:24px}h2{font-size:18px}h3{font-size:15px}small,.muted{color:var(--muted)}header small{color:#b8d7df}.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.toolbar button{background:#fff;color:var(--navy)}.toolbar a{color:white;text-decoration:none;border:1px solid #64869b;border-radius:7px;padding:9px 13px;font-weight:600}button,input,textarea,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);font-weight:600;padding:9px 13px}button:hover:not(:disabled){border-color:var(--teal);background:#e4f3f2}button:disabled{opacity:.45;cursor:not-allowed}button.primary{background:var(--teal);color:white;border-color:var(--teal)}button.danger{color:#a52534}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #39a9ae;outline-offset:2px}main{max-width:1540px;margin:auto;padding:18px;display:grid;grid-template-columns:300px minmax(0,1fr) 310px;gap:16px;align-items:start}.card{background:white;border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 2px 8px #17334a09}.stack{display:grid;gap:14px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.between{justify-content:space-between}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wide{grid-column:1/-1}label{font-weight:600;display:grid;gap:5px}input:not([type=radio]):not([type=checkbox]),textarea,select{border:1px solid #b8cbd6;border-radius:6px;padding:9px;width:100%;min-width:0;background:white;color:var(--ink)}textarea{min-height:80px;resize:vertical}.check{display:flex;align-items:center;font-weight:400;gap:8px}input[type=radio],input[type=checkbox]{accent-color:var(--teal);width:17px;height:17px;flex:none}.q-list{max-height:57vh;overflow:auto;display:grid;gap:6px}.q-list button{text-align:left;font-weight:500;display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;padding:9px;overflow-wrap:anywhere}.q-list button.active{border-color:var(--teal);background:#e3f5f2;box-shadow:inset 3px 0 var(--teal)}.q-list small{display:block}.num{background:#eaf1f5;border-radius:5px;text-align:center;font-weight:700}.option{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}.tag{display:grid;grid-template-columns:1fr 1.5fr auto;gap:8px;align-items:center}.section{border-top:1px solid var(--line);padding-top:14px}details summary{cursor:pointer;font-weight:700}details[open] summary{margin-bottom:12px}.preview-answer{width:100%;text-align:left;overflow-wrap:anywhere}.preview-answer.right{background:#d8f1e3;border-color:#429a6a}.preview-answer.wrong{background:#fce4e4;border-color:#b95858}.status{border-radius:8px;background:#e6f3f2;padding:10px;color:#135d61}.invalid{background:#fff0e4;color:#8c421e}.error-list{max-height:240px;overflow:auto;margin:8px 0 0;padding-left:20px;font-size:13px}.notice{max-width:1540px;margin:14px auto 0;padding:0 18px;color:var(--muted)}#message{min-height:1.4em;font-size:14px}#preview p{overflow-wrap:anywhere}.empty{padding:24px;text-align:center;color:var(--muted)}@media(max-width:1100px){main{grid-template-columns:260px minmax(0,1fr)}aside.preview-col{grid-column:2}}@media(max-width:720px){main{display:flex;flex-direction:column;padding:12px}.card,.stack{width:100%}.q-list{max-height:230px}.fields{grid-template-columns:1fr}.tag{grid-template-columns:1fr 1fr auto}header{padding:15px}} 
 dialog{border:1px solid var(--line);border-radius:14px;color:var(--ink);width:min(900px,95vw);max-height:90vh;padding:22px;overflow:auto}dialog::backdrop{background:#102e4b99}.library-entry{border:1px solid var(--line);border-radius:9px;padding:12px;display:grid;gap:8px}.library-entry h3{overflow-wrap:anywhere}.library-revs{display:grid;gap:8px;max-height:260px;overflow:auto}.revision-row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.library-info{font-size:13px;color:var(--muted)}
 #review-dialog{width:min(1000px,95vw)}.review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.review-stat{background:#edf5f6;border-radius:8px;padding:12px}.review-stat strong{display:block;font-size:24px;color:var(--navy)}.review-table{border-collapse:collapse;width:100%;font-size:14px}.review-table th,.review-table td{text-align:left;padding:8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.review-table th{background:#edf5f6}.review-table td:nth-child(n+2),.review-table th:nth-child(n+2){text-align:right}.review-scroll{overflow:auto;max-height:300px}.review-chips{display:flex;gap:6px;flex-wrap:wrap}.review-chips button{padding:3px 8px;font-size:13px}.review-issue{border-left:3px solid #c17d40;padding-left:10px}.review-bar{height:7px;background:#dce8ea;border-radius:5px;overflow:hidden;margin-top:4px}.review-bar span{display:block;height:100%;background:var(--teal)}@media(max-width:600px){.review-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.review-table{font-size:12px}}
+#bulk-dialog{width:min(1050px,95vw)}#bulk-text{min-height:170px;font:13px/1.45 ui-monospace,monospace}#bulk-preview .review-table td{text-align:left;vertical-align:top;white-space:pre-wrap}#bulk-preview .review-table th{text-align:left}#bulk-preview .review-table td:first-child{white-space:nowrap}#bulk-preview .review-scroll{max-height:320px}#bulk-preview .review-table td:nth-child(2){min-width:200px}.bulk-help{background:#edf5f6;border-radius:8px;padding:12px;font-size:13px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -14,7 +15,7 @@ dialog{border:1px solid var(--line);border-radius:14px;color:var(--ink);width:mi
 <div class="notice"><span id="message" role="status">Drafts stay in this browser. Exported files are not published automatically.</span></div>
 <main>
 <aside class="stack">
-<section class="card stack"><div class="row between"><h2>Question bank</h2><span id="count" class="muted"></span></div><input id="search" type="search" aria-label="Search questions" placeholder="Search questions or tags"><div class="q-list" id="questions"></div><button class="primary" id="add">+ Add question</button><button id="addtf">+ True / false</button></section>
+<section class="card stack"><div class="row between"><h2>Question bank</h2><span id="count" class="muted"></span></div><input id="search" type="search" aria-label="Search questions" placeholder="Search questions or tags"><div class="q-list" id="questions"></div><button class="primary" id="add">+ Add question</button><button id="addtf">+ True / false</button><button id="bulk-import">Import question bank</button></section>
 <section class="card stack"><h2>Activity check</h2><div id="validation" aria-live="polite"></div><small id="stats"></small><button id="review-bank">Review question bank</button></section>
 </aside>
 <div class="stack">
@@ -25,6 +26,7 @@ dialog{border:1px solid var(--line);border-radius:14px;color:var(--ink);width:mi
 </main>
 <dialog id="library-dialog" aria-labelledby="library-title"><div class="stack"><div class="row between"><h2 id="library-title">Activity library</h2><button id="close-library">Close</button></div><p class="muted">Saved revisions are stored on this browser only. Export a backup before changing devices or clearing browser data.</p><div class="toolbar"><button id="backup-library">Export library backup</button><button id="restore-library">Import backup</button><input id="library-file" type="file" accept=".json,application/json" hidden></div><input id="library-search" type="search" aria-label="Search activities" placeholder="Search by title, ID, topic or subject"><label class="check"><input id="include-archived" type="checkbox"> Show archived activities</label><p id="library-message" role="status"></p><div id="library-list" class="stack"></div></div></dialog>
 <dialog id="review-dialog" aria-labelledby="review-title"><div class="stack"><div class="row between"><h2 id="review-title">Question bank review</h2><button id="close-review">Close</button></div><p class="muted">Review evidence before publishing. These suggestions do not change questions or replace teacher judgement.</p><div id="review-content" class="stack"></div></div></dialog>
+<dialog id="bulk-dialog" aria-labelledby="bulk-title"><div class="stack"><div class="row between"><h2 id="bulk-title">Import question bank</h2><button id="bulk-close">Close</button></div><p class="muted">Paste cells copied from a spreadsheet or open a CSV / TSV file. Check every row before appending to your working draft.</p><div class="row"><button id="bulk-template">Download CSV template</button><button id="bulk-open-file">Open CSV / TSV</button><input id="bulk-file" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" hidden></div><div class="bulk-help"><strong>Required columns:</strong> Question, Option A, Option B, Correct. Add Option C–F as needed (leave unused options blank). Correct accepts A–F or 1–6. Optional: Marks (default 1), Difficulty (easy / standard / hard), Feedback, Curriculum IDs and Curriculum Names (paired with | separators).</div><label for="bulk-text">Question rows, including column headings</label><textarea id="bulk-text" spellcheck="false" placeholder="Question,Option A,Option B,Option C,Option D,Correct"></textarea><div class="row"><button id="bulk-check" class="primary">Preview import</button><button id="bulk-apply" disabled>Append questions</button><span id="bulk-status" role="status" class="muted"></span></div><div id="bulk-preview" class="stack"></div></div></dialog>
 <script id="builder-model">
 const Builder=(()=>{
 const clone=x=>JSON.parse(JSON.stringify(x)), object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x), nonempty=x=>typeof x==='string'&&x.trim()!=='';
@@ -87,7 +89,83 @@ function reviewBank(a){
   const distribution=[...answerGroups.values()].sort((x,y)=>x.options-y.options).map(g=>({...g,uneven:g.indices.length>=g.options&&Math.max(...g.counts)-Math.min(...g.counts)>1}));
   return {total:questions.length,totalMarks,tagged:questions.length-untagged.length,coverage,difficulty,untagged,noFeedback,invalidAnswers,duplicates,runs,distribution,shuffleOptions:a?.settings?.shuffleOptions===true,shuffleQuestions:a?.settings?.shuffleQuestions===true};
 }
-return {clone,normaliseIdentity,newActivity,newQuestion,nextId,duplicate,move,setOption,removeOption,validate,parse,serialise,reviewBank};
+const bulkHeaders=['Question','Option A','Option B','Option C','Option D','Option E','Option F','Correct','Marks','Difficulty','Feedback','Curriculum IDs','Curriculum Names'];
+const bulkLimit=500,bulkTextLimit=1000000;
+function bulkTemplate(){
+ const rows=[bulkHeaders,['Which planet is our home?','Earth','Mars','Venus','Jupiter','','','A','1','easy','Earth is our home planet.','SCI-7.1.5','Observing the Universe'],['Earth orbits the Sun.','True','False','','','','','1','1','standard','Earth moves around the Sun.','SCI-7.1.5','Observing the Universe']];
+ return rows.map(row=>row.map(v=>'"'+v.replace(/"/g,'""')+'"').join(',')).join('\r\n')+'\r\n';
+}
+function bulkRows(raw){
+ if(typeof raw!=='string'||raw.length>bulkTextLimit)throw Error('Use a text file or paste of at most 1 million characters.');
+ const text=raw.replace(/^\uFEFF/,'').replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+ const header=text.split('\n').find(line=>line.trim())||'',delimiter=header.includes('\t')?'\t':',',rows=[];
+ let row=[],field='',quoted=false,closed=false,line=1,start=1;
+ const pushField=()=>{row.push(field);field='';closed=false};
+ const pushRow=()=>{pushField();if(row.some(x=>x.trim()))rows.push({line:start,cells:row});if(rows.length>bulkLimit+1)throw Error('Import at most '+bulkLimit+' questions at once.');row=[]};
+ for(let i=0;i<text.length;i++){
+  const c=text[i];
+  if(quoted){if(c==='"'){if(text[i+1]==='"'){field+='"';i++}else{quoted=false;closed=true}}else{field+=c;if(c==='\n')line++}continue}
+  if(c===delimiter){pushField();continue}
+  if(c==='\n'){pushRow();line++;start=line;continue}
+  if(closed)throw Error('Line '+line+': unexpected text after a quoted cell.');
+  if(c==='"'){if(field!=='')throw Error('Line '+line+': quote inside an unquoted cell.');quoted=true}else field+=c;
+ }
+ if(quoted)throw Error('Line '+start+': unclosed quoted cell.');
+ if(field||row.length||closed)pushRow();
+ return rows;
+}
+function emptyPlaceholder(q){return q&&JSON.stringify(q)===JSON.stringify({...newQuestion({questions:[]}),id:q.id})}
+function bulkPreview(raw,a){
+ const errors=[],warnings=[],questions=[];
+ const fail=(line,message)=>errors.push({line,message});
+ let rows;try{rows=bulkRows(raw)}catch(e){fail(null,e.message);return {questions,errors,warnings,removePlaceholder:false}}
+ if(rows.length<2){fail(null,'Include a header row and at least one question.');return {questions,errors,warnings,removePlaceholder:false}}
+ const header=rows.shift(),normal=s=>s.trim().toLowerCase().replace(/[ _-]+/g,' '),names=header.cells.map(normal),allowed=bulkHeaders.map(normal);
+ const keys=new Set();names.forEach((name,i)=>{if(!name||!allowed.includes(name))fail(header.line,'Unrecognised column '+(i+1)+': '+header.cells[i]);else if(keys.has(name))fail(header.line,'Duplicate column '+header.cells[i]+'.');keys.add(name)});
+ for(const name of ['question','option a','option b','correct'])if(!keys.has(name))fail(header.line,'Missing column: '+name+'.');
+ if(errors.length)return {questions,errors,warnings,removePlaceholder:false};
+ const existing=Array.isArray(a?.questions)?a.questions:[],removePlaceholder=existing.length===1&&emptyPlaceholder(existing[0]),preserved=removePlaceholder?[]:existing;
+ if(preserved.length+rows.length>bulkLimit)fail(null,'The working bank would exceed '+bulkLimit+' questions. Split it into separate activities.');
+ const ids=new Set(existing.map(q=>q.id)),prompts=new Map(),answerText=s=>s.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();
+ preserved.forEach((q,i)=>{if(q.question?.trim())prompts.set(answerText(q.question),'existing Q'+(i+1))});
+ let next=1;
+ for(const {line,cells} of rows){
+  const initialErrors=errors.length;if(cells.length!==names.length){fail(line,'Expected '+names.length+' columns, found '+cells.length+'.');continue}
+  const fields=Object.fromEntries(names.map((name,i)=>[name,cells[i].trim()])),get=name=>fields[name]??'';
+  const opts='abcdef'.split('').map(x=>get('option '+x));let last=opts.length-1;while(last>=0&&!opts[last])last--;
+  if(last<1||opts.slice(0,last+1).some(v=>!v))fail(line,'Provide 2–6 consecutive options starting at A.');
+  const options=opts.slice(0,last+1),correct=get('correct').toUpperCase(),position=/^[A-F]$/.test(correct)?correct.charCodeAt(0)-65:/^[1-6]$/.test(correct)?Number(correct)-1:-1;
+  if(position<0||position>=options.length||!options[position])fail(line,'Correct must identify a non-blank option (A–F or 1–6).');
+  const markText=get('marks'),marks=markText===''?1:/^[1-9]\d*$/.test(markText)?Number(markText):NaN;
+  if(!Number.isSafeInteger(marks)||marks<1)fail(line,'Marks must be a positive whole number.');
+  const difficulty=get('difficulty').toLowerCase();if(difficulty&&!['easy','standard','hard'].includes(difficulty))fail(line,'Difficulty must be easy, standard or hard.');
+  const idText=get('curriculum ids'),nameText=get('curriculum names'),tagIds=idText?idText.split('|').map(v=>v.trim()):[],tagNames=nameText?nameText.split('|').map(v=>v.trim()):[];
+  if(tagIds.length!==tagNames.length||tagIds.some(v=>!v)||tagNames.some(v=>!v))fail(line,'Pair each curriculum ID with a name using the same number of | separators.');
+  if(new Set(tagIds).size!==tagIds.length)fail(line,'Duplicate curriculum ID in this question.');
+  while(ids.has('q'+next))next++;
+  const id='q'+next;ids.add(id);next++;
+  const q={id,type:'mcq',curriculum:tagIds.map((id,i)=>({id,name:tagNames[i]})),question:get('question'),options,answer:options[position]??'',marks,feedback:get('feedback')};
+  if(difficulty)q.difficulty=difficulty;
+  if(errors.length===initialErrors){
+   for(const issue of validate({...newActivity(),questions:[q]}).filter(e=>e.key==='q0'))fail(line,issue.message.replace(/^Q1: /,''));
+  }
+  if(errors.length!==initialErrors)continue;
+  const prompt=answerText(q.question);
+  if(prompts.has(prompt))warnings.push({line,message:'Repeated question text matches '+prompts.get(prompt)+'. Review before publishing.'});
+  else prompts.set(prompt,'line '+line);
+  if(!q.curriculum.length)warnings.push({line,message:'No curriculum tags.'});
+  if(!q.feedback)warnings.push({line,message:'No explanation / feedback.'});
+  questions.push({line,question:q});
+ }
+ return {questions,errors,warnings,removePlaceholder,existingCount:preserved.length};
+}
+function bulkApply(raw,a){
+ const result=bulkPreview(raw,a);
+ if(result.errors.length||!result.questions.length)throw Error('Resolve all import errors and preview again.');
+ const existing=result.removePlaceholder?[]:a.questions;
+ return {...a,questions:[...existing,...result.questions.map(r=>r.question)]};
+}
+return {clone,normaliseIdentity,newActivity,newQuestion,nextId,duplicate,move,setOption,removeOption,validate,parse,serialise,reviewBank,bulkTemplate,bulkPreview,bulkApply,bulkTextLimit};
 })();
 </script>
 <script id="library-model">
@@ -153,6 +231,33 @@ function renderBankReview(){
 $('review-bank').onclick=()=>{renderBankReview();$('review-dialog').showModal()};
 $('close-review').onclick=()=>$('review-dialog').close();
 $('review-content').addEventListener('click',e=>{const b=e.target.closest('[data-review-index]');if(!b)return;const i=Number(b.dataset.reviewIndex);if(Number.isInteger(i)&&i>=0&&i<activity.questions.length){$('review-dialog').close();$('search').value='';select(i);$('editor').scrollIntoView?.({block:'start'});$('editor').querySelector('[data-q="question"]')?.focus()}});
+let bulkSnapshot=null,bulkFileRequest=0;
+function resetBulk(){bulkSnapshot=null;$('bulk-apply').disabled=true;$('bulk-apply').textContent='Append questions';$('bulk-status').textContent='';$('bulk-preview').innerHTML=''}
+function showBulkPreview(){
+ const raw=$('bulk-text').value,result=Builder.bulkPreview(raw,activity);
+ const errors=result.errors,warnings=result.warnings,rows=result.questions;
+ const items=rows=>'<ul class="error-list">'+rows.map(r=>'<li>'+esc(r.line?'Line '+r.line+': '+r.message:r.message)+'</li>').join('')+'</ul>';
+ $('bulk-status').textContent=errors.length?errors.length+' issue'+(errors.length===1?'':'s')+' to resolve':rows.length+' question'+(rows.length===1?'':'s')+' ready to append';
+ $('bulk-preview').innerHTML=(errors.length?'<div class="status invalid"><strong>Nothing has been added. Fix every row before importing.</strong>'+items(errors)+'</div>':'<div class="status">'+(result.removePlaceholder?'The untouched blank starter question will be removed. ':'')+esc(result.existingCount)+' existing questions retained; '+(result.existingCount+rows.length)+' total after import.</div>')+(warnings.length?'<details><summary>'+warnings.length+' advisory note'+(warnings.length===1?'':'s')+'</summary>'+items(warnings)+'</details>':'')+(rows.length?'<div class="review-scroll"><table class="review-table"><thead><tr><th scope="col">Line</th><th scope="col">Question</th><th scope="col">Options (correct marked)</th><th scope="col">Marks</th><th scope="col">Curriculum</th></tr></thead><tbody>'+rows.map(({line,question:q})=>'<tr><td>'+line+'</td><td>'+esc(q.question)+'</td><td>'+q.options.map((o,i)=>esc(String.fromCharCode(65+i)+'. '+o)+(o===q.answer?' <strong>(correct)</strong>':'')).join('<br>')+'</td><td>'+q.marks+'</td><td>'+esc(q.curriculum.map(t=>t.id+' · '+t.name).join('\n'))+'</td></tr>').join('')+'</tbody></table></div>':'');
+ $('bulk-apply').disabled=errors.length>0||!rows.length;
+ $('bulk-apply').textContent=errors.length||!rows.length?'Append questions':'Append '+rows.length+' question'+(rows.length===1?'':'s');
+ bulkSnapshot=errors.length||!rows.length?null:{raw,draft:JSON.stringify(activity.questions)};
+}
+$('bulk-import').onclick=()=>{resetBulk();$('bulk-dialog').showModal()};
+$('bulk-close').onclick=()=>{bulkFileRequest++;resetBulk();$('bulk-dialog').close()};
+$('bulk-dialog').addEventListener('close',()=>{bulkFileRequest++;resetBulk()});
+$('bulk-text').addEventListener('input',()=>{bulkFileRequest++;resetBulk()});
+$('bulk-check').onclick=showBulkPreview;
+$('bulk-open-file').onclick=()=>$('bulk-file').click();
+$('bulk-file').addEventListener('change',async e=>{
+ const f=e.target.files[0],request=++bulkFileRequest;resetBulk();if(!f)return;
+ try{if(f.size>Builder.bulkTextLimit*4)throw Error('File too large. Import a smaller bank.');const raw=await f.text();if(request!==bulkFileRequest)return;if(raw.length>Builder.bulkTextLimit)throw Error('File too large. Import a smaller bank.');$('bulk-text').value=raw;showBulkPreview()}catch(err){if(request===bulkFileRequest)$('bulk-status').textContent=err.message}finally{e.target.value=''}
+});
+$('bulk-template').onclick=()=>{const url=URL.createObjectURL(new Blob(['\uFEFF'+Builder.bulkTemplate()],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');link.href=url;link.download='SB3K-question-bank-template.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$('bulk-apply').onclick=()=>{
+ if(!bulkSnapshot||bulkSnapshot.raw!==$('bulk-text').value||bulkSnapshot.draft!==JSON.stringify(activity.questions)){resetBulk();$('bulk-status').textContent='The import or working bank changed. Preview again.';return}
+ try{const before=activity.questions.length,pristine=Builder.bulkPreview(bulkSnapshot.raw,activity).removePlaceholder;activity=Builder.bulkApply(bulkSnapshot.raw,activity);const count=activity.questions.length-before+(pristine?1:0);selected=activity.questions.length-count;previewChoice=null;$('search').value='';$('bulk-text').value='';resetBulk();$('bulk-dialog').close();renderAll();save();message('Appended '+count+' question'+(count===1?'':'s')+' to the working draft. Review the bank before publishing.')}catch(err){resetBulk();$('bulk-status').textContent=err.message}
+};
 function changed(){previewChoice=null;save();refresh()}
 function renderAll(){renderMeta();renderEditor();refresh()}
 function select(i){selected=i;previewChoice=null;renderEditor();refresh()}
@@ -193,6 +298,7 @@ if(typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'){
  const view=new URLSearchParams(location.search).get('view');
  if(view==='library')$('library').onclick();
  else if(view==='review')$('review-bank').onclick();
+ else if(view==='bulk')$('bulk-import').onclick();
 }
 </script>
 </body></html>
