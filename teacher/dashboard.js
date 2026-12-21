@@ -1,0 +1,37 @@
+'use strict';
+const A=SB3KAnalytics,data=makeDemoData(),model=A.completed(data),$=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const percentage=v=>v===null?'—':Math.round(v)+'%';
+const when=v=>new Intl.DateTimeFormat('en-AU',{dateStyle:'medium',timeZone:'Australia/Sydney'}).format(new Date(v));
+function options(el,values,all){el.replaceChildren(new Option(all,''),...values.map(([v,t])=>new Option(t,v)));}
+const activityOptions=[...new Map(model.accepted.map(r=>[A.activityKey(r),r['Activity Title']])).entries()];
+options($('activity'),activityOptions,'All activities');options($('class'),[...new Set(model.accepted.map(r=>r.Class))].sort().map(v=>[v,v]),'All classes');options($('mode'),[...new Set(model.accepted.map(r=>r.Mode))].sort().map(v=>[v,v[0].toUpperCase()+v.slice(1)]),'All modes');
+$('activity').value=activityOptions[0][0];
+let view;
+const empty=msg=>'<div class="empty">'+esc(msg)+'</div>';
+function bar(label,num,sub){const w=num===null?0:Math.max(0,Math.min(100,num));return '<div class="barrow"><div class="barlabel"><div>'+esc(label)+'<small>'+esc(sub)+'</small></div><strong>'+percentage(num)+'</strong></div><div class="track" aria-hidden="true"><div class="fill '+(w<50?'low':w<75?'mid':'')+'" style="width:'+w+'%"></div></div></div>'}
+function render(){
+ view=A.select(model,{className:$('class').value,activity:$('activity').value,mode:$('mode').value,attempts:$('attempts').value});
+ $('scope').textContent=view.attemptCount+' included completed attempts · '+($('attempts').value==='all'?'All attempts':'Latest completed attempt per student, activity version and mode')+' · '+model.pending+' demo attempt pending globally (excluded)';
+ const metric=(l,v,s)=>'<div class="metric"><span>'+esc(l)+'</span><strong>'+esc(v)+'</strong><small>'+esc(s)+'</small></div>';
+ $('metrics').innerHTML=metric('Students with results',view.studentCount,'Unique student + class; no enrolment roster')+metric('Completed attempts',view.attemptCount,'In the selected filters')+metric('Marks earned',percentage(view.percent),view.earned+' / '+view.available+' available marks')+metric('Concepts below 50%',view.concepts.filter(c=>c.percent!==null&&c.percent<50).length,'Suggested review signal, not a mastery grade');
+ $('concepts').innerHTML=view.concepts.length?view.concepts.map(c=>bar(c.name,c.percent,c.id+' · '+c.earned+'/'+c.available+' marks · '+c.attempts+' attempts')).join(''):empty('No curriculum results in this selection.');
+ $('classes').innerHTML=view.classes.length?view.classes.map(c=>bar(c.name,c.percent,c.students+' students · '+c.attempts+' attempts')).join(''):empty('No completed class results.');
+ const least=view.concepts[0];$('focus').innerHTML=least?'<b>Start with '+esc(least.name)+'</b>'+percentage(least.percent)+' of available marks earned. Review the questions and incorrect responses below before planning further teaching.':'<b>No review signal yet</b>Change the filters to see completed results.';
+ $('questions').innerHTML=view.questions.length?view.questions.map((q,i)=>'<tr><td>'+esc(q.question)+'<small>'+esc(q.activity)+' · '+esc(q.id)+'</small></td><td><strong>'+percentage(q.percent)+'</strong><small>'+q.earned+'/'+q.available+' marks</small></td><td>'+q.wrong+' / '+q.n+'</td><td>'+ (q.answers[0]?esc(q.answers[0].answer)+'<small>'+q.answers[0].count+' responses</small>':'—')+'</td><td><button class="textbtn" data-question="'+i+'">Inspect</button></td></tr>').join(''):'<tr><td colspan="5">'+empty('No questions match these filters.')+'</td></tr>';
+ $('export').disabled=!view.rows.length;renderStudents();
+}
+function renderStudents(){
+ const term=$('search').value.trim().toLowerCase(),list=view.students.filter(s=>(s.name+' '+s.id+' '+s.className).toLowerCase().includes(term));
+ $('students').innerHTML=list.length?list.map(s=>'<tr><td><b>'+esc(s.name)+'</b><small>'+esc(s.id)+'</small></td><td>'+esc(s.className)+'</td><td>'+s.attempts+'</td><td><strong>'+percentage(s.percent)+'</strong><small>'+s.earned+'/'+s.available+' marks</small></td><td>'+esc(when(s.latest))+'</td><td><button class="textbtn" data-student="'+view.students.indexOf(s)+'">View attempts</button></td></tr>').join(''):'<tr><td colspan="6">'+empty('No students match this selection.')+'</td></tr>';
+ $('studentCount').textContent=list.length+' of '+view.students.length+' students shown. Search affects only this table; CSV uses the report filters.';
+}
+function show(title,html){$('detailTitle').textContent=title;$('detailBody').innerHTML=html;$('detail').showModal();}
+$('questions').addEventListener('click',ev=>{const b=ev.target.closest('[data-question]');if(!b)return;const q=view.questions[Number(b.dataset.question)];show(q.question,'<p>'+esc(q.activity)+' · '+q.n+' responses · '+percentage(q.percent)+' marks earned</p><div class="detail-item"><h3>Correct answer</h3><p>'+esc(q.correctAnswer)+'</p></div><h3>Incorrect responses</h3>'+(q.answers.length?q.answers.map(a=>bar(a.answer,100*a.count/q.n,a.count+' of '+q.n+' responses')).join(''):empty('No incorrect responses.')));});
+$('students').addEventListener('click',ev=>{const b=ev.target.closest('[data-student]');if(!b)return;const s=view.students[Number(b.dataset.student)];show(s.name+' · '+s.className,s.rows.map(r=>'<div class="detail-item"><h3>'+esc(r['Activity Title'])+' · '+percentage(A.pct(r.Score,r['Total Marks']))+'</h3><p>'+esc(when(r['Received Timestamp']))+' · '+esc(r.Mode)+' · '+r.Score+'/'+r['Total Marks']+' marks</p><details><summary>Curriculum breakdown and incorrect responses</summary>'+ (model.curriculum.get(A.session(r))||[]).map(c=>bar(c['Curriculum Name'],A.pct(c['Marks Awarded'],c['Marks Available']),c['Marks Awarded']+'/'+c['Marks Available']+' marks')).join('')+ (model.responses.get(A.session(r))||[]).filter(q=>q['Correct?']==='No').map(q=>'<div class="detail-item"><b>'+esc(q['Question Text'])+'</b><p>Selected: '+esc(q['Selected Answer'])+'<br>Correct: '+esc(q['Correct Answer'])+'</p></div>').join('')+'</details></div>').join(''));});
+$('close').addEventListener('click',()=>$('detail').close());
+for(const id of ['activity','class','mode','attempts'])$(id).addEventListener('change',render);
+$('search').addEventListener('input',renderStudents);
+$('reset').addEventListener('click',()=>{$('activity').value=activityOptions[0][0];$('class').value='';$('mode').value='';$('attempts').value='latest';$('search').value='';render();});
+$('export').addEventListener('click',()=>{const blob=new Blob(['\uFEFF',A.csv(view.rows)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='SB3K-synthetic-filtered-attempts.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+render();
