@@ -1,0 +1,98 @@
+{
+  "activityId": "synthetic-publishing-check",
+  "title": "Synthetic publishing workflow check (staging only)",
+  "subject": "Science",
+  "yearLevel": "Year 7",
+  "topic": "Observing the Universe",
+  "version": "1.0",
+  "mode": "practice",
+  "settings": {
+    "shuffleQuestions": true,
+    "shuffleOptions": true,
+    "allowBack": true,
+    "showFinalScore": true,
+    "feedback": {
+      "afterEachQuestion": false,
+      "onResultsScreen": true,
+      "showCorrectAnswers": false,
+      "showExplanations": false
+    },
+    "passingPercentage": 50
+  },
+  "studentFields": {
+    "studentId": {
+      "enabled": true,
+      "required": false
+    },
+    "name": {
+      "enabled": true,
+      "requiredWithoutStudentId": true
+    },
+    "class": {
+      "enabled": true,
+      "requiredWithoutStudentId": true
+    }
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "type": "mcq",
+      "curriculum": [
+        {
+          "id": "SCI-7.1.1",
+          "name": "Nature of science"
+        }
+      ],
+      "question": "Which statement best describes the purpose of science?",
+      "options": [
+        "To memorise facts",
+        "To explain the natural world using evidence",
+        "To prove that old ideas are always wrong",
+        "To make guesses without testing them"
+      ],
+      "answer": "To explain the natural world using evidence",
+      "marks": 1,
+      "feedback": "Science uses evidence from observations and investigations to explain the natural world."
+    },
+    {
+      "id": "q2",
+      "type": "mcq",
+      "curriculum": [
+        {
+          "id": "SCI-7.1.1",
+          "name": "Nature of science"
+        }
+      ],
+      "question": "Which of these is most important when scientists make a claim?",
+      "options": [
+        "Personal opinion",
+        "Evidence",
+        "Popularity",
+        "Luck"
+      ],
+      "answer": "Evidence",
+      "marks": 1,
+      "feedback": "Scientific claims should be supported by evidence."
+    },
+    {
+      "id": "q3",
+      "type": "mcq",
+      "curriculum": [
+        {
+          "id": "SCI-7.1.2",
+          "name": "Practice of science"
+        }
+      ],
+      "question": "Why do scientists repeat investigations?",
+      "options": [
+        "To waste time",
+        "To check whether results are reliable",
+        "To avoid writing conclusions",
+        "To change the question"
+      ],
+      "answer": "To check whether results are reliable",
+      "marks": 1,
+      "feedback": "Repeating investigations helps scientists check the reliability of their results."
+    }
+  ]
+}
