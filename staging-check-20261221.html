@@ -1,0 +1,2822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>SB3K — temporary synthetic staging check</title>
+    <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+
+    <link
+        rel="icon"
+        type="image/png"
+        href="icon3K.png"
+    >
+
+    <style>html,
+body {
+    height: 100%;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f7fa;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    color: #102a43;
+}
+
+.container {
+    width: min(900px, calc(100% - 40px));
+    margin: 0 auto;
+    padding: 40px 0;
+    flex: 1;
+}
+
+/* ===== HERO ===== */
+
+.hero-banner {
+    background: linear-gradient(135deg, #1565c0, #00acc1);
+    color: white;
+    border-radius: 24px;
+    padding: 42px 32px;
+    text-align: center;
+    margin-bottom: 30px;
+    box-shadow: 0 12px 32px rgba(21, 101, 192, 0.25);
+}
+
+.hero-content {
+    max-width: 760px;
+    margin: auto;
+}
+
+.brand {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.8rem;
+    font-weight: bold;
+    margin: 0 0 10px;
+    opacity: 0.9;
+}
+
+h1 {
+    color: white;
+    margin: 0;
+    font-size: 2.4rem;
+    line-height: 1.15;
+}
+
+.tagline {
+    font-size: 1rem;
+    margin: 12px 0;
+    opacity: 0.95;
+}
+
+#activityInfo {
+    margin: 0;
+    font-size: 0.95rem;
+    opacity: 0.95;
+}
+
+/* ===== CARDS ===== */
+
+.card {
+    background: white;
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    margin-bottom: 24px;
+}
+
+/* ===== FORMS ===== */
+
+.identification-option {
+    margin-bottom: 10px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-top: 16px;
+    margin-bottom: 6px;
+}
+
+.optional-label {
+    font-weight: normal;
+    color: #607d8b;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    font-size: 1rem;
+    border: 1px solid #cfd8dc;
+    border-radius: 10px;
+    box-sizing: border-box;
+}
+
+input:focus, select:focus {
+    outline: 3px solid rgba(21, 101, 192, 0.18);
+    border-color: #1565c0;
+}
+
+.or-divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 26px 0 8px;
+    color: #607d8b;
+    font-weight: bold;
+}
+
+.or-divider::before,
+.or-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #d9e2ec;
+}
+
+.entry-help {
+    color: #607d8b;
+    margin: 20px 0 0;
+}
+
+/* ===== BUTTONS ===== */
+
+button {
+    margin-top: 24px;
+    padding: 12px 20px;
+    font-size: 1rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    background: #1565c0;
+    color: white;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+button:hover:not(:disabled) {
+    background: #0d47a1;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(13, 71, 161, 0.2);
+}
+
+button:focus-visible {
+    outline: 3px solid rgba(21, 101, 192, 0.3);
+    outline-offset: 3px;
+}
+
+button:disabled {
+    cursor: default;
+}
+
+.secondary-button {
+    background: #e6eef7;
+    color: #12324a;
+}
+
+.secondary-button:hover:not(:disabled) {
+    background: #d5e3f1;
+}
+
+/* ===== ANSWERS ===== */
+
+.answer-button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #eef4fb;
+    color: #102a43;
+    border: 2px solid transparent;
+    margin-top: 12px;
+}
+
+.answer-button:hover:not(:disabled) {
+    background: #d9ecff;
+}
+
+.answer-button.selected {
+    border-color: #1565c0;
+    background: #d9ecff;
+}
+
+.answer-button.correct-answer {
+    background: #dff5e3;
+    border-color: #2e7d32;
+    color: #1b5e20;
+}
+
+.answer-button.incorrect-answer {
+    background: #ffebee;
+    border-color: #c62828;
+    color: #b71c1c;
+}
+
+.answer-button:disabled {
+    opacity: 1;
+}
+
+/* ===== QUESTION PROGRESS ===== */
+
+.progress-section {
+    margin-bottom: 28px;
+}
+
+.progress-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 14px;
+    background: #dde7f2;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+#progressFill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #1565c0, #00acc1);
+    transition: width 0.35s ease;
+}
+
+/* ===== FEEDBACK ===== */
+
+.feedback-box {
+    margin-top: 20px;
+    padding: 16px;
+    border-radius: 12px;
+    font-weight: bold;
+}
+
+.feedback-box.correct {
+    background: #e8f5e9;
+    color: #1b5e20;
+}
+
+.feedback-box.incorrect {
+    background: #ffebee;
+    color: #b71c1c;
+}
+
+.feedback-box.warning {
+    background: #fff8e1;
+    color: #795548;
+}
+
+/* ===== RESULTS ===== */
+
+.results-card {
+    text-align: center;
+}
+
+.results-icon {
+    font-size: 3rem;
+    margin: 0 0 8px;
+}
+
+.results-card h2 {
+    font-size: 2rem;
+    margin: 0 0 10px;
+}
+
+.results-greeting {
+    margin: 0 0 26px;
+    color: #486581;
+    font-size: 1.1rem;
+}
+
+.results-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    text-align: left;
+}
+
+.result-item {
+    background: #f4f8fc;
+    border: 1px solid #d9e2ec;
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.result-label {
+    display: block;
+    color: #607d8b;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+}
+
+.result-item strong {
+    display: block;
+    font-size: 1.2rem;
+    overflow-wrap: anywhere;
+}
+
+.results-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.results-actions button {
+    min-width: 160px;
+}
+
+/* ===== CURRICULUM RESULTS ===== */
+
+.curriculum-results-section {
+    margin-top: 34px;
+    padding-top: 28px;
+    border-top: 1px solid #d9e2ec;
+    text-align: left;
+}
+
+.curriculum-results-section h3 {
+    text-align: center;
+    margin: 0 0 8px;
+    font-size: 1.5rem;
+}
+
+.curriculum-introduction {
+    text-align: center;
+    color: #607d8b;
+    margin: 0 0 24px;
+}
+
+#curriculumResults {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.curriculum-result-item {
+    background: #f8fbfe;
+    border: 1px solid #d9e2ec;
+    border-radius: 12px;
+    padding: 18px;
+    margin: 0;
+}
+
+.curriculum-result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 18px;
+}
+
+.curriculum-result-header strong {
+    display: block;
+}
+
+.curriculum-code {
+    display: block;
+    color: #607d8b;
+    font-size: 0.8rem;
+    margin-top: 4px;
+}
+
+.curriculum-percentage {
+    font-size: 1.2rem;
+    white-space: nowrap;
+}
+
+.curriculum-detail {
+    color: #486581;
+    font-size: 0.9rem;
+    margin: 12px 0 10px;
+}
+
+.curriculum-progress-track {
+    display: flex;
+    width: 100%;
+    height: 14px;
+    background: #dde7f2;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.curriculum-progress-correct {
+    height: 100%;
+    background: #32c553;
+    transition: width 0.4s ease;
+}
+
+.curriculum-progress-incorrect {
+    height: 100%;
+    background: #e53935;
+    transition: width 0.4s ease;
+}
+
+/* ===== REVISION ===== */
+
+.revision-section {
+    margin-top: 28px;
+    background: #fff8e1;
+    border: 1px solid #f0d58a;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: left;
+}
+
+.revision-section h3 {
+    margin: 0 0 12px;
+    color: #684f00;
+}
+
+.revision-section ul {
+    margin: 0;
+    padding-left: 22px;
+}
+
+.revision-section li {
+    margin: 8px 0;
+}
+
+/* ===== SUBMISSION STATUS ===== */
+
+.submission-status {
+    margin-top: 26px;
+    padding: 18px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    text-align: left;
+}
+
+.submission-status strong {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 1rem;
+}
+
+.submission-status p {
+    margin: 0;
+    line-height: 1.45;
+}
+
+.submission-status.sending {
+    background: #e8f2ff;
+    border-color: #90caf9;
+    color: #0d47a1;
+}
+
+.submission-status.success {
+    background: #e8f5e9;
+    border-color: #81c784;
+    color: #1b5e20;
+}
+
+.submission-status.error {
+    background: #ffebee;
+    border-color: #ef9a9a;
+    color: #b71c1c;
+}
+
+/* ===== MESSAGES ===== */
+
+.error-message {
+    color: #c62828;
+    font-weight: bold;
+}
+
+/* ===== UTILITY ===== */
+
+.hidden {
+    display: none !important;
+}
+
+/* ===== FOOTER ===== */
+
+.footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+
+    text-align: left;
+    color: #607d8b;
+    font-size: 0.85rem;
+
+    padding: 20px;
+    margin-top: auto;
+}
+
+.footer .footer-icon {
+    width: 30px !important;
+    height: 30px !important;
+    max-width: 30px !important;
+    max-height: 30px !important;
+    min-width: 30px;
+    min-height: 30px;
+
+    display: block;
+    flex: 0 0 30px;
+
+    border-radius: 7px;
+    object-fit: cover;
+}
+
+.footer-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.footer-text strong {
+    color: #486581;
+    font-size: 0.85rem;
+}
+
+.footer-text span {
+    font-size: 0.8rem;
+}
+
+/* ===== RESPONSIVE ===== */
+
+@media (max-width: 650px) {
+    .container {
+        width: min(100% - 24px, 900px);
+        padding: 20px 0;
+    }
+
+    .hero-banner {
+        padding: 32px 20px;
+        border-radius: 18px;
+    }
+
+    h1 {
+        font-size: 1.8rem;
+    }
+
+    .card {
+        padding: 22px;
+    }
+
+    .results-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #curriculumResults {
+        grid-template-columns: 1fr;
+    }
+
+    .results-actions {
+        flex-direction: column;
+    }
+
+    .results-actions button {
+        width: 100%;
+    }
+
+    .curriculum-result-header {
+        align-items: center;
+    }
+}
+
+#questionStimulus:empty {
+    display: none;
+}
+
+#questionStimulus {
+    margin: 0 0 1rem;
+}
+
+#questionStimulus img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+</style>
+</head>
+
+<body><aside style="background:#fff0c4;color:#684000;padding:12px;text-align:center;font-weight:bold">STAGING ONLY · Synthetic test · No real student details</aside>
+
+<div class="container">
+
+    <header class="hero-banner">
+        <div class="hero-content">
+            <p class="brand">StudyBuddy 3000</p>
+
+            <h1 id="activityTitle">
+                Loading...
+            </h1>
+
+            <p class="tagline">
+                Learning • Practice • Grow
+            </p>
+
+            <p id="activityInfo"></p>
+        </div>
+    </header>
+
+    <section
+        id="studentEntry"
+        class="card"
+    >
+        <h2>Start Activity</h2>
+
+        <div id="activityPicker" class="identification-option hidden">
+            <label for="activitySelect">Activity</label>
+            <select id="activitySelect"></select>
+        </div>
+
+        <form id="homeworkLinkBuilder" class="hidden">
+            <details>
+                <summary>Create a homework link</summary>
+                <label for="homeworkClass">Class</label>
+                <input id="homeworkClass" type="text" maxlength="40" required placeholder="e.g. 7A">
+                <button type="submit">Generate link</button>
+                <input id="homeworkLink" class="hidden" type="url" readonly aria-label="Homework link to copy">
+            </details>
+        </form>
+
+        <div class="identification-option">
+            <label for="studentId">
+                Student ID
+                <span id="studentIdOptional" class="optional-label">(optional)</span>
+            </label>
+
+            <input
+                id="studentId" readonly
+                type="text"
+                placeholder="Enter your Student ID"
+                autocomplete="off"
+            >
+        </div>
+
+        <div id="alternativeIdentification">
+            <div class="or-divider">
+                <span>OR</span>
+            </div>
+
+            <div class="identification-option">
+                <label for="studentName">
+                    Student name
+                </label>
+
+                <input
+                    id="studentName" value="Synthetic Browser Check" readonly
+                    type="text"
+                    placeholder="Enter your name"
+                    autocomplete="name"
+                >
+
+                <label for="studentClass">
+                    Class
+                </label>
+
+                <input
+                    id="studentClass" value="TEST" readonly
+                    type="text"
+                    placeholder="Enter your class"
+                    autocomplete="off"
+                >
+            </div>
+
+        </div>
+
+        <p id="entryHelp" class="entry-help">
+            Enter your Student ID, or enter both your name and class. Use the same details to resume saved work in this browser.
+        </p>
+
+        <div id="revisionOptions" class="identification-option hidden">
+            <label for="revisionDifficulty">Revision difficulty</label>
+            <select id="revisionDifficulty">
+                <option value="easy">Easy</option>
+                <option value="standard" selected>Standard</option>
+                <option value="hard">Hard</option>
+                <option value="progressive">Getting more difficult</option>
+            </select>
+            <label for="revisionLength">Questions</label>
+            <select id="revisionLength">
+                <option value="10">10 questions</option>
+                <option value="20">20 questions</option>
+                <option value="all">All questions</option>
+            </select>
+        </div>
+
+        <button id="startButton">
+            Start Activity
+        </button>
+
+        <p
+            id="entryError"
+            class="error-message"
+            role="alert"
+        ></p>
+    </section>
+
+    <section
+        id="questionArea"
+        class="card hidden"
+    >
+        <div class="progress-section">
+            <div class="progress-header">
+                <span id="questionProgress"></span>
+                <span id="progressPercent"></span>
+            </div>
+
+            <div
+                class="progress-bar"
+                aria-hidden="true"
+            >
+                <div id="progressFill"></div>
+            </div>
+        </div>
+
+        <h2 id="questionText"></h2>
+        <figure id="questionStimulus"></figure>
+
+        <div id="answerArea"></div>
+    </section>
+
+    <section
+        id="resultsArea"
+        class="card results-card hidden"
+    >
+        <p
+            class="results-icon"
+            aria-hidden="true"
+        >
+            🎉
+        </p>
+
+        <h2>Activity Complete</h2>
+
+        <p
+            id="resultsGreeting"
+            class="results-greeting"
+        ></p>
+        <section
+            id="submissionStatus"
+            class="submission-status hidden"
+            role="status"
+            aria-live="polite"
+        >
+            <strong id="submissionStatusTitle"></strong>
+            <p id="submissionStatusMessage"></p>
+            <button id="retrySubmissionButton" type="button" class="hidden">Retry submission</button>
+        </section>
+        <div class="results-grid">
+
+            <div class="result-item">
+                <span class="result-label">
+                    Identification
+                </span>
+
+                <strong id="resultIdentity"></strong>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">
+                    Session ID
+                </span>
+
+                <strong id="resultSession"></strong>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">
+                    Score
+                </span>
+
+                <strong id="resultScore"></strong>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">
+                    Percentage
+                </span>
+
+                <strong id="resultPercentage"></strong>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">
+                    Performance
+                </span>
+
+                <strong id="resultPerformance"></strong>
+            </div>
+
+        </div>
+
+        <section class="curriculum-results-section">
+            <h3>Curriculum Breakdown</h3>
+
+            <p class="curriculum-introduction">
+                Your results for each main idea in this activity.
+            </p>
+
+            <div id="curriculumResults"></div>
+        </section>
+
+        <section
+            id="revisionSection"
+            class="revision-section hidden"
+        >
+            <h3>Areas to revise</h3>
+
+            <ul id="revisionList"></ul>
+        </section>
+
+
+
+        <div class="results-actions">
+            <button id="tryAgainButton">
+                Try Again
+            </button>
+
+            <button
+                id="returnStartButton"
+                class="secondary-button"
+            >
+                Return to Start
+            </button>
+        </div>
+    </section>
+
+</div>
+
+<footer class="footer">
+    <img
+        src="icon3K.png"
+        alt="SB3K icon"
+        class="footer-icon"
+    >
+
+    <div class="footer-text">
+        <strong>
+            StudyBuddy 3000 Prototype v0.4.9
+        </strong>
+
+        <span>
+            © SciSims3000
+        </span>
+    </div>
+</footer>
+
+<script>const RESULTS_ENDPOINT = new URLSearchParams(location.hash.slice(1)).get("receiver") || "";
+const stagingUrlValid = /^https:\/\/script\.google\.com\/a\/macros\/education\.nsw\.gov\.au\/s\/[A-Za-z0-9_-]+\/exec$/.test(RESULTS_ENDPOINT);
+
+const PLATFORM_VERSION =
+    "0.4.9";
+
+const REVISION_LEVELS = ["easy", "standard", "hard"];
+let revisionDifficulty = "standard";
+let revisionLength = "10";
+
+function supportsDifficulty() {
+    return REVISION_LEVELS.every(level =>
+        activity.questions.some(question => question.difficulty === level));
+}
+
+let activity = null;
+let activityQuestions = [];
+
+let currentQuestionIndex = 0;
+let selectedAnswer = null;
+let score = 0;
+
+let sessionId = "";
+let sessionStartedAt = "";
+let sessionCompletedAt = "";
+
+let finalResultPacket = null;
+let submissionInProgress = false;
+let submissionConfirmed = false;
+const LEGACY_SESSION_KEY = "sb3k-staging-check-session-v1";
+const DEFAULT_ACTIVITY_ID = "demo-science-7-1";
+const activityParams = new URLSearchParams(location.search);
+let selectedActivityId = activityParams.get("activity");
+const assignedClass = selectedActivityId && activityParams.get("mode") === "homework"
+    ? (activityParams.get("class") ?? "").trim().slice(0, 40)
+    : "";
+let sessionStorageKey;
+let homeworkKey;
+let identifyingStudent = false;
+
+function getSessionStorageKey() {
+    return LEGACY_SESSION_KEY + ":" + selectedActivityId +
+        (assignedClass ? ":homework:" + encodeURIComponent(assignedClass) : "");
+}
+
+const student = {
+    studentId: "",
+    name: "",
+    className: "",
+    identificationMethod: ""
+};
+
+let studentResponses = [];
+
+/* ===== PLATFORM VERSION ===== */
+
+updateVisiblePlatformVersion();
+
+function updateVisiblePlatformVersion() {
+    const versionElement =
+        document.querySelector(
+            ".footer-text strong"
+        );
+
+    if (versionElement) {
+        versionElement.textContent =
+            "StudyBuddy 3000 Prototype v" +
+            PLATFORM_VERSION;
+    }
+
+    console.log(
+        "SB3K Prototype v" +
+        PLATFORM_VERSION
+    );
+}
+
+/* ===== ACTIVITY LOADING ===== */
+
+loadActivity();
+
+async function loadActivity() {
+    try {
+        const manifest = await fetchJson("activities/manifest.json");
+        const entries = manifest.activities;
+        const entry = selectedActivityId === null
+            ? entries[0]
+            : entries.find(item => item.id === selectedActivityId);
+
+        renderActivityPicker(entries, entry);
+        if (!entry) throw new Error("This activity is unavailable.");
+
+        selectedActivityId = entry.id;
+        sessionStorageKey = getSessionStorageKey();
+        if (restoreSession()) return;
+
+        const data = await fetchJson(entry.path);
+        if (data.activityId !== entry.id) {
+            throw new Error("Activity ID does not match the manifest.");
+        }
+        activity = assignedClass ? { ...data, mode: "homework" } : data;
+        renderActivityHeading();
+    } catch (error) {
+        selectedActivityId ??= DEFAULT_ACTIVITY_ID;
+        sessionStorageKey ??= getSessionStorageKey();
+        if (!activity && restoreSession()) return;
+
+        document.getElementById("activityTitle").textContent = "Activity unavailable";
+        document.getElementById("activityInfo").textContent =
+            "Choose another activity or refresh to try again.";
+        console.error("Activity loading error:", error);
+    }
+}
+
+async function fetchJson(path) {
+    const files = {"activities/manifest.json":{"activities":[{"id":"demo-science-7-1","title":"7.1 Observing the Universe Quick Check","subject":"Science","yearLevel":"Year 7","path":"activities/demo-science-7-1.json"}]},"activities/demo-science-7-1.json":{"activityId":"demo-science-7-1","title":"7.1 Observing the Universe Quick Check","subject":"Science","yearLevel":"Year 7","topic":"Observing the Universe","version":"1.0","mode":"practice","settings":{"shuffleQuestions":true,"shuffleOptions":true,"allowBack":true,"showFinalScore":true,"feedback":{"afterEachQuestion":false,"onResultsScreen":true,"showCorrectAnswers":false,"showExplanations":false},"passingPercentage":50},"studentFields":{"studentId":{"enabled":true,"required":false},"name":{"enabled":true,"requiredWithoutStudentId":true},"class":{"enabled":true,"requiredWithoutStudentId":true}},"questions":[{"id":"q1","type":"mcq","curriculum":[{"id":"SCI-7.1.1","name":"Nature of science"}],"question":"Which statement best describes the purpose of science?","options":["To memorise facts","To explain the natural world using evidence","To prove that old ideas are always wrong","To make guesses without testing them"],"answer":"To explain the natural world using evidence","marks":1,"feedback":"Science uses evidence from observations and investigations to explain the natural world."},{"id":"q2","type":"mcq","curriculum":[{"id":"SCI-7.1.1","name":"Nature of science"}],"question":"Which of these is most important when scientists make a claim?","options":["Personal opinion","Evidence","Popularity","Luck"],"answer":"Evidence","marks":1,"feedback":"Scientific claims should be supported by evidence."},{"id":"q3","type":"mcq","curriculum":[{"id":"SCI-7.1.2","name":"Practice of science"}],"question":"Why do scientists repeat investigations?","options":["To waste time","To check whether results are reliable","To avoid writing conclusions","To change the question"],"answer":"To check whether results are reliable","marks":1,"feedback":"Repeating investigations helps scientists check the reliability of their results."},{"id":"q4","type":"mcq","curriculum":[{"id":"SCI-7.1.2","name":"Practice of science"}],"question":"What is a fair test?","options":["An investigation where only one variable is changed at a time","An investigation where everything is changed","An investigation with no measurements","An investigation based only on guesses"],"answer":"An investigation where only one variable is changed at a time","marks":1,"feedback":"A fair test changes one variable and keeps other conditions controlled."},{"id":"q5","type":"mcq","curriculum":[{"id":"SCI-7.1.3","name":"Space science"}],"question":"Which object is at the centre of our Solar System?","options":["Earth","The Moon","The Sun","Mars"],"answer":"The Sun","marks":1,"feedback":"The Sun is the star at the centre of our Solar System."},{"id":"q6","type":"mcq","curriculum":[{"id":"SCI-7.1.3","name":"Space science"}],"question":"What causes day and night on Earth?","options":["Earth rotating on its axis","Earth moving closer to the Sun","The Moon blocking sunlight","The Sun moving around Earth"],"answer":"Earth rotating on its axis","marks":1,"feedback":"Day and night are caused by Earth rotating on its axis."},{"id":"q7","type":"mcq","curriculum":[{"id":"SCI-7.1.4","name":"Aboriginal astronomy"}],"question":"Why are Aboriginal and Torres Strait Islander astronomical knowledges important in science learning?","options":["They show long-term observations of the sky and environment","They are unrelated to observation","They are only stories with no patterns","They replace all modern science"],"answer":"They show long-term observations of the sky and environment","marks":1,"feedback":"Aboriginal and Torres Strait Islander astronomical knowledges include careful observations of sky patterns and environmental changes."},{"id":"q8","type":"mcq","curriculum":[{"id":"SCI-7.1.4","name":"Aboriginal astronomy"}],"question":"Which is an example of using sky observations in everyday life?","options":["Using star patterns to support navigation or seasonal knowledge","Ignoring patterns in the night sky","Changing the length of a day","Stopping the Moon from moving"],"answer":"Using star patterns to support navigation or seasonal knowledge","marks":1,"feedback":"Sky observations can support navigation, seasonal knowledge and understanding environmental patterns."},{"id":"q9","type":"mcq","curriculum":[{"id":"SCI-7.1.5","name":"Observing the Universe in context"}],"question":"Why have models of the Universe changed over time?","options":["New evidence and better technology have improved our understanding","Scientists stopped observing the sky","Old ideas are always correct","The Universe stopped changing"],"answer":"New evidence and better technology have improved our understanding","marks":1,"feedback":"Scientific models can change when new evidence or better technology improves our understanding."},{"id":"q10","type":"mcq","curriculum":[{"id":"SCI-7.1.5","name":"Observing the Universe in context"}],"question":"Which tool has helped scientists observe distant objects in space?","options":["Telescope","Microscope","Thermometer","Stopwatch"],"answer":"Telescope","marks":1,"feedback":"Telescopes help scientists observe distant objects in space."}]}};
+    if (!Object.hasOwn(files,path)) throw new Error("Activity unavailable");
+    return structuredClone(files[path]);
+}
+
+function renderActivityPicker(entries, entry) {
+    const picker = document.getElementById("activityPicker");
+    const select = document.getElementById("activitySelect");
+
+    for (const item of entries) {
+        const option = document.createElement("option");
+        option.value = item.id;
+        option.textContent = [item.title, item.subject, item.yearLevel]
+            .filter(Boolean)
+            .join(" • ");
+        select.appendChild(option);
+    }
+
+    select.value = entry?.id ?? "";
+    picker.classList.toggle("hidden", Boolean(assignedClass));
+    const builder = document.getElementById("homeworkLinkBuilder");
+    builder.classList.toggle("hidden", Boolean(assignedClass) || !entry);
+    if (!assignedClass && entry) {
+        builder.addEventListener("submit", event => {
+            event.preventDefault();
+            const className = document.getElementById("homeworkClass").value.trim();
+            if (!className) return;
+
+            const url = new URL(location.href);
+            url.search = new URLSearchParams({ activity: entry.id, mode: "homework", class: className });
+            url.hash = "";
+            const output = document.getElementById("homeworkLink");
+            output.value = url.href;
+            output.classList.remove("hidden");
+            output.focus();
+            output.select();
+        });
+    }
+    select.addEventListener("change", () => {
+        const url = new URL(location.href);
+        url.searchParams.set("activity", select.value);
+        location.assign(url);
+    });
+}
+
+function renderActivityHeading() {
+    document.getElementById("revisionOptions").classList.toggle("hidden", !supportsDifficulty());
+    document.getElementById("revisionDifficulty").value = revisionDifficulty;
+    document.getElementById("revisionLength").value = revisionLength;
+    const homework = activity.mode === "homework";
+    const idInput = document.getElementById("studentId");
+    idInput.inputMode = homework ? "numeric" : "text";
+    idInput.required = homework;
+    document.getElementById("studentIdOptional").classList.toggle("hidden", homework);
+    document.getElementById("alternativeIdentification").classList.toggle("hidden", homework);
+    if (homework) {
+        document.getElementById("entryHelp").textContent =
+            "Enter your five-digit ZipGrade Student ID. Use the same ID to resume in this browser.";
+    }
+
+    document.getElementById("activityTitle").textContent = activity.title;
+    document.getElementById("activityInfo").textContent =
+        activity.subject + " • " + activity.yearLevel + " • " + activity.topic +
+        (assignedClass ? " • Homework • " + assignedClass : "");
+}
+
+/* ===== EVENT LISTENERS ===== */
+
+document
+    .getElementById("startButton")
+    .addEventListener(
+        "click",
+        startActivity
+    );
+
+document
+    .getElementById("tryAgainButton")
+    .addEventListener(
+        "click",
+        tryAgain
+    );
+
+document
+    .getElementById("returnStartButton")
+    .addEventListener(
+        "click",
+        returnToStart
+    );
+
+/* ===== STUDENT ENTRY ===== */
+
+async function startActivity() {
+    if (identifyingStudent) return;
+    const studentIdInput =
+        document
+            .getElementById("studentId")
+            .value
+            .trim();
+
+    const nameInput =
+        document
+            .getElementById("studentName")
+            .value
+            .trim();
+
+    const classInput = assignedClass ||
+        document
+            .getElementById("studentClass")
+            .value
+            .trim();
+
+    const errorBox =
+        document.getElementById(
+            "entryError"
+        );
+
+    if (!selectedActivityId || !sessionStorageKey) {
+        errorBox.textContent =
+            "Activity is still loading. Please wait a moment.";
+
+        return;
+    }
+
+    if ((assignedClass || activity?.mode === "homework") && !/^[0-9]{5}$/.test(studentIdInput)) {
+        errorBox.textContent = "Enter your five-digit ZipGrade Student ID.";
+        return;
+    }
+
+    const hasStudentId =
+        studentIdInput.length > 0;
+
+    const hasNameAndClass =
+        nameInput.length > 0 &&
+        classInput.length > 0;
+
+    if (
+        !hasStudentId &&
+        !hasNameAndClass
+    ) {
+        errorBox.textContent =
+            "Enter your Student ID, or enter both your name and class.";
+
+        return;
+    }
+
+    identifyingStudent = true;
+    try {
+        const identity = hasStudentId
+            ? ["id", studentIdInput.toLowerCase()]
+            : ["name", nameInput.toLowerCase(), classInput.toLowerCase()];
+        const digest = await crypto.subtle.digest("SHA-256",
+            new TextEncoder().encode(JSON.stringify(assignedClass ? [selectedActivityId, identity, assignedClass] : [selectedActivityId, identity])));
+        homeworkKey = "sb3k-staging-check-homework:" + Array.from(new Uint8Array(digest),
+            byte => byte.toString(16).padStart(2, "0")).join("");
+    } catch {
+        homeworkKey = null;
+    } finally {
+        identifyingStudent = false;
+    }
+
+    if (homeworkKey && restoreSession(homeworkKey)) return;
+    if (!activity) {
+        errorBox.textContent = "This activity needs a connection to start.";
+        return;
+    }
+
+    student.studentId =
+        studentIdInput;
+
+    student.name =
+        nameInput;
+
+    student.className =
+        classInput;
+
+    student.identificationMethod =
+        hasStudentId
+            ? "studentId"
+            : "nameAndClass";
+
+    revisionDifficulty = document.getElementById("revisionDifficulty").value || "standard";
+    revisionLength = document.getElementById("revisionLength").value || "10";
+    resetQuizState();
+    createNewSession();
+    prepareActivityQuestions();
+    saveSession();
+
+    errorBox.textContent = "";
+
+    document
+        .getElementById("studentEntry")
+        .classList.add("hidden");
+
+    document
+        .getElementById("resultsArea")
+        .classList.add("hidden");
+
+    document
+        .getElementById("questionArea")
+        .classList.remove("hidden");
+
+    showQuestion(
+        currentQuestionIndex
+    );
+}
+
+/* ===== SESSION MANAGEMENT ===== */
+
+function createNewSession() {
+    sessionId =
+        generateSessionId();
+
+    sessionStartedAt =
+        new Date().toISOString();
+
+    sessionCompletedAt = "";
+    finalResultPacket = null;
+    submissionInProgress = false;
+    submissionConfirmed = false;
+
+    console.log(
+        "Session started:",
+        sessionId
+    );
+}
+
+function generateSessionId() {
+    const datePart =
+        new Date()
+            .toISOString()
+            .slice(0, 10)
+            .replaceAll("-", "");
+
+    const randomPart = Array.from(crypto.getRandomValues(new Uint8Array(12)), byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
+
+    return (
+        "SB3K-" +
+        datePart +
+        "-" +
+        randomPart
+    );
+}
+
+function saveSession() {
+    try {
+        const snapshot = JSON.stringify({
+            activity,
+            activityQuestions,
+            currentQuestionIndex,
+            selectedAnswer,
+            score,
+            sessionId,
+            sessionStartedAt,
+            sessionCompletedAt,
+            student,
+            studentResponses,
+            finalResultPacket,
+            submissionConfirmed,
+            homeworkKey,
+            revisionDifficulty,
+            revisionLength
+        });
+        sessionStorage.setItem(sessionStorageKey, snapshot);
+        if (!assignedClass && selectedActivityId === DEFAULT_ACTIVITY_ID) {
+            sessionStorage.removeItem(LEGACY_SESSION_KEY);
+        }
+        if (homeworkKey) {
+            if (submissionConfirmed) {
+                localStorage.removeItem(homeworkKey);
+            } else {
+                localStorage.setItem(homeworkKey, snapshot);
+                return "browser";
+            }
+        }
+    } catch {
+        // Fall back to same-tab recovery if persistent storage is unavailable.
+    }
+
+    try {
+        return sessionStorage.getItem(sessionStorageKey) ? "tab" : false;
+    } catch {
+        return false;
+    }
+}
+
+function restoreSession(persistentKey) {
+    let saved;
+    try {
+        const stored = sessionStorage.getItem(sessionStorageKey);
+        const legacy = !assignedClass && selectedActivityId === DEFAULT_ACTIVITY_ID
+            ? sessionStorage.getItem(LEGACY_SESSION_KEY)
+            : null;
+        saved = JSON.parse(persistentKey ? localStorage.getItem(persistentKey) : stored ?? legacy);
+    } catch {
+        return;
+    }
+
+    if (saved?.activity?.activityId !== selectedActivityId || !saved.sessionId) {
+        return;
+    }
+
+    // Keep the original activity and shuffle order across content updates.
+    ({
+        activity, activityQuestions, currentQuestionIndex, selectedAnswer,
+        score, sessionId, sessionStartedAt, sessionCompletedAt,
+        studentResponses, finalResultPacket, submissionConfirmed
+    } = saved);
+    homeworkKey = saved.homeworkKey ?? persistentKey;
+    revisionDifficulty = saved.revisionDifficulty ?? "standard";
+    revisionLength = saved.revisionLength ?? "10";
+    Object.assign(student, saved.student);
+    renderActivityHeading();
+    saveSession();
+
+    document.getElementById("studentEntry").classList.add("hidden");
+
+    if (currentQuestionIndex >= activityQuestions.length) {
+        showResults();
+        return true;
+    }
+
+    const savedAnswer = selectedAnswer;
+    document.getElementById("questionArea").classList.remove("hidden");
+    showQuestion(currentQuestionIndex);
+    document.querySelectorAll(".answer-button").forEach(button => {
+        if (button.textContent === savedAnswer) button.click();
+    });
+
+    const response = studentResponses[currentQuestionIndex];
+    if (response) renderAnswerFeedback(activityQuestions[currentQuestionIndex], response.isCorrect);
+    return true;
+}
+
+/* ===== QUIZ SETUP ===== */
+
+function resetQuizState() {
+    currentQuestionIndex = 0;
+    selectedAnswer = null;
+    score = 0;
+
+    activityQuestions = [];
+    studentResponses = [];
+
+    document.getElementById(
+        "curriculumResults"
+    ).innerHTML = "";
+
+    document.getElementById(
+        "revisionList"
+    ).innerHTML = "";
+
+    document
+        .getElementById(
+            "revisionSection"
+        )
+        .classList.add("hidden");
+
+    resetSubmissionStatus();
+}
+
+function revisionExposure() {
+    if (!homeworkKey) return {};
+    try {
+        return JSON.parse(localStorage.getItem(homeworkKey + ":exposure")) ?? {};
+    } catch {
+        return {};
+    }
+}
+
+function recordRevisionExposure() {
+    if (!homeworkKey || !supportsDifficulty()) return;
+
+    try {
+        const exposure = revisionExposure();
+        if (exposure.lastSession === sessionId) return;
+
+        const counts = exposure.counts ?? {};
+        for (const question of activityQuestions) {
+            counts[question.id] = (counts[question.id] ?? 0) + 1;
+        }
+        localStorage.setItem(homeworkKey + ":exposure", JSON.stringify({
+            counts,
+            lastSession: sessionId
+        }));
+    } catch {
+        // Revision remains available if the browser cannot save history.
+    }
+}
+
+function prepareActivityQuestions() {
+    activityQuestions =
+        cloneData(
+            activity.questions
+        );
+
+    const useDifficulty = supportsDifficulty();
+    if (useDifficulty) {
+        const exposure = revisionExposure().counts ?? {};
+        const levels = revisionDifficulty === "progressive"
+            ? REVISION_LEVELS : [revisionDifficulty];
+        const count = Number(revisionLength);
+        const counts = revisionDifficulty === "progressive"
+            ? [0.3 * count, 0.4 * count, 0.3 * count] : [count];
+        activityQuestions = levels.flatMap((level, index) => {
+            const pool = activityQuestions.filter(question => question.difficulty === level);
+            shuffleArray(pool);
+            pool.sort((first, second) =>
+                (exposure[first.id] ?? 0) - (exposure[second.id] ?? 0));
+            return revisionLength === "all" ? pool : pool.slice(0, counts[index]);
+        });
+    }
+
+    const shuffleQuestions =
+        activity.settings
+            ?.shuffleQuestions === true;
+
+    const shuffleOptions =
+        activity.settings
+            ?.shuffleOptions === true;
+
+    if (shuffleQuestions && !useDifficulty) {
+        shuffleArray(
+            activityQuestions
+        );
+    }
+
+    if (shuffleOptions) {
+        activityQuestions.forEach(
+            question => {
+                if (
+                    Array.isArray(
+                        question.options
+                    )
+                ) {
+                    shuffleArray(
+                        question.options
+                    );
+                }
+            }
+        );
+    }
+
+    console.log(
+        "Question order:",
+        activityQuestions.map(
+            question => question.id
+        )
+    );
+}
+
+function cloneData(data) {
+    if (
+        typeof structuredClone ===
+        "function"
+    ) {
+        return structuredClone(
+            data
+        );
+    }
+
+    return JSON.parse(
+        JSON.stringify(data)
+    );
+}
+
+function shuffleArray(array) {
+    for (
+        let currentIndex =
+            array.length - 1;
+
+        currentIndex > 0;
+
+        currentIndex--
+    ) {
+        const randomIndex =
+            Math.floor(
+                Math.random() *
+                (currentIndex + 1)
+            );
+
+        [
+            array[currentIndex],
+            array[randomIndex]
+        ] = [
+            array[randomIndex],
+            array[currentIndex]
+        ];
+    }
+
+    return array;
+}
+
+/* ===== QUESTION ENGINE ===== */
+
+function showQuestion(index) {
+    selectedAnswer = null;
+
+    const question =
+        activityQuestions[index];
+
+    const current =
+        index + 1;
+
+    const total =
+        activityQuestions.length;
+
+    const percent =
+        Math.round(
+            (current / total) * 100
+        );
+
+    document.getElementById(
+        "questionProgress"
+    ).textContent =
+        "Question " +
+        current +
+        " of " +
+        total;
+
+    document.getElementById(
+        "progressPercent"
+    ).textContent =
+        percent + "%";
+
+    document.getElementById(
+        "progressFill"
+    ).style.width =
+        percent + "%";
+
+    document.getElementById(
+        "questionText"
+    ).textContent =
+        question.question;
+
+    const stimulus = document.getElementById("questionStimulus");
+    stimulus.replaceChildren();
+    if (question.image) {
+        const image = document.createElement("img");
+        image.alt = question.image.alt;
+        image.addEventListener("error", () => {
+            if (image.parentNode !== stimulus) return;
+            stimulus.replaceChildren(document.createTextNode(question.image.alt));
+        }, { once: true });
+        stimulus.appendChild(image);
+        image.src = question.image.src;
+
+        if (question.image.caption) {
+            const caption = document.createElement("figcaption");
+            caption.textContent = question.image.caption;
+            stimulus.appendChild(caption);
+        }
+    }
+
+    const answerArea =
+        document.getElementById(
+            "answerArea"
+        );
+
+    answerArea.innerHTML = "";
+
+    question.options.forEach(
+        option => {
+            const button =
+                document.createElement(
+                    "button"
+                );
+
+            button.type =
+                "button";
+
+            button.textContent =
+                option;
+
+            button.classList.add(
+                "answer-button"
+            );
+
+            button.addEventListener(
+                "click",
+                () => {
+                    selectedAnswer =
+                        option;
+
+                    document
+                        .querySelectorAll(
+                            ".answer-button"
+                        )
+                        .forEach(
+                            answerButton => {
+                                answerButton
+                                    .classList
+                                    .remove(
+                                        "selected"
+                                    );
+                            }
+                        );
+
+                    button.classList.add(
+                        "selected"
+                    );
+                    saveSession();
+                }
+            );
+
+            answerArea.appendChild(
+                button
+            );
+        }
+    );
+
+    const submitButton =
+        document.createElement(
+            "button"
+        );
+
+    submitButton.type =
+        "button";
+
+    submitButton.textContent =
+        "Submit Answer";
+
+    submitButton.id =
+        "submitAnswerButton";
+
+    submitButton.addEventListener(
+        "click",
+        submitAnswer
+    );
+
+    answerArea.appendChild(
+        submitButton
+    );
+
+    const feedbackBox =
+        document.createElement(
+            "div"
+        );
+
+    feedbackBox.id =
+        "feedbackBox";
+
+    feedbackBox.classList.add(
+        "feedback-box",
+        "hidden"
+    );
+
+    feedbackBox.setAttribute(
+        "role",
+        "status"
+    );
+
+    answerArea.appendChild(
+        feedbackBox
+    );
+}
+
+function submitAnswer() {
+    const question =
+        activityQuestions[
+            currentQuestionIndex
+        ];
+
+    const feedbackBox =
+        document.getElementById(
+            "feedbackBox"
+        );
+
+    if (studentResponses[currentQuestionIndex]) return;
+
+    if (!selectedAnswer) {
+        feedbackBox.textContent =
+            "Please select an answer before submitting.";
+
+        feedbackBox.className =
+            "feedback-box warning";
+
+        feedbackBox.classList.remove(
+            "hidden"
+        );
+
+        return;
+    }
+
+    const isCorrect =
+        selectedAnswer ===
+        question.answer;
+
+    const marksAwarded =
+        isCorrect
+            ? question.marks
+            : 0;
+
+    if (isCorrect) {
+        score +=
+            question.marks;
+    }
+
+    studentResponses.push({
+        sessionId:
+            sessionId,
+
+        questionNumber:
+            currentQuestionIndex + 1,
+
+        difficulty: question.difficulty,
+
+        questionId:
+            question.id,
+
+        questionText:
+            question.question,
+
+        selectedAnswer:
+            selectedAnswer,
+
+        correctAnswer:
+            question.answer,
+
+        isCorrect:
+            isCorrect,
+
+        marksAwarded:
+            marksAwarded,
+
+        marksAvailable:
+            question.marks,
+
+        curriculum:
+            question.curriculum || []
+    });
+
+    saveSession();
+    renderAnswerFeedback(question, isCorrect);
+}
+
+function renderAnswerFeedback(question, isCorrect) {
+    const feedbackBox = document.getElementById("feedbackBox");
+    const submitButton = document.getElementById("submitAnswerButton");
+
+    const feedbackSettings =
+        activity.settings
+            ?.feedback || {};
+
+    const showImmediateFeedback =
+        feedbackSettings
+            .afterEachQuestion !== false;
+
+    const showCorrectAnswers =
+        feedbackSettings
+            .showCorrectAnswers !== false;
+
+    const showExplanations =
+        feedbackSettings
+            .showExplanations !== false;
+
+    document
+        .querySelectorAll(
+            ".answer-button"
+        )
+        .forEach(button => {
+            button.disabled = true;
+
+            if (
+                !showImmediateFeedback
+            ) {
+                button.classList.remove(
+                    "selected"
+                );
+
+                return;
+            }
+
+            if (
+                showCorrectAnswers &&
+                button.textContent ===
+                    question.answer
+            ) {
+                button.classList.add(
+                    "correct-answer"
+                );
+            }
+
+            if (
+                button.textContent ===
+                    selectedAnswer &&
+                selectedAnswer !==
+                    question.answer
+            ) {
+                button.classList.add(
+                    "incorrect-answer"
+                );
+            }
+        });
+
+    if (!showImmediateFeedback) {
+        feedbackBox.textContent = "";
+
+        feedbackBox.className =
+            "feedback-box hidden";
+
+        submitButton.disabled = true;
+
+        submitButton.textContent =
+            currentQuestionIndex ===
+            activityQuestions.length - 1
+                ? "Preparing Results..."
+                : "Loading Next Question...";
+
+        window.setTimeout(
+            nextQuestion,
+            250
+        );
+
+        return;
+    }
+
+    if (isCorrect) {
+        feedbackBox.innerHTML =
+            "<strong>Correct!</strong>" +
+            (
+                showExplanations &&
+                question.feedback
+                    ? "<br>" +
+                      escapeHtml(
+                          question.feedback
+                      )
+                    : ""
+            );
+
+        feedbackBox.className =
+            "feedback-box correct";
+    } else {
+        let feedbackHtml =
+            "<strong>Not quite.</strong>";
+
+        if (showCorrectAnswers) {
+            feedbackHtml +=
+                "<br>The correct answer is: <strong>" +
+                escapeHtml(
+                    question.answer
+                ) +
+                "</strong>";
+        }
+
+        if (
+            showExplanations &&
+            question.feedback
+        ) {
+            feedbackHtml +=
+                "<br>" +
+                escapeHtml(
+                    question.feedback
+                );
+        }
+
+        feedbackBox.innerHTML =
+            feedbackHtml;
+
+        feedbackBox.className =
+            "feedback-box incorrect";
+    }
+
+    feedbackBox.classList.remove(
+        "hidden"
+    );
+
+    submitButton.textContent =
+        currentQuestionIndex ===
+        activityQuestions.length - 1
+            ? "Show Results"
+            : "Next Question";
+
+    submitButton.removeEventListener(
+        "click",
+        submitAnswer
+    );
+
+    submitButton.addEventListener(
+        "click",
+        nextQuestion
+    );
+}
+
+function nextQuestion() {
+    currentQuestionIndex++;
+
+    if (
+        currentQuestionIndex >=
+        activityQuestions.length
+    ) {
+        showResults();
+        return;
+    }
+
+    selectedAnswer = null;
+    saveSession();
+    showQuestion(
+        currentQuestionIndex
+    );
+}
+
+/* ===== RESULTS ===== */
+
+function showResults() {
+    if (!finalResultPacket) recordRevisionExposure();
+    sessionCompletedAt ||= new Date().toISOString();
+
+    document
+        .getElementById(
+            "questionArea"
+        )
+        .classList.add("hidden");
+
+    document
+        .getElementById(
+            "resultsArea"
+        )
+        .classList.remove("hidden");
+
+    const totalMarks =
+        activityQuestions.reduce(
+            (total, question) =>
+                total +
+                question.marks,
+            0
+        );
+
+    const percentage =
+        totalMarks > 0
+            ? Math.round(
+                (
+                    score /
+                    totalMarks
+                ) * 100
+            )
+            : 0;
+
+    const performanceMessage =
+        getPerformanceMessage(
+            percentage
+        );
+
+    const passingPercentage =
+        Number(
+            activity.settings
+                ?.passingPercentage ?? 50
+        );
+
+    const passFail =
+        percentage >=
+        passingPercentage
+            ? "Pass"
+            : "Not Yet";
+
+    const questionsCorrect =
+        studentResponses.filter(
+            response =>
+                response.isCorrect
+        ).length;
+
+    const questionsAttempted =
+        studentResponses.length;
+
+    const questionsIncorrect =
+        questionsAttempted -
+        questionsCorrect;
+
+    const displayName =
+        student.name ||
+        student.studentId ||
+        "Student";
+
+    const identificationText =
+        student
+            .identificationMethod ===
+        "studentId"
+            ? student.studentId
+            : student.name +
+              " • " +
+              student.className;
+
+    document.getElementById(
+        "resultsGreeting"
+    ).textContent =
+        "Well done, " +
+        displayName +
+        "!";
+
+    document.getElementById(
+        "resultIdentity"
+    ).textContent =
+        identificationText;
+
+    document.getElementById(
+        "resultSession"
+    ).textContent =
+        sessionId;
+
+    document.getElementById(
+        "resultScore"
+    ).textContent =
+        score +
+        " / " +
+        totalMarks;
+
+    document.getElementById(
+        "resultPercentage"
+    ).textContent =
+        percentage + "%";
+
+    document.getElementById(
+        "resultPerformance"
+    ).textContent =
+        performanceMessage;
+
+    const curriculumResults =
+        calculateCurriculumResults();
+
+    renderCurriculumResults(
+        curriculumResults
+    );
+
+    renderRevisionSuggestions(
+        curriculumResults
+    );
+
+    finalResultPacket ||=
+        buildResultPacket({
+            totalMarks:
+                totalMarks,
+
+            percentage:
+                percentage,
+
+            performance:
+                performanceMessage,
+
+            passFail:
+                passFail,
+
+            questionsCorrect:
+                questionsCorrect,
+
+            questionsIncorrect:
+                questionsIncorrect,
+
+            questionsAttempted:
+                questionsAttempted,
+
+            curriculumResults:
+                curriculumResults
+        });
+
+    saveSession();
+
+    if (submissionConfirmed) {
+        showSubmissionConfirmed();
+    } else {
+        submitResultPacket(finalResultPacket);
+    }
+}
+
+/* ===== GOOGLE SHEETS SUBMISSION ===== */
+
+document.getElementById("retrySubmissionButton").addEventListener("click", () => {
+    submitResultPacket(finalResultPacket);
+});
+
+let retryAfterReconnect = false;
+
+window.addEventListener("online", () => {
+    if (!finalResultPacket || submissionConfirmed) return;
+
+    if (submissionInProgress) {
+        retryAfterReconnect = true;
+    } else {
+        submitResultPacket(finalResultPacket);
+    }
+});
+
+function showSubmissionConfirmed() {
+    document.getElementById("tryAgainButton").disabled = false;
+    document.getElementById("returnStartButton").disabled = false;
+    setSubmissionStatus(
+        "success",
+        "Results sent",
+        "Your results have been saved to Google Sheets."
+    );
+}
+
+async function submitResultPacket(packet) {
+    if (submissionInProgress || submissionConfirmed || !packet) return;
+
+    submissionInProgress = true;
+    const retryButton = document.getElementById("retrySubmissionButton");
+    retryButton.classList.add("hidden");
+    document.getElementById("tryAgainButton").disabled = true;
+    document.getElementById("returnStartButton").disabled = true;
+    const saved = saveSession();
+
+    setSubmissionStatus(
+        "sending",
+        "Sending results…",
+        "Please keep this page open while your results are sent."
+    );
+
+    try {
+        if (!stagingUrlValid) throw new Error("Missing staging receiver");
+        const readiness = await fetch(RESULTS_ENDPOINT + "?sb3k=protocol", {
+            cache: "no-store",
+            signal: AbortSignal.timeout(10000)
+        });
+        const h = await readiness.json();
+        if (!readiness.ok || h.submissionProtocol !== 1 || h.environment !== "staging" || h.version !== "0.3.11" || h.configured !== true) {
+            throw new Error("Acknowledged submissions are unavailable");
+        }
+
+        const response = await fetch(RESULTS_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(packet),
+            signal: AbortSignal.timeout(20000)
+        });
+        if (!response.ok) throw new Error("Submission response failed");
+
+        const receipt = await response.json();
+        if (receipt.saved !== true || receipt.sessionId !== packet.session.id) {
+            throw new Error("Submission was not acknowledged");
+        }
+
+        submissionConfirmed = true;
+        saveSession();
+        showSubmissionConfirmed();
+    } catch {
+        setSubmissionStatus(
+            "error",
+            "Results not yet confirmed",
+            saved === "browser"
+                ? "Results are saved in this browser. Retry now, or reopen this activity and enter the same student details."
+                : saved
+                ? "Your results are saved in this tab. Try sending again before closing it."
+                : "Keep this page open and try sending again. Browser storage is unavailable."
+        );
+        retryButton.classList.remove("hidden");
+    } finally {
+        submissionInProgress = false;
+        if (retryAfterReconnect) {
+            retryAfterReconnect = false;
+            if (!submissionConfirmed) submitResultPacket(packet);
+        }
+    }
+}
+
+function setSubmissionStatus(
+    state,
+    title,
+    message
+) {
+    const statusBox =
+        document.getElementById(
+            "submissionStatus"
+        );
+
+    statusBox.className =
+        "submission-status " +
+        state;
+
+    document.getElementById(
+        "submissionStatusTitle"
+    ).textContent =
+        title;
+
+    document.getElementById(
+        "submissionStatusMessage"
+    ).textContent =
+        message;
+
+    statusBox.classList.remove(
+        "hidden"
+    );
+}
+
+function resetSubmissionStatus() {
+    const statusBox =
+        document.getElementById(
+            "submissionStatus"
+        );
+
+    statusBox.className =
+        "submission-status hidden";
+
+    document.getElementById(
+        "submissionStatusTitle"
+    ).textContent = "";
+
+    document.getElementById(
+        "submissionStatusMessage"
+    ).textContent = "";
+}
+
+/* ===== RESULT PACKET ===== */
+
+function buildResultPacket({
+    totalMarks,
+    percentage,
+    performance,
+    passFail,
+    questionsCorrect,
+    questionsIncorrect,
+    questionsAttempted,
+    curriculumResults
+}) {
+    return {
+        schemaVersion:
+            "1.1",
+
+        platformVersion:
+            PLATFORM_VERSION,
+
+        session: {
+            id:
+                sessionId,
+
+            startedAt:
+                sessionStartedAt,
+
+            completedAt:
+                sessionCompletedAt,
+
+            durationSeconds:
+                calculateSessionDuration()
+        },
+
+        activity: {
+            id:
+                activity.activityId,
+
+            title:
+                activity.title,
+
+            subject:
+                activity.subject,
+
+            yearLevel:
+                activity.yearLevel,
+
+            topic:
+                activity.topic,
+
+            activityVersion:
+                activity.version,
+
+            mode:
+                activity.mode
+        },
+
+        student: {
+            studentId:
+                student.studentId,
+
+            name:
+                student.name,
+
+            className:
+                student.className,
+
+            identificationMethod:
+                student.identificationMethod
+        },
+
+        revision: supportsDifficulty() ? {
+            difficulty: revisionDifficulty,
+            length: revisionLength,
+            questionsShown: activityQuestions.length
+        } : undefined,
+
+        result: {
+            score:
+                score,
+
+            totalMarks:
+                totalMarks,
+
+            percentage:
+                percentage,
+
+            performance:
+                performance,
+
+            passFail:
+                passFail,
+
+            questionsCorrect:
+                questionsCorrect,
+
+            questionsIncorrect:
+                questionsIncorrect,
+
+            questionsAttempted:
+                questionsAttempted,
+
+            curriculumOutcomes:
+                curriculumResults.length
+        },
+
+        device:
+            getDeviceInformation(),
+
+        curriculumResults:
+            curriculumResults,
+
+        responses:
+            studentResponses
+    };
+}
+
+function calculateSessionDuration() {
+    if (
+        !sessionStartedAt ||
+        !sessionCompletedAt
+    ) {
+        return 0;
+    }
+
+    const startTime =
+        new Date(
+            sessionStartedAt
+        ).getTime();
+
+    const endTime =
+        new Date(
+            sessionCompletedAt
+        ).getTime();
+
+    return Math.max(
+        0,
+        Math.round(
+            (
+                endTime -
+                startTime
+            ) / 1000
+        )
+    );
+}
+
+function getDeviceInformation() {
+    return {
+        browser:
+            getBrowserName(),
+
+        platform:
+            navigator.userAgentData
+                ?.platform ||
+            navigator.platform ||
+            "Unknown",
+
+        screenResolution:
+            window.screen.width +
+            " × " +
+            window.screen.height
+    };
+}
+
+function getBrowserName() {
+    const userAgent =
+        navigator.userAgent;
+
+    if (
+        userAgent.includes("Edg/")
+    ) {
+        return "Microsoft Edge";
+    }
+
+    if (
+        userAgent.includes("Chrome/")
+    ) {
+        return "Google Chrome";
+    }
+
+    if (
+        userAgent.includes("Firefox/")
+    ) {
+        return "Mozilla Firefox";
+    }
+
+    if (
+        userAgent.includes("Safari/") &&
+        !userAgent.includes("Chrome/")
+    ) {
+        return "Safari";
+    }
+
+    return "Other";
+}
+
+/* ===== CURRICULUM ANALYTICS ===== */
+
+function calculateCurriculumResults() {
+    const results = {};
+
+    studentResponses.forEach(
+        response => {
+            response.curriculum.forEach(
+                curriculumItem => {
+                    const curriculumId =
+                        curriculumItem.id;
+
+                    if (
+                        !results[
+                            curriculumId
+                        ]
+                    ) {
+                        results[
+                            curriculumId
+                        ] = {
+                            id:
+                                curriculumId,
+
+                            name:
+                                curriculumItem.name,
+
+                            marksAwarded:
+                                0,
+
+                            marksAvailable:
+                                0,
+
+                            correctQuestions:
+                                0,
+
+                            totalQuestions:
+                                0
+                        };
+                    }
+
+                    results[
+                        curriculumId
+                    ].marksAwarded +=
+                        response
+                            .marksAwarded;
+
+                    results[
+                        curriculumId
+                    ].marksAvailable +=
+                        response
+                            .marksAvailable;
+
+                    results[
+                        curriculumId
+                    ].totalQuestions +=
+                        1;
+
+                    if (
+                        response.isCorrect
+                    ) {
+                        results[
+                            curriculumId
+                        ].correctQuestions +=
+                            1;
+                    }
+                }
+            );
+        }
+    );
+
+    return Object
+        .values(results)
+        .map(result => {
+            const percentage =
+                result.marksAvailable > 0
+                    ? Math.round(
+                        (
+                            result.marksAwarded /
+                            result.marksAvailable
+                        ) * 100
+                    )
+                    : 0;
+
+            return {
+                ...result,
+                percentage:
+                    percentage
+            };
+        });
+}
+
+function renderCurriculumResults(
+    results
+) {
+    const container =
+        document.getElementById(
+            "curriculumResults"
+        );
+
+    container.innerHTML = "";
+
+    results.forEach(result => {
+        const item =
+            document.createElement(
+                "article"
+            );
+
+        item.classList.add(
+            "curriculum-result-item"
+        );
+
+        const headingRow =
+            document.createElement(
+                "div"
+            );
+
+        headingRow.classList.add(
+            "curriculum-result-header"
+        );
+
+        const titleGroup =
+            document.createElement(
+                "div"
+            );
+
+        const name =
+            document.createElement(
+                "strong"
+            );
+
+        name.textContent =
+            result.name;
+
+        const code =
+            document.createElement(
+                "span"
+            );
+
+        code.classList.add(
+            "curriculum-code"
+        );
+
+        code.textContent =
+            result.id;
+
+        titleGroup.appendChild(name);
+        titleGroup.appendChild(code);
+
+        const percentage =
+            document.createElement(
+                "strong"
+            );
+
+        percentage.classList.add(
+            "curriculum-percentage"
+        );
+
+        percentage.textContent =
+            result.percentage +
+            "%";
+
+        headingRow.appendChild(
+            titleGroup
+        );
+
+        headingRow.appendChild(
+            percentage
+        );
+
+        const detail =
+            document.createElement(
+                "p"
+            );
+
+        detail.classList.add(
+            "curriculum-detail"
+        );
+
+        detail.textContent =
+            result.correctQuestions +
+            " of " +
+            result.totalQuestions +
+            " questions correct";
+
+        const progressTrack =
+            document.createElement(
+                "div"
+            );
+
+        progressTrack.classList.add(
+            "curriculum-progress-track"
+        );
+
+        const correctSection =
+            document.createElement(
+                "div"
+            );
+
+        correctSection.classList.add(
+            "curriculum-progress-correct"
+        );
+
+        correctSection.style.width =
+            result.percentage +
+            "%";
+
+        const incorrectSection =
+            document.createElement(
+                "div"
+            );
+
+        incorrectSection.classList.add(
+            "curriculum-progress-incorrect"
+        );
+
+        incorrectSection.style.width =
+            (
+                100 -
+                result.percentage
+            ) + "%";
+
+        progressTrack.appendChild(
+            correctSection
+        );
+
+        progressTrack.appendChild(
+            incorrectSection
+        );
+
+        item.appendChild(
+            headingRow
+        );
+
+        item.appendChild(
+            detail
+        );
+
+        item.appendChild(
+            progressTrack
+        );
+
+        container.appendChild(
+            item
+        );
+    });
+}
+
+function renderRevisionSuggestions(
+    results
+) {
+    const revisionSection =
+        document.getElementById(
+            "revisionSection"
+        );
+
+    const revisionList =
+        document.getElementById(
+            "revisionList"
+        );
+
+    revisionList.innerHTML = "";
+
+    const areasToRevise =
+        results
+            .filter(
+                result =>
+                    result.percentage <
+                    75
+            )
+            .sort(
+                (
+                    first,
+                    second
+                ) =>
+                    first.percentage -
+                    second.percentage
+            );
+
+    if (
+        areasToRevise.length === 0
+    ) {
+        revisionSection
+            .classList
+            .add("hidden");
+
+        return;
+    }
+
+    areasToRevise.forEach(
+        result => {
+            const listItem =
+                document.createElement(
+                    "li"
+                );
+
+            listItem.innerHTML =
+                "<strong>" +
+                escapeHtml(
+                    result.name
+                ) +
+                "</strong>" +
+                " — " +
+                result.percentage +
+                "%";
+
+            revisionList.appendChild(
+                listItem
+            );
+        }
+    );
+
+    revisionSection
+        .classList
+        .remove("hidden");
+}
+
+/* ===== PERFORMANCE ===== */
+
+function getPerformanceMessage(
+    percentage
+) {
+    if (percentage >= 90) {
+        return "Outstanding work";
+    }
+
+    if (percentage >= 75) {
+        return "Great work";
+    }
+
+    if (percentage >= 50) {
+        return "Good progress";
+    }
+
+    return "Keep practising";
+}
+
+/* ===== RESTART CONTROLS ===== */
+
+function tryAgain() {
+    if (!submissionConfirmed) return;
+    resetQuizState();
+    createNewSession();
+    prepareActivityQuestions();
+    saveSession();
+
+    document
+        .getElementById(
+            "resultsArea"
+        )
+        .classList.add("hidden");
+
+    document
+        .getElementById(
+            "questionArea"
+        )
+        .classList.remove("hidden");
+
+    showQuestion(
+        currentQuestionIndex
+    );
+}
+
+function returnToStart() {
+    if (!submissionConfirmed) return;
+
+    try {
+        sessionStorage.removeItem(sessionStorageKey);
+        homeworkKey = null;
+    } catch {
+        // Storage can be disabled by the browser.
+    }
+    resetQuizState();
+
+    sessionId = "";
+    sessionStartedAt = "";
+    sessionCompletedAt = "";
+    finalResultPacket = null;
+    submissionInProgress = false;
+
+    student.studentId = "";
+    student.name = "";
+    student.className = "";
+    student.identificationMethod = "";
+
+    document.getElementById(
+        "studentId"
+    ).value = "";
+
+    document.getElementById(
+        "studentName"
+    ).value = "";
+
+    document.getElementById(
+        "studentClass"
+    ).value = "";
+
+    document.getElementById(
+        "entryError"
+    ).textContent = "";
+
+    document
+        .getElementById(
+            "questionArea"
+        )
+        .classList.add("hidden");
+
+    document
+        .getElementById(
+            "resultsArea"
+        )
+        .classList.add("hidden");
+
+    document
+        .getElementById(
+            "studentEntry"
+        )
+        .classList.remove("hidden");
+}
+
+/* ===== UTILITIES ===== */
+
+function escapeHtml(value) {
+    const element =
+        document.createElement(
+            "div"
+        );
+
+    element.textContent =
+        value === undefined ||
+        value === null
+            ? ""
+            : String(value);
+
+    return element.innerHTML;
+}
+</script>
+
+</body>
+</html>
