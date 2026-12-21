@@ -81,116 +81,259 @@ const RESPONSE_HEADERS = [
   "Question Difficulty"
 ];
 
+// The queue is an append-only intake journal. A row is never deleted or sorted.
+// Packet chunks are cleared only after all reporting rows have been flushed.
+const RECEIVER_VERSION = "0.3.12";
+const QUEUE_SHEET = "Submission Queue";
+const QUEUE_CHUNK_SIZE = 30000;
+const QUEUE_CHUNKS = 35;
+const QUEUE_HEADERS = ["Session ID", "Packet Digest", "State", "Received Timestamp",
+  "Completed Timestamp", "Attempts", "Last Error",
+  ...Array.from({length: QUEUE_CHUNKS}, (_, i) => "Packet " + (i + 1))];
+const QUEUE_HEARTBEAT = "SB3K_QUEUE_HEARTBEAT";
+const QUEUE_WORKER = "SB3K_QUEUE_WORKER_VERSION";
+const QUEUE_TRIGGER = "SB3K_QUEUE_TRIGGER_ID";
+const QUEUE_MAX_HEARTBEAT_AGE = 5 * 60 * 1000;
+
+function receiverConfig() {
+  const properties = PropertiesService.getScriptProperties();
+  const targetId = properties.getProperty("SB3K_SPREADSHEET_ID");
+  const environment = properties.getProperty("SB3K_ENVIRONMENT");
+  const heartbeat = Number(properties.getProperty(QUEUE_HEARTBEAT));
+  const configured = Boolean(targetId && ["staging", "production"].includes(environment));
+  return {properties, targetId, environment, configured,
+    queueReady: configured && Boolean(properties.getProperty(QUEUE_TRIGGER)) && properties.getProperty(QUEUE_WORKER) === RECEIVER_VERSION &&
+      heartbeat > 0 && Date.now() - heartbeat >= 0 && Date.now() - heartbeat <= QUEUE_MAX_HEARTBEAT_AGE};
+}
+
 function doGet() {
+  const config = receiverConfig();
   return createJsonResponse({
-    success: true,
-    service: "SB3K Results Receiver",
-    version: "0.3.11",
-    environment: PropertiesService.getScriptProperties().getProperty("SB3K_ENVIRONMENT") || "unconfigured",
-    configured: Boolean(PropertiesService.getScriptProperties().getProperty("SB3K_SPREADSHEET_ID")),
-    submissionProtocol: 1,
-    message: "The SB3K results receiver is running.",
+    success: true, service: "SB3K Results Receiver", version: RECEIVER_VERSION,
+    environment: config.environment || "unconfigured", configured: config.configured,
+    submissionProtocol: 2, queueReady: config.queueReady,
+    message: config.queueReady ? "The SB3K intake queue is ready." : "The SB3K intake queue is not ready.",
     timestamp: new Date().toISOString()
   });
+}
+
+function validateIdentity(packet, environment) {
+  if (environment === "staging") {
+    const student = packet.student;
+    const syntheticName = /^Synthetic(?:\b|$)/i.test(student.name);
+    const syntheticId = student.studentId === "00000" && !student.name;
+    if (student.className !== "TEST" || (!syntheticName && !syntheticId))
+      throw new Error("Staging accepts synthetic TEST identities only.");
+  }
+}
+
+function packetDigest(packet) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, canonicalJson(packet), Utilities.Charset.UTF_8)
+    .map(byte => (byte & 255).toString(16).padStart(2, "0")).join("");
+}
+
+function encodeQueuePacket(packet) {
+  const serialized = JSON.stringify(packet);
+  const chunks = [];
+  for (let offset = 0; offset < serialized.length;) {
+    let end = Math.min(offset + QUEUE_CHUNK_SIZE, serialized.length);
+    // Do not split a UTF-16 surrogate pair across cells.
+    if (end < serialized.length && /[\uD800-\uDBFF]/.test(serialized[end - 1])) end--;
+    chunks.push("~" + serialized.slice(offset, end));
+    offset = end;
+  }
+  if (chunks.length > QUEUE_CHUNKS) throw new Error("Result packet too large for queue.");
+  return chunks.concat(Array(QUEUE_CHUNKS - chunks.length).fill(""));
+}
+
+function decodeQueuePacket(row) {
+  const chunks = row.slice(7);
+  if (chunks.some(v => typeof v !== "string" || (v && !v.startsWith("~"))))
+    throw new Error("Malformed queue payload.");
+  return JSON.parse(chunks.map(v => v.slice(1)).join(""));
+}
+
+function requireQueue(spreadsheet) {
+  const sheet = spreadsheet.getSheetByName(QUEUE_SHEET);
+  if (!sheet || sheet.getLastColumn() !== QUEUE_HEADERS.length)
+    throw new Error("Queue has not been initialised.");
+  const headers = sheet.getRange(1, 1, 1, QUEUE_HEADERS.length).getValues()[0];
+  if (headers.some((value, i) => value !== QUEUE_HEADERS[i]))
+    throw new Error("Queue schema changed; repair it before accepting submissions.");
+  return sheet;
+}
+
+function queueSessionRows(sheet, sessionId) {
+  const count = sheet.getLastRow() - 1;
+  if (count <= 0) return [];
+  return sheet.getRange(2, 1, count, 1).createTextFinder(sessionId)
+    .matchEntireCell(true).matchCase(true).findAll().map(cell => cell.getRow());
+}
+
+function queueAck(sessionId, pending) {
+  return createJsonResponse({success: true, saved: true, queueAccepted: true,
+    reportingPending: pending, sessionId,
+    message: pending ? "SB3K results securely queued for reporting." : "SB3K reports are complete."});
 }
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
   let acquired = false;
-
   try {
-    lock.waitLock(10000);
-    acquired = true;
-
-    if (!e || !e.postData || !e.postData.contents) {
-      throw new Error("No submission data was received.");
-    }
-
+    if (!e || !e.postData || !e.postData.contents) throw new Error("No submission data.");
     if (e.postData.contents.length > 1000000) throw new Error("Result packet too large.");
     const packet = JSON.parse(e.postData.contents);
-
     validatePacket(packet);
+    const config = receiverConfig();
+    if (!config.queueReady) throw new Error("Queue worker not ready.");
+    validateIdentity(packet, config.environment);
+    const digest = packetDigest(packet);
+    const chunks = encodeQueuePacket(packet);
 
-    const properties = PropertiesService.getScriptProperties();
-    const targetId = properties.getProperty("SB3K_SPREADSHEET_ID");
-    const environment = properties.getProperty("SB3K_ENVIRONMENT");
-    if (!targetId || !["staging", "production"].includes(environment)) {
-      throw new Error("Receiver target is not configured.");
+    // Only intake is protected by the script lock; the worker never holds it.
+    lock.waitLock(10000);
+    acquired = true;
+    const spreadsheet = SpreadsheetApp.openById(config.targetId);
+    const queue = requireQueue(spreadsheet);
+    const sessionId = packet.session.id;
+    const matches = queueSessionRows(queue, sessionId);
+    if (matches.length) {
+      if (matches.length !== 1) throw new Error("Duplicate queue session.");
+      const prior = queue.getRange(matches[0], 1, 1, 3).getValues()[0];
+      if (prior[1] !== digest || !["PENDING", "DONE"].includes(prior[2]))
+        throw new Error("Queue session payload conflict.");
+      return queueAck(sessionId, prior[2] !== "DONE");
     }
-    if (environment === "staging") {
-      const student = packet.student;
-      const syntheticName = /^Synthetic(?:\b|$)/i.test(student.name);
-      const syntheticId = student.studentId === "00000" && !student.name;
-      if (student.className !== "TEST" || (!syntheticName && !syntheticId)) {
-        throw new Error("Staging accepts synthetic TEST identities only.");
+    // Preserve the earlier protocol's trusted digest when upgrading a sheet.
+    const receipts = spreadsheet.getSheetByName(RECEIPTS_SHEET);
+    if (receipts) {
+      const existing = findSessionRows(receipts, sessionId, "Packet Digest");
+      if (existing.length && (existing.length !== 1 || existing[0] !== digest))
+        throw new Error("Legacy receipt payload conflict.");
+    }
+    const row = queue.getLastRow() + 1;
+    if (row > queue.getMaxRows()) queue.insertRowsAfter(queue.getMaxRows(), row - queue.getMaxRows());
+    queue.getRange(row, 1, 1, QUEUE_HEADERS.length).setValues([[
+      sessionId, digest, "PENDING", new Date(), "", 0, "", ...chunks
+    ]]);
+    SpreadsheetApp.flush(); // never acknowledge before the entire packet is durable
+    return queueAck(sessionId, true);
+  } catch (error) {
+    console.error("SB3K intake rejected or interrupted.");
+    return createJsonResponse({success: false, message: "The submission could not be confirmed. Retry the same result."});
+  } finally {
+    if (acquired) lock.releaseLock();
+  }
+}
+
+// Run exactly once as the spreadsheet/script owner from the editor. The trigger
+// must belong to that same owner; do not install it from multiple accounts.
+function setupQueueWorker() {
+  const config = receiverConfig();
+  if (!config.configured) throw new Error("Receiver is not configured.");
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const spreadsheet = SpreadsheetApp.openById(config.targetId);
+    let queue = spreadsheet.getSheetByName(QUEUE_SHEET);
+    if (!queue) {
+      queue = spreadsheet.insertSheet(QUEUE_SHEET);
+      if (queue.getMaxColumns() < QUEUE_HEADERS.length)
+        queue.insertColumnsAfter(queue.getMaxColumns(), QUEUE_HEADERS.length - queue.getMaxColumns());
+      queue.getRange(1, 1, 1, QUEUE_HEADERS.length).setValues([QUEUE_HEADERS]).setFontWeight("bold");
+      queue.setFrozenRows(1);
+    }
+    requireQueue(spreadsheet);
+    SpreadsheetApp.flush();
+    const triggers = ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === "processSubmissionQueue");
+    if (triggers.length > 1) throw new Error("Multiple queue workers; leave exactly one owner-owned trigger.");
+    const registered = config.properties.getProperty(QUEUE_TRIGGER);
+    if (registered && (!triggers.length || triggers[0].getUniqueId() !== registered))
+      throw new Error("Registered queue trigger is missing or belongs to another account; inspect before repair.");
+    const trigger = triggers[0] || ScriptApp.newTrigger("processSubmissionQueue").timeBased().everyMinutes(1).create();
+    config.properties.setProperty(QUEUE_TRIGGER, trigger.getUniqueId());
+    if (config.properties.getProperty(QUEUE_WORKER) !== RECEIVER_VERSION)
+      config.properties.setProperty(QUEUE_HEARTBEAT, "0");
+    config.properties.setProperty(QUEUE_WORKER, RECEIVER_VERSION);
+    // Readiness is enabled only after the worker itself successfully runs.
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// The owner-only trigger serialises itself with a user lock, independent of
+// intake's script lock. Pending rows are immutable except for processing status.
+function processSubmissionQueue(event) {
+  const config = receiverConfig();
+  if (!config.configured || config.properties.getProperty(QUEUE_WORKER) !== RECEIVER_VERSION)
+    throw new Error("Queue worker is not configured.");
+  if (!config.properties.getProperty(QUEUE_TRIGGER) ||
+      (event && String(event.triggerUid) !== config.properties.getProperty(QUEUE_TRIGGER)))
+    throw new Error("Unregistered queue trigger.");
+  const lock = LockService.getUserLock();
+  if (!lock.tryLock(0)) return {processed: 0, failed: 0, busy: true};
+  let processed = 0, failed = 0;
+  try {
+    const spreadsheet = SpreadsheetApp.openById(config.targetId);
+    const queue = requireQueue(spreadsheet);
+    const stopAt = Date.now() + 45000;
+    const count = queue.getLastRow() - 1;
+    // Prioritise never-attempted entries so an older damaged packet cannot
+    // indefinitely block new submissions. Failed packets remain recoverable.
+    const pending = count > 0 ? queue.getRange(2, 3, count, 4).getValues()
+      .map((row, i) => ({state: row[0], attempts: Number(row[3] || 0), index: i + 2}))
+      .filter(row => row.state === "PENDING")
+      .sort((a, b) => a.attempts - b.attempts || a.index - b.index)
+      .map(row => row.index) : [];
+    config.properties.setProperty(QUEUE_HEARTBEAT, String(Date.now()));
+    for (const index of pending.slice(0, 20)) {
+      if (Date.now() >= stopAt) break;
+      const row = queue.getRange(index, 1, 1, QUEUE_HEADERS.length).getValues()[0];
+      if (row[2] !== "PENDING") continue;
+      try {
+        const packet = decodeQueuePacket(row);
+        validatePacket(packet);
+        validateIdentity(packet, config.environment);
+        if (packet.session.id !== row[0] || packetDigest(packet) !== row[1])
+          throw new Error("Queue integrity check failed.");
+        writeReports(spreadsheet, packet, row[3]);
+        // The entire retained payload is cleared only after durable reports.
+        const completed = [row[0], row[1], "DONE", row[3], new Date(), Number(row[5] || 0) + 1,
+          "", ...Array(QUEUE_CHUNKS).fill("")];
+        queue.getRange(index, 1, 1, QUEUE_HEADERS.length).setValues([completed]);
+        SpreadsheetApp.flush();
+        processed++;
+      } catch (error) {
+        // Do not overwrite a possibly committed DONE row after an uncertain flush.
+        const state = queue.getRange(index, 3).getValue();
+        if (state === "PENDING") {
+          queue.getRange(index, 6, 1, 2).setValues([[Number(row[5] || 0) + 1, "Reporting incomplete; retained for retry"]]);
+          SpreadsheetApp.flush();
+        }
+        failed++;
+        console.error("SB3K queue reporting incomplete.");
       }
     }
-    // A deployed web app has no active spreadsheet. Open the configured ID
-    // rather than accepting any sheet ID supplied by the submitting client.
-    const spreadsheet = SpreadsheetApp.openById(targetId);
-    const receivedTimestamp = new Date();
-
-    const submissionsSheet = getOrCreateSheet(
-      spreadsheet,
-      SUBMISSIONS_SHEET,
-      SUBMISSION_HEADERS
-    );
-
-    const curriculumSheet = getOrCreateSheet(
-      spreadsheet,
-      CURRICULUM_SHEET,
-      CURRICULUM_HEADERS
-    );
-
-    const responsesSheet = getOrCreateSheet(
-      spreadsheet,
-      RESPONSES_SHEET,
-      RESPONSE_HEADERS
-    );
-
-    const sessionId = packet.session.id;
-
-    // Reserve the session before writing any report rows. A retry must carry
-    // the same payload, even if a previous attempt stopped halfway through.
-    const receiptsSheet = getOrCreateSheet(spreadsheet, RECEIPTS_SHEET, RECEIPT_HEADERS);
-    reserveSession(receiptsSheet, packet);
-    SpreadsheetApp.flush();
-
-    // Resume missing detail rows even for a legacy submission whose summary
-    // was written before an interrupted request.
-    appendCurriculumRows(curriculumSheet, packet, receivedTimestamp);
-    appendResponseRows(responsesSheet, packet, receivedTimestamp);
-    SpreadsheetApp.flush();
-
-    if (findSessionRows(submissionsSheet, sessionId).length === 0) {
-      appendSubmissionRow(submissionsSheet, packet, receivedTimestamp);
-    }
-
-    SpreadsheetApp.flush();
-
-    return createJsonResponse({
-      success: true,
-      saved: true,
-      sessionId: packet.session.id,
-      message: "SB3K results saved successfully."
-    });
-  } catch (error) {
-    console.error("SB3K submission rejected or interrupted.");
-
-    return createJsonResponse({
-      success: false,
-      message: "The submission could not be saved. Verify the result and retry."
-    });
+    config.properties.setProperty(QUEUE_HEARTBEAT, String(Date.now()));
+    return {processed, failed, busy: false};
   } finally {
-    try {
-      if (acquired) lock.releaseLock();
-    } catch (error) {
-      console.warn(
-        "The script lock could not be released.",
-        error
-      );
-    }
+    lock.releaseLock();
   }
+}
+
+function writeReports(spreadsheet, packet, receivedTimestamp) {
+  const submissionsSheet = getOrCreateSheet(spreadsheet, SUBMISSIONS_SHEET, SUBMISSION_HEADERS);
+  const curriculumSheet = getOrCreateSheet(spreadsheet, CURRICULUM_SHEET, CURRICULUM_HEADERS);
+  const responsesSheet = getOrCreateSheet(spreadsheet, RESPONSES_SHEET, RESPONSE_HEADERS);
+  const receiptsSheet = getOrCreateSheet(spreadsheet, RECEIPTS_SHEET, RECEIPT_HEADERS);
+  reserveSession(receiptsSheet, packet);
+  SpreadsheetApp.flush();
+  appendCurriculumRows(curriculumSheet, packet, receivedTimestamp);
+  appendResponseRows(responsesSheet, packet, receivedTimestamp);
+  SpreadsheetApp.flush();
+  if (findSessionRows(submissionsSheet, packet.session.id).length === 0)
+    appendSubmissionRow(submissionsSheet, packet, receivedTimestamp);
+  SpreadsheetApp.flush();
 }
 
 function getOrCreateSheet(
@@ -231,15 +374,13 @@ function ensureHeaders(sheet, requiredHeaders) {
     if (extraColumns > 0) {
       sheet.insertColumnsAfter(sheet.getMaxColumns(), extraColumns);
     }
-    sheet.getRange(1, start, 1, missing.length).setValues([missing]);
+    sheet.getRange(1, start, 1, missing.length).setValues([missing]).setFontWeight("bold");
+    sheet.setFrozenRows(1);
   }
-  sheet.getRange(1, 1, 1, sheet.getLastColumn()).setFontWeight("bold");
-  sheet.setFrozenRows(1);
 }
 
 function reserveSession(sheet, packet) {
-  const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, canonicalJson(packet), Utilities.Charset.UTF_8)
-    .map(byte => (byte & 255).toString(16).padStart(2, "0")).join("");
+  const digest = packetDigest(packet);
   const existing = findSessionRows(sheet, packet.session.id, "Packet Digest");
   if (existing.length) {
     if (existing.length !== 1 || existing[0] !== digest)
