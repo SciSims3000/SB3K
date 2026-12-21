@@ -1,4 +1,12 @@
-# SB3K teacher dashboard prototype v0.1
+# SB3K teacher workspace and dashboard
+
+Open [Teacher workspace](workspace/index.html) to access the quiz editor, activity library, question-bank review, assignments, class demo and learning analytics demo. The workspace reads only the existing browser-local authoring keys to display the current draft title and active activity/assignment counts. It writes no storage and does not fetch student records. The counts describe the current browser profile, not a cloud account.
+
+The private staging dashboard remains a separate, owner-only Apps Script application. Paste its deployed HTTPS /exec URL into the workspace launcher to open it in a separate tab. The launcher validates the URL format only; it cannot determine whether the supplied deployment is the teacher dashboard or receiver, or whether access is authorised. It neither stores the URL nor embeds, fetches or publishes reporting data. No real student data is authorised in this prototype.
+
+The public tools link back to the workspace. The library and review links open their existing editor dialogs without replacing a draft. The generated private reporting HTML intentionally excludes the public navigation.
+
+## Synthetic dashboard prototype v0.1
 
 This isolated, read-only prototype follows the original SB3K Blueprint (formative assessment and conceptual understanding), Architecture Specification (modular analytics) and UI Standards (deep blue/teal, accessible, responsive, uncluttered). It complements, rather than replaces, the existing Google Sheet teacher reports.
 
@@ -18,3 +26,5 @@ Open `teacher/index.html` in a local browser with the adjacent files intact. It 
 Keep the public student app and teacher data separate. Add an authenticated, authorised read-only teacher data path with class scoping, approved retention and explicit permission controls. Never publish student identities or result data in GitHub Pages, fixtures, URLs or local browser storage. Validate the real sheet adapter, receipt digests and queue/report consistency; use synthetic staging only until the school-device, interrupted-write and data governance gates pass.
 
 Run automated checks from repository root: `node --test tests/teacher-dashboard.test.cjs tests/receiver.test.cjs`.
+
+Workspace verification: `node --test tests/teacher-workspace.test.cjs`. The tests cover local status, direct navigation, URL validation, no automatic requests and private/public separation.
