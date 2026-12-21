@@ -18,3 +18,42 @@ test('unknown imported metadata and optional diagrams survive export',()=>{const
 test('UI loads, creates question, toggles preview and exports valid sample with fake DOM',()=>{const els=new Map(),storage=new Map(),downloads=[];function el(id){if(!els.has(id))els.set(id,{id,value:'',innerHTML:'',textContent:'',events:{},addEventListener(k,v){this.events[k]=v},querySelectorAll(){return []},click(){downloads.push(this.download)}});return els.get(id)}const context=vm.createContext({document:{getElementById:el,createElement:el},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},confirm:()=>true,Blob:class{},URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},setTimeout:fn=>fn()});vm.runInContext(model,context);vm.runInContext(html.match(/<script id="library-model">([\s\S]*?)<\/script>/)[1],context);vm.runInContext(ui,context);assert.ok(el('export').disabled);el('sample').onclick();assert.match(el('questions').innerHTML,/purpose of science/);assert.equal(el('export').disabled,false);el('save-revision').onclick();assert.match(el('message').textContent,/Saved activity revision 1/);el('save-revision').onclick();assert.match(el('message').textContent,/No changes/);el('prepare').onclick();assert.equal(downloads.at(-1),'demo-science-7-1-draft-review.json');el('export').onclick();assert.equal(downloads.at(-1),'demo-science-7-1-draft.json');el('addtf').onclick();assert.match(el('editor').innerHTML,/True/);assert.equal(el('export').disabled,true);el('search').value='purpose';el('search').events.input();assert.match(el('questions').innerHTML,/purpose of science/);assert.doesNotMatch(el('questions').innerHTML,/Untitled question/);});
 
 test('legacy identity fields are migrated to required code and class with names disabled',()=>{const a=fixture();a.studentFields={studentId:{enabled:true,required:false},name:{enabled:true,requiredWithoutStudentId:true},class:{enabled:true,requiredWithoutStudentId:true}};const migrated=B.parse(JSON.stringify(a));assert.equal(migrated.studentFields.studentId.required,true);assert.equal(migrated.studentFields.class.required,true);assert.equal(migrated.studentFields.name.enabled,false);assert.throws(()=>B.serialise(a));});
+
+test('bank review counts marks, overlapping tags, difficulty and answer positions without changing the draft',()=>{
+ const a=B.newActivity();a.settings.shuffleOptions=false;a.settings.shuffleQuestions=false;
+ const q=(id,question,options,answer,marks,curriculum,feedback,difficulty)=>({id,type:'mcq',question,options,answer,marks,curriculum,feedback,difficulty});
+ a.questions=[
+  q('a','What is evidence?',['A','B','C','D'],'B',2,[{id:'SCI-1',name:'Evidence'},{id:'SCI-2',name:'Investigation'}],'Explanation','easy'),
+  q('b','  WHAT  is evidence?  ',['A','B','C','D'],'B',1,[{id:'SCI-1',name:'Different name'}],'','standard'),
+  q('c','Third',['A','B','C','D'],'B',1,[],'Feedback','hard'),
+  q('d','Fourth',['A','B','C','D'],'A',3,[{id:'SCI-2',name:'Investigation'}],'',''),
+  q('e','Fifth',['True','False'],'False',1,[],'',''),
+  q('f','Unresolved',['A','B'],'',0,[],'','')
+ ];
+ const before=JSON.stringify(a),r=plain(B.reviewBank(a));
+ assert.equal(JSON.stringify(a),before);
+ assert.equal(r.total,6);assert.equal(r.totalMarks,8);assert.equal(r.tagged,3);
+ assert.deepEqual(r.coverage.map(x=>[x.id,x.indices.length,x.marks]),[['SCI-1',2,3],['SCI-2',2,5]]);
+ assert.deepEqual(r.coverage[0].names,['Different name','Evidence']);
+ assert.deepEqual(r.difficulty,{easy:1,standard:1,hard:1,unspecified:3});
+ assert.deepEqual(r.duplicates,[[0,1]]);assert.deepEqual(r.untagged,[2,4,5]);assert.deepEqual(r.noFeedback,[1,3,4,5]);
+ assert.deepEqual(r.invalidAnswers,[5]);assert.deepEqual(r.runs,[{position:2,indices:[0,1,2]}]);
+ assert.deepEqual(r.distribution.map(g=>[g.options,g.counts,g.uneven]),[[2,[0,1],false],[4,[1,3,0,0],true]]);
+});
+test('existing example and all seven question banks can be reviewed safely',()=>{
+ const files=fs.readdirSync(path.join(__dirname,'../activities')).filter(f=>f.endsWith('.json')&&f!=='manifest.json');
+ for(const f of files){const a=JSON.parse(fs.readFileSync(path.join(__dirname,'../activities',f))),r=B.reviewBank(a);assert.equal(r.total,a.questions.length);assert.equal(r.invalidAnswers.length,0);assert.equal(r.totalMarks,a.questions.reduce((n,q)=>n+q.marks,0))}
+ assert.equal(B.reviewBank(B.newActivity()).total,0);
+});
+test('bank review dialog renders actionable escaped checks; selecting a question returns to editor',()=>{
+ const els=new Map(),storage=new Map();let opened=false,focused=false;
+ function el(id){if(!els.has(id))els.set(id,{id,value:'',innerHTML:'',textContent:'',events:{},addEventListener(k,v){this.events[k]=v},querySelectorAll(){return []},querySelector(){return {focus(){focused=true}}},showModal(){opened=true},close(){opened=false},scrollIntoView(){}});return els.get(id)}
+ const c=vm.createContext({document:{getElementById:el,createElement:el},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},confirm:()=>true,Blob:class{},URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},setTimeout:fn=>fn()});
+ vm.runInContext(model,c);vm.runInContext(html.match(/<script id="library-model">([\s\S]*?)<\/script>/)[1],c);vm.runInContext(ui,c);
+ el('sample').onclick();
+ vm.runInContext("activity.questions[0].curriculum[0].name='<script>alert(1)</script>'; activity.questions[1].feedback=''; activity.questions[0].question=activity.questions[1].question;",c);
+ el('review-bank').onclick();assert.equal(opened,true);
+ assert.match(el('review-content').innerHTML,/Curriculum coverage/);assert.match(el('review-content').innerHTML,/Repeated question text/);assert.match(el('review-content').innerHTML,/No explanation/);
+ assert.match(el('review-content').innerHTML,/Options are shuffled/);assert.doesNotMatch(el('review-content').innerHTML,/<script>alert/);
+ el('review-content').events.click({target:{closest:()=>({dataset:{reviewIndex:'1'}})}});assert.equal(opened,false);assert.equal(focused,true);assert.match(el('editor').innerHTML,/Question 2/);
+});
