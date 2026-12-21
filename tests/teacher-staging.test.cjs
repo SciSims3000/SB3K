@@ -1,0 +1,42 @@
+const test=require('node:test'), assert=require('node:assert/strict'), fs=require('node:fs'), vm=require('node:vm');
+const A=require('../teacher/analytics.js');
+const {makeDemoData}=require('../teacher/demo-fixtures.js');
+const code=fs.readFileSync('teacher/apps-script/Code.gs','utf8');
+const digest='ab'.repeat(32);
+function makeRaw(){
+ const d=makeDemoData(), id=d.submissions[0]['Session ID'];
+ for(const k of ['submissions','curriculum','responses'])d[k]=d[k].filter(r=>r['Session ID']===id).map(r=>({...r,Class:'TEST','Student Name':'Synthetic Student'}));
+ d.receipts=[{'Session ID':id,'Packet Digest':digest}];d.queue=[{'Session ID':id,'Packet Digest':digest,State:'DONE'}];return d;
+}
+function setup(d=makeRaw(),opts={}){
+ const props={SB3K_TEACHER_EMAIL:'teacher@example.test',SB3K_REPORTING_SPREADSHEET_ID:'fixed-stage',SB3K_REPORTING_ENVIRONMENT:'staging',...opts.props};
+ let calls=0, read=[];
+ const ctx=vm.createContext({PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]})},Session:{getActiveUser:()=>({getEmail:()=>opts.active??'teacher@example.test'}),getEffectiveUser:()=>({getEmail:()=>opts.effective??'teacher@example.test'})},SpreadsheetApp:{openById:id=>{
+ calls++;assert.equal(id,'fixed-stage');return {getName:()=>opts.title??'SB3K STAGING — synthetic only',getSheetByName:name=>{
+ const key={'Submissions':'submissions','Curriculum Results':'curriculum','Question Responses':'responses','Submission Receipts':'receipts','Submission Queue':'queue'}[name];
+ const rows=d[key], headers=key==='queue'?['Session ID','Packet Digest','State','Private payload']:Object.keys(rows[0]||{});
+ return {getLastColumn:()=>headers.length,getLastRow:()=>rows.length+1,getRange:(r,c,n,w)=>{read.push({key,w});return {getValues:()=>r===1?[headers.slice(0,w)]:rows.map(x=>headers.slice(0,w).map(h=>x[h]??''))}}};
+ }};}}});
+ vm.runInContext(code,ctx);
+ return {run:()=>vm.runInContext('getDashboardData()',ctx),calls:()=>calls,read};
+}
+test('only authorised owner, matching effective user and staging configuration may open workbook',()=>{
+ for(const opts of [{active:''},{active:'other@example.test'},{effective:'other@example.test'},{props:{SB3K_REPORTING_ENVIRONMENT:'production'}},{props:{SB3K_TEACHER_EMAIL:''}}]){
+  const t=setup(makeRaw(),opts);assert.throws(t.run,/not authorised/);assert.equal(t.calls(),0);
+ }
+ const t=setup(makeRaw(),{title:'Production'});assert.throws(t.run,/synthetic staging/);
+});
+test('matching DONE receipt yields one report; queue payload is never read; digest not returned',()=>{
+ const t=setup(),out=t.run();assert.equal(out.meta.completed,1);assert.equal(A.completed(out).accepted.length,1);assert.ok(t.read.filter(r=>r.key==='queue').every(r=>r.w===3));assert.equal(t.read[0].key,'queue');assert.ok(!JSON.stringify(out).includes(digest));
+});
+test('pending, legacy, duplicate, tampered digest, non-synthetic and inconsistent rows are excluded',()=>{
+ for(const mutate of [d=>d.queue[0].State='PENDING',d=>d.queue[0]['Packet Digest']='cd'.repeat(32),d=>d.queue.push(d.queue[0]),d=>d.submissions[0]['Student Name']='Actual Person',d=>d.responses[0].Class='OTHER',d=>d.responses[0]['Marks Awarded']=99,d=>d.submissions.push(d.submissions[0])]){
+  const d=makeRaw();mutate(d);assert.equal(setup(d).run().meta.completed,0);
+ }
+ const d=makeRaw();d.queue=[];assert.equal(setup(d).run().meta.legacy,1);
+});
+test('generated dashboard scripts parse and no demo dataset or endpoint is embedded',()=>{
+ const html=fs.readFileSync('teacher/apps-script/Dashboard.html','utf8');
+ for(const [,js] of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new vm.Script(js);
+ assert.ok(!html.includes('makeDemoData'));assert.ok(html.includes('google.script.run'));assert.ok(html.includes('main[hidden]'));
+});
