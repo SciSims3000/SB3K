@@ -11,3 +11,7 @@ Do not add these files to the existing student submission receiver. Create a sep
 This connector requires a matching active and effective owner identity, the explicitly configured staging environment and the exact synthetic workbook title. It admits only unique DONE queue entries with matching digest receipts and internally consistent synthetic summaries and details. Earlier summaries without queue entries are excluded. The queue payload columns are not read and digests are not returned to the client. A refresh is a read-only snapshot, not a real-time transactional report. No enrolment roster or multi-teacher authorisation has been implemented. Do not use for real student information or release until the school's governance and device checks have passed.
 
 Run tests from the repository root: `node --test tests/*.test.cjs`.
+
+## Code-only roster panel
+
+The generated dashboard now includes a synthetic class TEST roster panel. Use exactly five-digit codes as text, excluding names and external IDs. Roster membership is in-memory only: use the dashboard Refresh data button to reconcile the same roster with the latest verified staging snapshot. Reloading the page clears it. No server scope or Code.gs change is required. Redeploy the new Dashboard.html only through the existing owner-only staging deployment; do not modify the student receiver or production.
