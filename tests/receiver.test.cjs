@@ -9,7 +9,7 @@ const manifest = JSON.parse(readFileSync('activities/manifest.json','utf8'));
 const activities = manifest.activities.map(a=>JSON.parse(readFileSync(a.path,'utf8')));
 function mockReceiver(environment="production",targetId="synthetic-sheet"){
   const sheets = new Map();
-  const state = {locked:false, workerLocked:false, failSheet:null, failLock:false, failFlush:false};
+  const state = {locked:false, workerLocked:false, failSheet:null, failLock:false, failFlush:false, flushCount:0, failFlushAt:null, writes:[]};
   const props={SB3K_ENVIRONMENT:environment,SB3K_SPREADSHEET_ID:targetId};
   const triggers=[];
   class Sheet {
@@ -31,6 +31,7 @@ function mockReceiver(environment="production",targetId="synthetic-sheet"){
         getValue:()=>sheet.rows[row-1]?.[col-1]??'',
         setValues(values){
           if(state.failSheet===sheet.name && row>1){state.failSheet=null;throw Error('injected write failure')}
+          state.writes.push({sheet:sheet.name,row,height});
           values.forEach((line,i)=>line.forEach((v,j)=>{(sheet.rows[row+i-1]??=[])[col+j-1]=typeof v==="string"&&/^0[0-9]+$/.test(v)&&sheet.formats.get((row+i)+":"+(col+j))!=="@"?Number(v):v}));return this
         },
         setFontWeight(){return this},
@@ -42,7 +43,7 @@ function mockReceiver(environment="production",targetId="synthetic-sheet"){
   const ss={getSheetByName:n=>sheets.get(n),insertSheet:n=>{const s=new Sheet(n);sheets.set(n,s);return s}};
   const context=vm.createContext({
     console:{error(){},warn(){},info(){}},
-    SpreadsheetApp:{openById:id=>{assert.equal(id,targetId);return ss},flush(){if(state.failFlush){state.failFlush=false;throw Error("injected uncertain flush")}}},
+    SpreadsheetApp:{openById:id=>{assert.equal(id,targetId);return ss},flush(){state.flushCount++;if(state.failFlush||state.flushCount===state.failFlushAt){state.failFlush=false;throw Error("injected uncertain flush")}}},
     PropertiesService:{getScriptProperties:()=>({getProperty:key=>props[key]??null,setProperty:(k,v)=>{props[k]=v}})},
     ScriptApp:{getProjectTriggers:()=>triggers,newTrigger:name=>({timeBased(){return this},everyMinutes(){return this},create(){const t={getHandlerFunction:()=>name,getUniqueId:()=>"owner-trigger"};triggers.push(t);return t}})},
     LockService:{getScriptLock:()=>({tryLock(){if(state.failLock||state.locked)return false;state.locked=true;return true},waitLock(){if(state.failLock||state.locked)throw Error('busy');state.locked=true},releaseLock(){state.locked=false}}),getUserLock:()=>({tryLock(){if(state.workerLocked)return false;state.workerLocked=true;return true},releaseLock(){state.workerLocked=false}})},
@@ -331,4 +332,48 @@ test('30 real client instances recover automatically from simulated initial cont
   assert.equal(receiver.process().processed,20);assert.equal(receiver.process().processed,10);
   assert.equal(receiver.count('Submission Queue'),30);assert.equal(receiver.count('Submissions'),30);
   assert.equal(receiver.count('Curriculum Results'),150);assert.equal(receiver.count('Question Responses'),300);assert.equal(receiver.count('Submission Receipts'),30);
+});
+
+test('five-session reporting batch amortises writes and flushes',()=>{
+  const r=mockReceiver('staging');
+  for(let i=1;i<=5;i++)assert.equal(r.enqueue(packet(activities[0],i)).saved,true);
+  const before=r.state.flushCount;r.state.writes=[];
+  assert.equal(r.process().processed,5);
+  assert.equal(r.state.flushCount-before,4);
+  const writes=r.state.writes.filter(w=>w.row>1);
+  assert.deepEqual(writes.map(w=>[w.sheet,w.height]),[
+    ['Submission Receipts',5],['Curriculum Results',25],['Question Responses',50],['Submissions',5],['Submission Queue',5]
+  ]);
+});
+for(const phase of [1,2,3,4])test('five-packet batch recovers uncertain flush at phase '+phase,()=>{
+  const r=mockReceiver('staging');
+  for(let i=1;i<=5;i++)assert.equal(r.enqueue(packet(activities[0],i)).saved,true);
+  r.state.failFlushAt=r.state.flushCount+phase;r.process();
+  r.process();
+  const q=r.sheets.get('Submission Queue').rows.slice(1);
+  assert.equal(q.length,5);assert.ok(q.every(row=>row[2]==='DONE'&&row.slice(7).every(v=>v==='')));
+  for(const [name,count] of [['Submissions',5],['Submission Receipts',5],['Curriculum Results',25],['Question Responses',50]])assert.equal(r.count(name),count,name);
+});
+for(const target of ['Submission Receipts','Curriculum Results','Question Responses','Submissions','Submission Queue'])test('five-packet batch retains/replays safely after failed '+target+' write',()=>{
+  const r=mockReceiver('staging');for(let i=1;i<=5;i++)assert.equal(r.enqueue(packet(activities[0],i)).saved,true);
+  r.state.failSheet=target;r.process();
+  assert.ok(r.sheets.get('Submission Queue').rows.slice(1).every(row=>row[2]==='PENDING'&&row[7]));
+  assert.equal(r.process().processed,5);
+  for(const [name,count] of [['Submissions',5],['Submission Receipts',5],['Curriculum Results',25],['Question Responses',50]])assert.equal(r.count(name),count,name);
+});
+
+test('a conflicting receipt in a batch does not block other valid packets',()=>{
+  const r=mockReceiver('staging');assert.equal(r.post(packet(activities[0],9)).saved,true);
+  for(let i=1;i<=5;i++)assert.equal(r.enqueue(packet(activities[0],i)).saved,true);
+  r.sheets.get('Submission Receipts').appendRow([packet(activities[0],1).session.id,'wrong-digest']);
+  const result=r.process();assert.equal(result.processed,4);assert.equal(result.failed,1);
+  assert.equal(r.count('Submissions'),5);
+  assert.equal(r.sheets.get('Submission Queue').rows[2][2],'PENDING');
+});
+test('nonadjacent queue completion leaves rejected packet intact',()=>{
+  const r=mockReceiver('staging');for(let i=1;i<=5;i++)assert.equal(r.enqueue(packet(activities[0],i)).saved,true);
+  const q=r.sheets.get('Submission Queue');q.rows[3][7]=q.rows[3][7].replace('Synthetic Test','Synthetic Changed');
+  const result=r.process();assert.equal(result.processed,4);assert.equal(result.failed,1);
+  assert.deepEqual(q.rows.slice(1).map(row=>row[2]),['DONE','DONE','PENDING','DONE','DONE']);
+  assert.ok(q.rows[3][7]);assert.equal(r.count('Submissions'),4);
 });
