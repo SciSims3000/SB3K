@@ -10,7 +10,7 @@ dialog{border:1px solid var(--line);border-radius:14px;color:var(--ink);width:mi
 </style>
 </head>
 <body>
-<header><div><h1>SB3K · Quiz editor</h1><small>Teacher activity authoring</small></div><div class="toolbar"><a href="../assignments/index.html">Assignments</a><button id="library">Activity library</button><button id="save-revision">Save revision</button><button id="new">New quiz</button><button id="sample">Load example</button><button id="import">Import JSON</button><input id="file" type="file" accept=".json,application/json" hidden><button class="primary" id="export">Export activity JSON</button><button id="prepare">Prepare for review</button></div></header>
+<header><div><h1>SB3K · Quiz editor</h1><small>Teacher activity authoring</small></div><div class="toolbar"><a href="../workspace/index.html">Teacher workspace</a><a href="../assignments/index.html">Assignments</a><button id="library">Activity library</button><button id="save-revision">Save revision</button><button id="new">New quiz</button><button id="sample">Load example</button><button id="import">Import JSON</button><input id="file" type="file" accept=".json,application/json" hidden><button class="primary" id="export">Export activity JSON</button><button id="prepare">Prepare for review</button></div></header>
 <div class="notice"><span id="message" role="status">Drafts stay in this browser. Exported files are not published automatically.</span></div>
 <main>
 <aside class="stack">
@@ -189,5 +189,10 @@ $('restore-library').onclick=()=>$('library-file').click();
 $('library-file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const incoming=ActivityLibrary.parse(await f.text());if(confirm('Import '+incoming.entries.length+' activities? Existing entries will not be overwritten.')){writeLibrary(ActivityLibrary.merge(readLibrary(),incoming));renderLibrary();libraryMessage('Backup imported.')}}catch(err){libraryMessage('Import failed: '+err.message)}finally{e.target.value=''}});
 $('prepare').onclick=()=>{try{const packageData=ActivityLibrary.review(activity);downloadJSON(activity.activityId+'-review.json',packageData);message('Review package exported with activity and manifest entry. Nothing has been published.')}catch(err){message(err.message)}};
 renderAll();
+if(typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'){
+ const view=new URLSearchParams(location.search).get('view');
+ if(view==='library')$('library').onclick();
+ else if(view==='review')$('review-bank').onclick();
+}
 </script>
 </body></html>
