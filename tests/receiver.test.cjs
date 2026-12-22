@@ -98,9 +98,9 @@ for(const [label,mutate] of [
 test('lock failure can be retried',()=>{const r=mockReceiver(),p=packet(activities[0]);r.state.failLock=true;assert.equal(r.post(p).success,false);assert.equal(r.count("Submission Queue"),0);assert.equal(r.count("Submissions"),0);r.state.failLock=false;assert.equal(r.post(p).saved,true)});
 test('formula-like text is escaped',()=>{const r=mockReceiver(),p=packet(activities[0]);p.responses[0].selectedAnswer='=1+1';assert.equal(r.post(p).saved,true);const s=r.sheets.get('Question Responses');assert.equal(s.rows[1][s.rows[0].indexOf('Selected Answer')],"'=1+1")});
 
-test('fresh 26-column sheet expands for the 32-column submissions schema',()=>{
+test('fresh 26-column sheet expands for the 34-column submissions schema',()=>{
   const r=mockReceiver();assert.equal(r.post(packet(activities[0])).saved,true);
-  const s=r.sheets.get('Submissions');assert.equal(s.getMaxColumns(),32);assert.equal(s.rows[0].length,32)
+  const s=r.sheets.get('Submissions');assert.equal(s.getMaxColumns(),34);assert.equal(s.rows[0].length,34)
 });
 test('schema expansion preserves a blank column and existing data',()=>{
   const r=mockReceiver();assert.equal(r.post(packet(activities[0])).saved,true);
@@ -108,12 +108,12 @@ test('schema expansion preserves a blank column and existing data',()=>{
   s.rows[0][idx]='';s.rows[1][idx]='preserve me';
   assert.equal(r.post(packet(activities[0],2)).saved,true);
   assert.equal(s.rows[1][idx],'preserve me');assert.equal(s.rows[0][idx],'');
-  assert.equal(s.rows[0].at(-1),'Revision Length');assert.equal(s.rows[0].length,33)
+  assert.equal(s.rows[0].at(-1),'Revision Length');assert.equal(s.rows[0].length,35)
 });
 
 // Exercise the unmodified production client in a minimal browser double. No HTTP
 // request can reach the live endpoint: all fetches are intercepted here.
-function clientHarness(receiver, activity, {homework=false, ackLoss=false, stored, local, difficulty='progressive', length='10', studentCode='00012', assignmentURL}={}) {
+function clientHarness(receiver, activity, {homework=false, ackLoss=false, stored, local, difficulty='progressive', length='10', studentCode='00012', assignmentURL,clock={now:Date.now()}}={}) {
   const elements=new Map(), listeners=new Map(), sent=[];
   const storage=map=>({getItem:key=>map.get(key)??null,setItem:(key,value)=>map.set(key,value),removeItem:key=>map.delete(key)});
   const tab=stored??new Map(), browser=local??new Map();
@@ -126,9 +126,10 @@ function clientHarness(receiver, activity, {homework=false, ackLoss=false, store
   }
   const get=id=>{if(!elements.has(id))elements.set(id,element());return elements.get(id)};
   const doc={getElementById:id=>id==='shortAnswerInput'?get('answerArea').children.find(e=>e.id===id)||get(id):get(id),querySelector:()=>null,querySelectorAll:s=>s==='.answer-button'?get('answerArea').children.filter(e=>e.classList.contains('answer-button')):[],createElement:element,createTextNode:element};
-  const state={ackLoss,protocol:2,shortProtocol:1,numericProtocol:1};
+  const state={ackLoss,protocol:2,shortProtocol:1,numericProtocol:1,timedProtocol:1};
   const timers=new Map();let timerId=0;
-  const context=vm.createContext({document:doc,window:{SB3K_STAGING_CONFIG:{resultsEndpoint:'https://script.google.com/macros/s/synthetic/exec'},screen:{width:1280,height:800},addEventListener:(n,fn)=>listeners.set(n,fn),setTimeout:(fn,ms)=>{const id=++timerId;timers.set(id,{fn,ms});return id},clearTimeout:id=>timers.delete(id)},
+  class FakeDate extends Date{constructor(...args){super(...(args.length?args:[clock.now]))}static now(){return clock.now}}
+  const context=vm.createContext({Date:FakeDate,document:doc,window:{SB3K_STAGING_CONFIG:{resultsEndpoint:'https://script.google.com/macros/s/synthetic/exec'},screen:{width:1280,height:800},addEventListener:(n,fn)=>listeners.set(n,fn),setTimeout:(fn,ms)=>{const id=++timerId;timers.set(id,{fn,ms,due:clock.now+ms});return id},clearTimeout:id=>timers.delete(id)},
     location:{search:assignmentURL?new URL(assignmentURL).search:'?activity='+activity.activityId+(homework?'&mode=homework&class=TEST':''),href:assignmentURL||'https://example.invalid/'},
     navigator:{userAgent:'Chrome/Test',platform:'Synthetic'},crypto:crypto.webcrypto,TextEncoder,URLSearchParams,URL,AbortSignal,structuredClone,
     sessionStorage:storage(tab),localStorage:storage(browser),console:{log(){},error(){}},
@@ -139,13 +140,13 @@ function clientHarness(receiver, activity, {homework=false, ackLoss=false, store
       else if(options?.method==='POST'){
         const p=JSON.parse(options.body);sent.push(p);body=receiver.post(p);
         if(state.ackLoss){state.ackLoss=false;throw Error('synthetic lost acknowledgement')}
-      }else if(url.includes('?sb3k=protocol'))body={...receiver.get(),submissionProtocol:state.protocol,shortAnswerProtocol:state.shortProtocol,numericAnswerProtocol:state.numericProtocol};
+      }else if(url.includes('?sb3k=protocol'))body={...receiver.get(),submissionProtocol:state.protocol,shortAnswerProtocol:state.shortProtocol,numericAnswerProtocol:state.numericProtocol,timedAnswerProtocol:state.timedProtocol};
       else throw Error('Unexpected fetch '+url);
       return {ok:true,json:async()=>structuredClone(body)};
     }});
   vm.runInContext(readFileSync('script.js','utf8'),context);
   const run=code=>vm.runInContext(code,context);
-  return {state,tab,browser,run,get,sent,timers,async settle(){await new Promise(resolve=>setImmediate(resolve))},async begin(){
+  return {state,tab,browser,run,get,sent,timers,clock,advance(ms){clock.now+=ms;for(const [id,t] of [...timers])if(t.due<=clock.now&&timers.delete(id))t.fn()},async settle(){await new Promise(resolve=>setImmediate(resolve))},async begin(){
     await this.settle();get('studentId').value=studentCode;get('studentClass').value='TEST';get('revisionDifficulty').value=difficulty;get('revisionLength').value=length;
     await run('startActivity()');
   },async finish(){
@@ -527,5 +528,56 @@ test('receiver rejects false numeric marks, malformed values and negative tolera
  for(const [selected,expected] of [['[9.7]','[9.8,0.1]'],['[9.9]','[9.8,0.1]'],['["9.7"]','[9.8,0.1]'],['[9.7]','[9.8,-0.1]'],['[null]','[9.8,0.1]'],['[9.7,9.8]','[9.8,0.1]'],['[9.7]','[9.8,0.1,0]'],['[1e999]','[9.8,0.1]'],['[9.70]','[0,0]']]){
   const r=mockReceiver('staging'),p=packet(activities[0]);Object.assign(p.responses[0],{questionType:'number',selectedAnswer:selected,correctAnswer:expected});
   assert.equal(r.post(p).success,false,selected+' '+expected);assert.equal(r.count('Submission Queue'),0)
+ }
+});
+
+test('timer modes are 30/15/5 seconds; untimed remains unchanged',async()=>{
+ for(const [mode,seconds] of [['untimed',0],['normal',30],['turbo',15],['insane',5]]){
+  const a=structuredClone(activities[0]);a.settings.timerMode=mode;
+  const c=clientHarness(mockReceiver('staging'),a);await c.begin();
+  assert.equal(c.run('timerLimit()'),seconds);
+  if(seconds){assert.equal(c.run('questionDeadline-Date.now()'),seconds*1000);assert.match(c.get('questionTimer').textContent,new RegExp(seconds+' s'))}
+  else{assert.equal(c.run('questionDeadline'),null);assert.equal(c.timers.size,0)}
+ }
+});
+test('timed mixed questions preserve deadline on resume, score expiry once, and retry older-receiver gate',async()=>{
+ const a=structuredClone(activities[0]);a.settings.timerMode='turbo';a.settings.shuffleQuestions=false;a.settings.feedback.afterEachQuestion=true;
+ const q=a.questions[0];a.questions=[{...q,id:'timed-mcq'},{...q,id:'timed-numeric',type:'number',answer:9.8,tolerance:.1},{...q,id:'timed-short',type:'short_answer',answers:['Earth']}];
+ delete a.questions[1].options;delete a.questions[2].options;delete a.questions[2].answer;
+ const r=mockReceiver('staging'),c=clientHarness(r,a,{homework:true});await c.begin();const deadline=c.run('questionDeadline');
+ c.advance(5000);assert.match(c.get('questionTimer').textContent,/10 s/);
+ const resumed=clientHarness(r,a,{homework:true,local:c.browser,clock:c.clock});await resumed.begin();assert.equal(resumed.run('questionDeadline'),deadline);assert.match(resumed.get('questionTimer').textContent,/10 s/);
+ resumed.run('selectedAnswer=activityQuestions[0].answer;submitAnswer()');assert.equal(resumed.run('studentResponses[0].responseTimeMs'),5000);
+ resumed.run('nextQuestion()');resumed.get('answerArea').children.find(e=>e.id==='shortAnswerInput').typeText('9.8');
+ resumed.advance(15000);assert.equal(resumed.run('studentResponses[1].timedOut'),true);assert.equal(resumed.run('studentResponses[1].marksAwarded'),0);
+ resumed.run('submitAnswer()');assert.equal(resumed.run('studentResponses.length'),2);assert.match(resumed.get('feedbackBox').innerHTML,/Time expired/);
+ resumed.run('nextQuestion()');resumed.clock.now+=16000; // suspended tab: submit detects expired deadline even before timer callback
+ resumed.get('answerArea').children.find(e=>e.id==='shortAnswerInput').typeText('Earth');resumed.run('submitAnswer()');assert.equal(resumed.run('studentResponses[2].timedOut'),true);
+ resumed.state.timedProtocol=0;resumed.run('nextQuestion()');await resumed.settle();assert.equal(resumed.sent.length,0);assert.equal(resumed.run('submissionConfirmed'),false);
+ resumed.state.timedProtocol=1;await resumed.run('submitResultPacket(finalResultPacket)');assert.equal(resumed.run('submissionConfirmed'),true);
+ const p=resumed.sent[0];assert.equal(p.activity.timerMode,'turbo');assert.equal(p.responses[1].selectedAnswer,'[Time expired]');assert.equal(p.responses[1].responseTimeMs,15000);assert.equal(p.responses[2].responseTimeMs,15000);
+ assert.equal(r.count('Question Responses'),3);assert.equal(r.post(p).saved,true);assert.equal(r.count('Question Responses'),3);
+ const sheet=r.sheets.get('Submissions'),header=sheet.rows[0];assert.equal(sheet.rows[1][header.indexOf('Timer Mode')],'turbo');assert.equal(sheet.rows[1][header.indexOf('Timed Out Questions')],2);
+ const details=r.sheets.get('Question Responses'),h=details.rows[0];assert.equal(details.rows[2][h.indexOf('Timed Out?')],'Yes');assert.equal(details.rows[2][h.indexOf('Response Time (Milliseconds)')],15000);
+});
+test('expired reload scores exactly one timeout and no-feedback advance does not double skip',async()=>{
+ const a=structuredClone(activities[0]);a.settings.timerMode='insane';a.settings.shuffleQuestions=false;a.settings.feedback.afterEachQuestion=false;
+ const r=mockReceiver('staging'),c=clientHarness(r,a,{homework:true});await c.begin();c.clock.now+=6000;
+ const resumed=clientHarness(r,a,{homework:true,local:c.browser,clock:c.clock});await resumed.begin();
+ assert.equal(resumed.run('studentResponses.length'),1);assert.equal(resumed.run('studentResponses[0].timedOut'),true);
+ resumed.advance(750);assert.equal(resumed.run('currentQuestionIndex'),1);assert.equal(resumed.run('questionDeadline-Date.now()'),5000);
+});
+test('receiver rejects invalid or misleading timing metadata',()=>{
+ for(const mutate of [
+ p=>p.activity.timerMode='unknown',
+ p=>p.responses[0].timeLimitSeconds=30,
+ p=>p.responses[0].responseTimeMs=-1,
+ p=>p.responses[0].responseTimeMs=15001,
+ p=>p.responses[0].responseTimeMs=15000,
+ p=>{p.responses[0].timedOut=true;p.responses[0].responseTimeMs=14000},
+ p=>{p.responses[0].timedOut=true;p.responses[0].responseTimeMs=15000},
+ p=>{delete p.activity.timerMode}
+ ]){
+  const r=mockReceiver('staging'),p=packet(activities[0]);p.activity.timerMode='turbo';p.responses.forEach(q=>Object.assign(q,{timeLimitSeconds:15,responseTimeMs:8000,timedOut:false}));mutate(p);assert.equal(r.post(p).success,false);assert.equal(r.count('Submission Queue'),0)
  }
 });
