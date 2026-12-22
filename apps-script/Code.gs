@@ -83,7 +83,7 @@ const RESPONSE_HEADERS = [
 
 // The queue is an append-only intake journal. A row is never deleted or sorted.
 // Packet chunks are cleared only after all reporting rows have been flushed.
-const RECEIVER_VERSION = "0.3.17";
+const RECEIVER_VERSION = "0.3.18";
 const QUEUE_SHEET = "Submission Queue";
 const QUEUE_CHUNK_SIZE = 30000;
 const QUEUE_CHUNKS = 35;
@@ -111,7 +111,7 @@ function doGet() {
   return createJsonResponse({
     success: true, service: "SB3K Results Receiver", version: RECEIVER_VERSION,
     environment: config.environment || "unconfigured", configured: config.configured,
-    submissionProtocol: 2, identityProtocol: "five-digit-v1", shortAnswerProtocol: 1, queueReady: config.queueReady,
+    submissionProtocol: 2, identityProtocol: "five-digit-v1", shortAnswerProtocol: 1, numericAnswerProtocol: 1, queueReady: config.queueReady,
     message: config.queueReady ? "The SB3K intake queue is ready." : "The SB3K intake queue is not ready.",
     timestamp: new Date().toISOString()
   });
@@ -853,6 +853,49 @@ function shortAnswerMatches(row) {
     return expected.includes(selected[0]);
   } catch { throw Error("Invalid short-answer response."); }
 }
+// Numerical answers use up to 15 significant decimal digits, with inclusive absolute tolerance.
+const significantDigits = text => text.split(/[eE]/)[0].replace(/[^0-9]/g,"").replace(/^0+|0+$/g,"").length;
+const validNumber = n => typeof n==="number" && Number.isFinite(n) && (n===0 || (Math.abs(n)>=1e-300 && Math.abs(n)<=1e300)) && significantDigits(String(n))<=15;
+function parseNumberAnswer(raw) {
+    if (typeof raw!=="string" || raw.length>100) return null;
+    const text=raw.trim();
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text) || significantDigits(text)>15) return null;
+    const n=Number(text);
+    return validNumber(n) && (n!==0 || significantDigits(text)===0) ? n : null;
+}
+function decimalWithin(value, expected, tolerance) {
+    if (!validNumber(value)||!validNumber(expected)||!validNumber(tolerance)||tolerance<0) return false;
+    const parts = n => {
+        const [mantissa,exponent="0"]=String(Math.abs(n)).split("e");
+        return {digits:mantissa.replace(".",""),scale:Number(exponent)-(mantissa.split(".")[1]||"").length};
+    };
+    const p=[value,expected,tolerance].map(parts), scale=Math.min(...p.map(n=>n.scale));
+    const strip=s=>s.replace(/^0+(?=\d)/,"");
+    const [a,b,t]=p.map(n=>strip(n.digits+"0".repeat(n.scale-scale)));
+    const cmp=(x,y)=>x.length-y.length || (x===y?0:x>y?1:-1);
+    function arithmetic(x,y,add) {
+        if(!add&&cmp(x,y)<0)[x,y]=[y,x];
+        let carry=0,out="",i=x.length-1,j=y.length-1;
+        while(i>=0||j>=0) {
+            let n=(i>=0?Number(x[i--]):0)+(add?1:-1)*(j>=0?Number(y[j--]):0)+carry;
+            carry=add?Math.floor(n/10):n<0?-1:0;
+            out=String((n+10)%10)+out;
+        }
+        return strip((add&&carry?String(carry):"")+out);
+    }
+    return cmp(arithmetic(a,b,(value<0)!==(expected<0)),t)<=0;
+}
+
+function numericAnswerMatches(row) {
+  try {
+    if(row.selectedAnswer.length>100||row.correctAnswer.length>100)throw Error("length");
+    const selected=JSON.parse(row.selectedAnswer),expected=JSON.parse(row.correctAnswer);
+    if(!Array.isArray(selected)||selected.length!==1||!Array.isArray(expected)||expected.length!==2||
+       !selected.every(validNumber)||!expected.every(validNumber)||expected[1]<0||
+       JSON.stringify(selected)!==row.selectedAnswer||JSON.stringify(expected)!==row.correctAnswer)throw Error("shape");
+    return decimalWithin(selected[0],expected[0],expected[1]);
+  } catch {throw Error("Invalid numerical response.");}
+}
 function validatePacket(packet, historical = false) {
   const fail = message => { throw new Error(message); };
   const text = (value, limit = 1000) =>
@@ -889,8 +932,8 @@ function validatePacket(packet, historical = false) {
     if (row.questionNumber !== index + 1 || !text(row.questionId, 200) ||
         row.sessionId !== packet.session.id || typeof row.isCorrect !== "boolean" ||
         typeof row.selectedAnswer !== "string" || typeof row.correctAnswer !== "string" ||
-        (row.questionType !== undefined && row.questionType !== "short_answer") ||
-        row.isCorrect !== (row.questionType === "short_answer" ? shortAnswerMatches(row) : row.selectedAnswer === row.correctAnswer) ||
+        (row.questionType !== undefined && !["short_answer","number"].includes(row.questionType)) ||
+        row.isCorrect !== (row.questionType === "number" ? numericAnswerMatches(row) : row.questionType === "short_answer" ? shortAnswerMatches(row) : row.selectedAnswer === row.correctAnswer) ||
         !marks(row.marksAvailable) || row.marksAvailable <= 0 ||
         row.marksAwarded !== (row.isCorrect ? row.marksAvailable : 0) ||
         !Array.isArray(row.curriculum))
