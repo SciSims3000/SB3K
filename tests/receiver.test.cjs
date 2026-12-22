@@ -755,3 +755,73 @@ test('correct answers and timed-out answers alone do not generate weakness recom
  assert.ok(evidence.length);assert.ok(evidence[0].topics.every(t=>t.earned===t.available));
  assert.equal(c.run('recommendedTopics().length'),0);assert.equal(c.run('submissionConfirmed'),true);
 });
+
+async function spacedMicroscopy(r,{browser,clock,correct=true,remember=true,studentCode="00001"}={}) {
+ const c=clientHarness(r,cellsRevision,{local:browser,clock,studentCode,revisionMode:'focus',revisionTopic:microscopyTopic,difficulty:'standard',length:'all',rememberRevision:remember});
+ await c.begin();const total=c.run('activityQuestions.length');
+ for(let i=0;i<total;i++)c.run(correct
+  ? 'selectedAnswer=activityQuestions[currentQuestionIndex].answer;submitAnswer();nextQuestion()'
+  : 'selectedAnswer=activityQuestions[currentQuestionIndex].options.find(o=>o!==activityQuestions[currentQuestionIndex].answer);submitAnswer();nextQuestion()');
+ await c.settle();assert.equal(c.run('submissionConfirmed'),true);
+ return c;
+}
+const oneDay=86400000;
+const scheduleState=c=>JSON.parse(c.run('JSON.stringify(spacedSchedule().find(s=>s.id==="year7-cells-revision-microscopy")??null)'));
+test('spaced revision schedules 1, 3, 7 and 14-day intervals after due successful reviews',async()=>{
+ const r=mockReceiver('staging'),clock={now:Date.now()};
+ let c=await spacedMicroscopy(r,{clock}),browser=c.browser;
+ let state=scheduleState(c);assert.equal(state.stage,0);assert.equal(state.dueAt,clock.now+oneDay);
+ assert.match(c.get('revisionHistoryStatus').textContent,/Next spaced review in about 1 day/);
+ for(const [wait,next,stage] of [[1,3,1],[3,7,2],[7,14,3],[14,14,3]]){
+  clock.now+=wait*oneDay;
+  c=await spacedMicroscopy(r,{clock,browser});state=scheduleState(c);
+  assert.equal(state.stage,stage);assert.equal(state.dueAt,clock.now+next*oneDay);
+ }
+});
+test('spaced revision ignores early successful repetitions, survives the five-attempt history cap, resets on weakness',async()=>{
+ const r=mockReceiver('staging'),clock={now:Date.now()};
+ let c=await spacedMicroscopy(r,{clock}),browser=c.browser;
+ clock.now+=oneDay;c=await spacedMicroscopy(r,{clock,browser});
+ const due=scheduleState(c).dueAt;
+ for(let i=0;i<7;i++){clock.now+=60000;c=await spacedMicroscopy(r,{clock,browser});}
+ assert.equal(c.run('readRevisionHistory().length'),5);assert.equal(scheduleState(c).stage,1);assert.equal(scheduleState(c).dueAt,due);
+ clock.now+=60000;c=await spacedMicroscopy(r,{clock,browser,correct:false});
+ assert.equal(scheduleState(c).stage,0);assert.equal(scheduleState(c).dueAt,clock.now+oneDay);
+});
+test('spaced practice selects due topic with six targeted questions and falls back to mixed before due',async()=>{
+ const r=mockReceiver('staging'),clock={now:Date.now()},first=await spacedMicroscopy(r,{clock});
+ const opts={local:first.browser,clock,studentCode:'00001',revisionMode:'spaced',difficulty:'standard'};
+ const early=clientHarness(r,cellsRevision,opts);await early.begin();
+ assert.equal(early.run('revisionPlanKind'),'mixed');assert.equal(early.run('dueRevisionTopics().length'),0);
+ await early.finish();
+ clock.now+=oneDay;
+ const due=clientHarness(r,cellsRevision,opts);await due.begin();
+ assert.equal(due.run('revisionPlanKind'),'targeted');
+ assert.equal(due.run('activityQuestions.filter(q=>revisionTags(q).some(t=>t.id==="year7-cells-revision-microscopy")).length'),6);
+ assert.equal(due.run('activityQuestions.length'),10);assert.equal(due.run('timerLimit()'),0);
+ const order=due.run('JSON.stringify(activityQuestions.map(q=>q.id))');
+ const resumed=clientHarness(r,cellsRevision,{...opts,stored:due.tab});await resumed.settle();
+ assert.equal(resumed.run('revisionMode'),'spaced');assert.equal(resumed.run('revisionPlanKind'),'targeted');
+ assert.equal(resumed.run('JSON.stringify(activityQuestions.map(q=>q.id))'),order);
+ await resumed.finish();assert.equal(resumed.run('submissionConfirmed'),true);
+});
+test('spaced schedule uses only opted-in evidence, expires, and clears without altering submissions',async()=>{
+ const r=mockReceiver('staging'),clock={now:Date.now()},first=await spacedMicroscopy(r,{clock});
+ assert.ok(scheduleState(first));assert.equal(first.run('spacedSchedule().length'),1);
+ const n=r.count('Submissions');first.get('clearRevisionHistory').click();
+ assert.equal(first.run('spacedSchedule().length'),0);assert.equal(r.count('Submissions'),n);
+ const none=await spacedMicroscopy(r,{clock,browser:first.browser,remember:false});assert.equal(none.run('spacedSchedule().length'),0);
+ clock.now+=oneDay;
+ const c=await spacedMicroscopy(r,{clock,browser:first.browser});
+ const different=clientHarness(r,cellsRevision,{clock,local:c.browser,studentCode:'00002',revisionMode:'spaced'});await different.begin();
+ assert.equal(different.run('spacedSchedule().length'),0);
+ clock.now+=31*oneDay;assert.equal(c.run('spacedSchedule().length'),0);
+});
+test('recent v0.5.6 evidence reconstructs initial schedule, invalid or sparse evidence does not schedule reviews',async()=>{
+ const c=clientHarness(mockReceiver('staging'),cellsRevision,{revisionMode:'spaced'});await c.begin();
+ const key=c.run('homeworkKey+":topic-progress-v1"'),now=c.clock.now;
+ c.browser.set(key,JSON.stringify([{id:'old',at:now-oneDay,topics:[{id:microscopyTopic,earned:2,available:3,questions:3}]}]));
+ assert.equal(c.run('dueRevisionTopics()[0]'),microscopyTopic);
+ c.browser.set(key,JSON.stringify([{id:'new',at:now,topics:[{id:microscopyTopic,earned:1,available:1,questions:1}]}]));
+ assert.equal(c.run('spacedSchedule().length'),0);
+});

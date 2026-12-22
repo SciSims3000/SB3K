@@ -1,4 +1,4 @@
-# Student revision menu — player v0.5.6
+# Student revision menu — player v0.5.7
 
 For independent, formative practice, choose a revision bank, enter the five-digit student code and class, and select the revision style:
 
@@ -6,6 +6,7 @@ For independent, formative practice, choose a revision bank, enter the five-digi
 | --- | --- |
 | Custom revision | Choose easy, standard, hard or progressive and 10, 20 or all eligible questions. |
 | Recommended practice | Aim for roughly 60% targeted practice, with other questions for variety; mixed practice if evidence is insufficient. |
+| Spaced revision | Revisit up to three due topics, aiming for roughly 60% targeted questions with broader revision. |
 | Quick revision | Ten standard questions, untimed. |
 | Topic focus | Choose a topic from the selected bank and practise at the chosen difficulty. |
 | Mixed topics | Draw from different topics in the selected bank, prioritising variety. |
@@ -26,3 +27,12 @@ Fixed teacher assignments and homework keep their existing settings. Mixed revis
 5. Use **Clear remembered revision on this browser** on the result screen to remove the current code/class/bank's saved topic history. This does not delete submitted results or alter reporting. Unchecked attempts are not added. Expired records are pruned on access; closing a browser does not guarantee automatic deletion of site data.
 
 This is optional, local-only formative support, not an authenticated student profile, cross-device synchronisation, or a definitive judgement of mastery. Five-digit codes are identifiers, not passwords. Do not enable remembering on shared devices; school deployment must review device/site-data arrangements. Staging remains restricted to synthetic identities. Homework, fixed teacher assignments and activities hiding final score or result feedback do not store personalised evidence. No reporting fields, receiver deployment or production settings changed.
+
+
+## Spaced revision
+
+On a personal device, tick **Remember this attempt for future revision** before completing any independent practice session. Topic-level evidence of at least two questions and three available marks starts a review schedule. Answering at least 75% of the available marks on a due review increases the next interval: 1, 3, 7, then 14 days (14 is the current maximum). A score below 75% resets the next interval to one day, even if reviewed early. Successful early practice does not extend the interval. Timed-out answers and insufficient evidence do not change the schedule.
+
+Choose **Spaced revision** with 10 or 20 questions at your next visit. When topics are due, the three most overdue topics are prioritised for about 60% of eligible questions; the remainder offer variety. Where there are too few suitable questions or none are due, mixed practice remains available. All questions uses the full eligible pool. Remember each completed attempt to update the schedule; the result screen gives a next-review hint.
+
+The schedule extends independently of the five-attempt recommendation window, but expires 30 days after a topic's last qualifying scheduled review or reset. The browser can reconstruct a starting schedule from recent opted-in v0.5.6 history. Clearing remembered revision removes both the local schedule and topic aggregates; no submitted results are affected. The intervals and threshold are simple formative defaults, not validated mastery estimates. No emails, reminders, student accounts or cross-device synchronisation are required or added.

@@ -1,6 +1,6 @@
 // Stabilisation branch: no production receiver or credential is bundled.
 const RESULTS_ENDPOINT = window.SB3K_STAGING_CONFIG?.resultsEndpoint || "";
-const PLATFORM_VERSION = "0.5.6";
+const PLATFORM_VERSION = "0.5.7";
 const IDENTITY_PROTOCOL = "five-digit-v1";
 const validCode = value => typeof value === "string" && /^[0-9]{5}$/.test(value);
 const validClass = value => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9 ._&+\/-]{0,39}$/.test(value) && /[A-Za-z]/.test(value) && value === value.trim();
@@ -16,7 +16,9 @@ let rememberRevision = false;
 let revisionPlanKind = "";
 const PERSONALISATION_DAYS = 30;
 const PERSONALISATION_LIMIT = 5;
-const REVISION_MODES = ["custom", "quick", "focus", "mixed", "progressive", "timed", "recommended"];
+const REVIEW_INTERVALS = Object.freeze([1, 3, 7, 14]);
+const DAY_MS = 86400000;
+const REVISION_MODES = ["custom", "quick", "focus", "mixed", "progressive", "timed", "recommended", "spaced"];
 
 function studentRevisionEnabled() {
     return Boolean(activity) && !assignedClass && activity.mode !== "homework" && supportsDifficulty();
@@ -75,6 +77,7 @@ function updateRevisionControls() {
     document.getElementById("revisionModeHelp").textContent = ({
         custom:"Choose your difficulty and number of questions.",
         recommended:"Practise topics that need more work, with a mix of other questions. If there is no usable remembered progress, you get mixed revision. Tick the checkbox to remember this attempt. Choose 10 or 20 for targeted practice; All questions uses the full eligible pool.",
+        spaced:"Revisit topics when they are due, with varied practice in between. Remember this attempt to update the schedule. Choose 10 or 20 questions for targeted practice.",
         quick:"Ten standard questions, without a timer.",
         focus:"Practise a single topic at your chosen difficulty. If fewer questions are available, you will receive the available questions.",
         mixed:"Draw questions from as many topics in this bank as possible.",
@@ -561,7 +564,7 @@ function restoreSession(persistentKey) {
     revisionTopic = revisionMode === "focus" ? saved.revisionTopic ?? "" : "";
     revisionTimerMode = studentRevisionEnabled() && Object.hasOwn(TIMER_MODES, saved.revisionTimerMode) ? saved.revisionTimerMode : null;
     rememberRevision = personalisationEnabled() && saved.rememberRevision === true;
-    revisionPlanKind = revisionMode === "recommended" && ["targeted", "mixed"].includes(saved.revisionPlanKind) ? saved.revisionPlanKind : "";
+    revisionPlanKind = ["recommended", "spaced"].includes(revisionMode) && ["targeted", "mixed"].includes(saved.revisionPlanKind) ? saved.revisionPlanKind : "";
     Object.assign(student, saved.student);
     renderActivityHeading();
     saveSession();
@@ -680,7 +683,10 @@ function recordRevisionHistory() {
     if (!Number.isFinite(completedAt) || completedAt < Date.now() - PERSONALISATION_DAYS * 86400000 || completedAt > Date.now()) return false;
     try {
         const history = readRevisionHistory();
-        if (history.some(a => a.id === sessionId)) return true;
+        if (history.some(a => a.id === sessionId)) {
+            saveSpacedSchedule(history);
+            return true;
+        }
         const topics = new Map();
         for (const response of studentResponses) {
             // Time pressure is not necessarily a knowledge gap.
@@ -699,7 +705,9 @@ function recordRevisionHistory() {
         if (!topics.size) return false;
         history.push({id:sessionId, at:completedAt, topics:[...topics.values()]});
         history.sort((a,b) => b.at-a.at);
-        localStorage.setItem(homeworkKey + ":topic-progress-v1", JSON.stringify(history.slice(0, PERSONALISATION_LIMIT)));
+        const recent = history.slice(0, PERSONALISATION_LIMIT);
+        localStorage.setItem(homeworkKey + ":topic-progress-v1", JSON.stringify(recent));
+        saveSpacedSchedule(recent);
         return true;
     } catch { return false; }
 }
@@ -726,6 +734,68 @@ function recommendedTopics() {
         .slice(0,3).map(t => t.id);
 }
 
+// Topic-level retrieval practice, derived from opted-in completed attempts.
+function spacedSchedule(history = readRevisionHistory()) {
+    if (!homeworkKey || !personalisationEnabled()) return [];
+    const now = Date.now(), cutoff = now - PERSONALISATION_DAYS * DAY_MS;
+    const known = new Set(revisionTopicChoices().map(([id]) => id));
+    const states = new Map();
+    try {
+        const key = homeworkKey + ":topic-schedule-v1";
+        const stored = JSON.parse(localStorage.getItem(key));
+        if (Array.isArray(stored)) {
+            for (const s of stored) {
+                if (!known.has(s?.id) || !Number.isInteger(s.stage) || s.stage < 0 || s.stage >= REVIEW_INTERVALS.length
+                    || !Number.isFinite(s.reviewedAt) || s.reviewedAt < cutoff || s.reviewedAt > now
+                    || !Number.isFinite(s.processedAt) || s.processedAt < s.reviewedAt || s.processedAt > now) continue;
+                if (!states.has(s.id) || states.get(s.id).processedAt < s.processedAt)
+                    states.set(s.id, {id:s.id,stage:s.stage,reviewedAt:s.reviewedAt,processedAt:s.processedAt});
+            }
+            if (states.size !== stored.length) {
+                try {
+                    if (states.size) localStorage.setItem(key, JSON.stringify([...states.values()]));
+                    else localStorage.removeItem(key);
+                } catch { /* expired or invalid states are still ignored */ }
+            }
+        }
+    } catch { /* reconstruct from recent valid history when available */ }
+    for (const a of [...history].sort((a,b) => a.at-b.at)) {
+        if (!Number.isFinite(a.at) || a.at < cutoff || a.at > now || !Array.isArray(a.topics)) continue;
+        const seen = new Set();
+        for (const t of a.topics) {
+            if (!known.has(t?.id) || seen.has(t.id) || !Number.isFinite(t.earned) || !Number.isFinite(t.available)
+                || !Number.isSafeInteger(t.questions) || t.questions < 2 || t.available < 3
+                || t.earned < 0 || t.earned > t.available) continue;
+            seen.add(t.id);
+            const previous = states.get(t.id);
+            if (previous && a.at <= previous.processedAt) continue;
+            const successful = t.earned/t.available >= .75;
+            // Frequent same-day successes do not push a review further away.
+            if (previous && successful && a.at < previous.reviewedAt + REVIEW_INTERVALS[previous.stage]*DAY_MS) {
+                states.set(t.id, {...previous,processedAt:a.at});
+                continue;
+            }
+            const stage = previous && successful
+                ? Math.min(previous.stage+1, REVIEW_INTERVALS.length-1) : 0;
+            states.set(t.id, {id:t.id,stage,reviewedAt:a.at,processedAt:a.at});
+        }
+    }
+    return [...states.values()].map(s => ({...s,dueAt:s.reviewedAt+REVIEW_INTERVALS[s.stage]*DAY_MS}));
+}
+
+function saveSpacedSchedule(history) {
+    if (!rememberRevision || !homeworkKey || !personalisationEnabled()) return;
+    try {
+        const states = spacedSchedule(history).map(({dueAt,...s}) => s);
+        if (states.length) localStorage.setItem(homeworkKey + ":topic-schedule-v1", JSON.stringify(states));
+    } catch { /* spaced practice can fall back to recent history */ }
+}
+
+function dueRevisionTopics() {
+    return spacedSchedule().filter(s => s.dueAt <= Date.now())
+        .sort((a,b) => a.dueAt-b.dueAt || a.id.localeCompare(b.id)).slice(0,3).map(s => s.id);
+}
+
 function clearRevisionHistory() {
     if (!homeworkKey || !personalisationEnabled() || currentQuestionIndex < activityQuestions.length) return;
     rememberRevision = false;
@@ -733,6 +803,7 @@ function clearRevisionHistory() {
     const status = document.getElementById("revisionHistoryStatus");
     try {
         localStorage.removeItem(homeworkKey + ":topic-progress-v1");
+        localStorage.removeItem(homeworkKey + ":topic-schedule-v1");
         status.textContent = "Remembered topic progress cleared on this browser. Submitted results are unchanged.";
         document.getElementById("clearRevisionHistory").classList.add("hidden");
     } catch { status.textContent = "Could not clear remembered progress. Use your browser's site-data settings."; }
@@ -755,8 +826,9 @@ function prepareActivityQuestions() {
             ? [0.3 * count, 0.4 * count, 0.3 * count] : [count];
         const studentMenu = studentRevisionEnabled();
         const families = new Set(), topicCounts = new Map();
-        const recommended = studentMenu && revisionMode === "recommended";
-        const targets = new Set(recommended && personalisationEnabled() ? recommendedTopics() : []);
+        const recommended = studentMenu && ["recommended", "spaced"].includes(revisionMode);
+        const targets = new Set(recommended && personalisationEnabled()
+            ? revisionMode === "spaced" ? dueRevisionTopics() : recommendedTopics() : []);
         const targeted = q => revisionTags(q).some(tag => targets.has(tag.id));
         revisionPlanKind = recommended ? "mixed" : "";
         const candidates = revisionMode === "focus" && studentMenu
@@ -942,8 +1014,10 @@ function checkQuestionTypes(data) {
 
 function showQuestion(index,resuming=false) {
     const planStatus = document.getElementById("revisionPlanStatus");
-    planStatus.classList.toggle("hidden", revisionMode !== "recommended");
-    planStatus.textContent = revisionPlanKind === "targeted"
+    planStatus.classList.toggle("hidden", !["recommended", "spaced"].includes(revisionMode));
+    planStatus.textContent = revisionMode === "spaced"
+        ? revisionPlanKind === "targeted" ? "Spaced revision • due topics with general practice" : "Spaced revision • mixed practice"
+        : revisionPlanKind === "targeted"
         ? "Recommended practice • targeted questions with general revision"
         : revisionMode === "recommended" ? "Recommended practice • mixed revision" : "";
     stopQuestionTimer();
@@ -1448,7 +1522,14 @@ function showResults() {
     historyStatus.textContent = rememberRevision
         ? remembered ? "Topic progress remembered on this browser." : "Topic progress was not remembered."
         : "";
-    document.getElementById("clearRevisionHistory").classList.toggle("hidden", readRevisionHistory().length === 0);
+    const schedule = spacedSchedule();
+    if (remembered && schedule.length) {
+        const next = Math.min(...schedule.map(s => s.dueAt));
+        const days = Math.ceil((next - Date.now()) / DAY_MS);
+        historyStatus.textContent += days <= 0 ? " Some topics are due for spaced revision now."
+            : " Next spaced review in about " + days + (days === 1 ? " day." : " days.");
+    }
+    document.getElementById("clearRevisionHistory").classList.toggle("hidden", readRevisionHistory().length === 0 && schedule.length === 0);
 
     document
         .getElementById(
