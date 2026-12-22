@@ -981,3 +981,96 @@ test('preview rejects a real-looking code and mixed homework links before select
   const link=clientHarness(r,activities[0],{previewURL:previewURL+'&activity=year7-cells-revision&mode=homework&class=TEST'});
   await link.begin();assert.equal(link.run('mixedSnapshot'),null);assert.equal(link.sent.length,0);assert.equal(link.get('activityTitle').textContent,'Activity unavailable');
 });
+
+// Pass actual receiver-written sheets through the private read-only service.
+// No real Google API is contacted; the mock implements the exact projected reads.
+function stagedTeacher(receiver){
+  const headers=receiver.sheets;
+  const reads=[];
+  const ctx=vm.createContext({
+    PropertiesService:{getScriptProperties:()=>({getProperty:k=>({SB3K_TEACHER_EMAIL:'owner@example.test',SB3K_REPORTING_SPREADSHEET_ID:'synthetic-sheet',SB3K_REPORTING_ENVIRONMENT:'staging'})[k]})},
+    Session:{getActiveUser:()=>({getEmail:()=>'owner@example.test'}),getEffectiveUser:()=>({getEmail:()=>'owner@example.test'})},
+    Sheets:{Spreadsheets:{get:id=>{assert.equal(id,'synthetic-sheet');return {properties:{title:'SB3K STAGING — synthetic only',timeZone:'Australia/Sydney'},sheets:[...headers].map(([title,s])=>({properties:{title,gridProperties:{rowCount:s.getMaxRows(),columnCount:s.getMaxColumns()}}}))}},Values:{get:(id,range)=>{
+      assert.equal(id,'synthetic-sheet');const [,title,col]=range.match(/^'([^']+)'!A1:([A-Z]+)\d+$/);
+      const w=[...col].reduce((a,c)=>a*26+c.charCodeAt(0)-64,0);reads.push([title,w]);
+      return {values:headers.get(title).rows.map(row=>row.slice(0,w).map(v=>v instanceof Date?v.toISOString():v??''))};
+    }}}}
+  });
+  vm.runInContext(readFileSync('teacher/apps-script/Code.gs','utf8'),ctx);
+  return {read:()=>JSON.parse(vm.runInContext('JSON.stringify(getDashboardData())',ctx)),reads};
+}
+test('private teacher projection joins actual mixed and legacy receiver rows without reading snapshots or payloads',()=>{
+  const r=mockReceiver('staging'),{p,snapshot}=mixedFixture(811);
+  register(r,snapshot);assert.equal(r.post(p).saved,true);
+  const legacy=packet(activities[0],812);assert.equal(r.post(legacy).saved,true);
+  const t=stagedTeacher(r),out=t.read();
+  assert.equal(out.meta.completed,2);assert.equal(out.meta.mixedCompleted,1);assert.equal(out.meta.rejected,0);
+  assert.equal(out.responses.length,3+legacy.responses.length);
+  assert.ok(t.reads.every(([name,width])=>name!=='Mixed Attempt Snapshots'&&(name!=='Submission Queue'||width===3)));
+  assert.ok(!JSON.stringify(out).includes('Packet Digest'));assert.ok(out.submissions.every(s=>s['Student Name']===''));
+  const A=require('../teacher/analytics.js'),v=A.select(A.completed(out),{attempts:'all'});
+  assert.equal(v.effort,3+legacy.responses.length);assert.equal(v.students[0].effort,v.effort);
+  assert.equal(v.retrieval.known,3);assert.equal(v.retrieval.unknown,legacy.responses.length);
+  assert.equal(v.questions.filter(q=>q.id==='q1'&&q.activity.includes('mixed retrieval')).length,3);
+  assert.deepEqual(v.retrieval.categories.map(c=>c.n),[1,1,1,0]);
+  assert.equal(v.retrieval.categories[3].percent,null);
+  assert.equal(v.retrieval.categories.reduce((n,c)=>n+c.earned,0),p.result.score);
+  const mixedOnly=A.select(A.completed(out),{attempts:'all',scope:'continuous'});assert.equal(mixedOnly.attemptCount,1);assert.equal(mixedOnly.effort,3);
+  const oldOnly=A.select(A.completed(out),{attempts:'all',scope:'legacy'});assert.equal(oldOnly.attemptCount,1);assert.equal(oldOnly.retrieval.known,0);
+});
+test('private projection accepts mixed-only workbook and excludes incomplete queue records',()=>{
+  const r=mockReceiver('staging'),{p,snapshot}=mixedFixture(813);register(r,snapshot);assert.equal(r.enqueue(p).saved,true);
+  // Initialise one verified receipt before reporting another still-pending attempt.
+  assert.equal(r.process().processed,1);const next=mixedFixture(814);register(r,next.snapshot);assert.equal(r.enqueue(next.p).saved,true);
+  const out=stagedTeacher(r).read();assert.equal(out.meta.completed,1);assert.equal(out.meta.pending,1);assert.equal(out.meta.mixedCompleted,1);
+});
+for(const [label,sheet,field,value] of [
+ ['wrong category','Mixed Question Responses','Allocation Category','personal'],
+ ['forged release date','Mixed Question Responses','Release Date','2027-05-01'],
+ ['wrong snapshot','Mixed Question Responses','Snapshot ID','forged'],
+ ['changed question key','Mixed Question Responses','Source Question ID','q99'],
+ ['invalid schema','Mixed Submissions','Packet Schema','1.1'],
+ ['inconsistent score','Mixed Curriculum Results','Marks Awarded',99],
+ ['invalid weights','Mixed Submissions','Requested Weights','{}'],
+ ['numeric bank version','Mixed Question Responses','Source Bank Version',1.3],
+ ['unsupported timed field','Mixed Question Responses','Timed Out?','Yes']
+])test('private projector excludes mixed '+label+' but retains legacy session',()=>{
+  const r=mockReceiver('staging'),{p,snapshot}=mixedFixture(815);register(r,snapshot);r.post(p);r.post(packet(activities[0],816));
+  const tab=r.sheets.get(sheet);tab.rows[1][tab.rows[0].indexOf(field)]=value;
+  const out=stagedTeacher(r).read();assert.equal(out.meta.completed,1);assert.equal(out.meta.mixedCompleted,0);assert.equal(out.meta.rejected,1);
+});
+test('projection rejects cross-family session conflicts and duplicate snapshots',()=>{
+  const r=mockReceiver('staging'),a=mixedFixture(817),b=mixedFixture(818);
+  register(r,a.snapshot);register(r,b.snapshot);r.post(a.p);r.post(b.p);r.post(packet(activities[0],819));
+  const tab=r.sheets.get('Mixed Submissions');tab.rows[2][tab.rows[0].indexOf('Snapshot ID')]=tab.rows[1][tab.rows[0].indexOf('Snapshot ID')];
+  assert.equal(stagedTeacher(r).read().meta.mixedCompleted,0);
+  const legacy=r.sheets.get('Submissions');legacy.rows[1][legacy.rows[0].indexOf('Session ID')]=a.p.session.id;
+  assert.equal(stagedTeacher(r).read().meta.completed,0);
+});
+test('mixed latest context preserves different scopes and effort counts every completed attempt only once',()=>{
+  const r=mockReceiver('staging');
+  for(const [i,scope] of [[820,'continuous'],[821,'continuous'],[822,'term']]){
+    const f=mixedFixture(i);f.p.selection.scope=f.snapshot.selection.scope=scope;
+    register(r,f.snapshot);r.post(f.p);
+    // Distinguish receipt times to exercise ordered progress.
+    const s=r.sheets.get('Mixed Submissions');s.rows.at(-1)[s.rows[0].indexOf('Received Timestamp')]=new Date(Date.UTC(2026,11,i-810)).toISOString();
+  }
+  const A=require('../teacher/analytics.js'),v=A.select(A.completed(stagedTeacher(r).read()),{attempts:'latest'});
+  assert.equal(v.attemptCount,2);assert.equal(v.effort,9);assert.equal(v.students[0].effort,9);assert.equal(v.retrieval.known,6);
+  assert.ok(v.progress.pairCount>0);assert.ok(v.progress.groups.every(g=>g.context==='different'));
+});
+test('dashboard renders mixed category marks, effort, scope filter and source-aware student detail',()=>{
+  const r=mockReceiver('staging'),f=mixedFixture(825);register(r,f.snapshot);r.post(f.p);r.post(packet(activities[0],826));
+  const data=stagedTeacher(r).read(),els=new Map();
+  function el(id){if(!els.has(id))els.set(id,{id,value:id==='attempts'?'all':'',innerHTML:'',textContent:'',events:{},replaceChildren(...children){this.children=children;this.value=children[0]?.value||'';},addEventListener(k,v){this.events[k]=v;},showModal(){this.open=true;},close(){this.open=false;}});return els.get(id);}
+  const ctx=vm.createContext({document:{getElementById:el},Option:function(text,value){this.text=text;this.value=value;},makeDemoData:()=>data,Intl,Date});
+  for(const name of ['analytics.js','dashboard.js'])vm.runInContext(readFileSync('teacher/'+name,'utf8'),ctx);
+  assert.match(el('retrieval').innerHTML,/Older learning/);assert.match(el('retrieval').innerHTML,/3<\/b> questions with verified/);
+  assert.match(el('metrics').innerHTML,/Questions practised/);
+  el('students').events.click({target:{closest:()=>({dataset:{student:'0'}})}});
+  assert.match(el('detailBody').innerHTML,/Participation and retrieval/);assert.match(el('detailBody').innerHTML,/year7-cells-revision/);
+  el('activity').value='';el('retrievalScope').value='legacy';el('retrievalScope').events.change();
+  assert.match(el('retrieval').innerHTML,/No verified mixed-bank/);
+  el('retrievalScope').value='continuous';el('retrievalScope').events.change();
+  assert.match(el('retrieval').innerHTML,/0 without release context/);
+});

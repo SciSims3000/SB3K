@@ -8,6 +8,22 @@ const identity=r=>JSON.stringify([r['Class'],r['Student ID']]);
 const codeIdentity=r=>typeof r['Student ID']==='string'&&/^\d{5}$/.test(r['Student ID'])&&typeof r.Class==='string'&&r.Class.trim()!=='';
 const activityKey=r=>JSON.stringify([r['Activity ID'],r['Activity Version']||'']);
 const session=r=>r['Session ID'];
+const isMixed=r=>r['Packet Schema']==='2.0';
+const categories=['current','earlier','previous','personal'];
+const scopeLabels={continuous:'Continuous retrieval',week:'This week',fortnight:'This fortnight',term:'This term',year:'This year',all:'All released learning',topic:'Topic focus',legacy:'Single-bank / unknown scope'};
+const weightsKey=r=>{try{const w=JSON.parse(r['Requested Weights']);return categories.map(k=>w[k]);}catch{return null;}};
+const latestKey=r=>JSON.stringify([identity(r),activityKey(r),r.Mode,...(isMixed(r)?[r['Publication ID'],r['Schedule Revision'],r['Content Scope'],r['Revision Difficulty'],r['Requested Count'],weightsKey(r)]:[])]);
+const questionKey=r=>isMixed(r)?JSON.stringify(['mixed',r['Source Bank ID'],r['Source Bank Version'],r['Source Question ID']]):JSON.stringify(['legacy',activityKey(r),r['Question ID']]);
+function retrievalSummary(rows,model){
+  const all=rows.flatMap(r=>model.responses.get(session(r))||[]);
+  const byCategory=categories.map(category=>{
+    const q=all.filter(r=>isMixed(r)&&r['Allocation Category']===category);
+    const earned=sum(q,'Marks Awarded'),available=sum(q,'Marks Available');
+    return {category,n:q.length,correct:q.filter(r=>r['Correct?']==='Yes').length,earned,available,percent:pct(earned,available)};
+  });
+  const known=byCategory.reduce((n,c)=>n+c.n,0);
+  return {categories:byCategory,known,unknown:all.length-known,attempts:rows.filter(isMixed).length,total:all.length};
+}
 const chronological=(a,b)=>String(a['Received Timestamp']).localeCompare(String(b['Received Timestamp']))||String(session(a)).localeCompare(String(session(b)));
 function completed(data){
   const summaries=group(data.submissions,session),receipts=group(data.receipts,session),curriculum=group(data.curriculum,session),responses=group(data.responses,session);
@@ -103,7 +119,7 @@ function progressHistory(rows,model){
       const h=histories.get(key);
       if(!dated){undated++;h.unknownDate=true;continue;}
       const earned=c['Marks Awarded'],available=c['Marks Available'];
-      h.observations.push({ms,date,activityId:r['Activity ID'],activity:r['Activity Title'],version:r['Activity Version']||'',mode:r.Mode,timer:r['Timer Mode']||'',earned,available,percent:pct(earned,available)});
+      h.observations.push({ms,date,activityId:r['Activity ID'],activity:r['Activity Title'],version:r['Activity Version']||'',mode:r.Mode,timer:r['Timer Mode']||'',mixed:isMixed(r),scope:r['Content Scope']||'',earned,available,percent:pct(earned,available)});
     }
   }
   let unorderable=0;
@@ -114,7 +130,7 @@ function progressHistory(rows,model){
     if(obs.length<2){single++;continue;}
     const first=obs[0],last=obs.at(-1);
     if(first.ms===obs[1].ms||last.ms===obs.at(-2).ms){tied++;continue;}
-    const context=['activityId','version','mode','timer','available'].every(k=>first[k]===last[k])?'same':'different';
+    const context=!first.mixed&&!last.mixed&&['activityId','version','mode','timer','available'].every(k=>first[k]===last[k])?'same':'different';
     const difference=last.percent-first.percent,delta=Math.abs(difference)<1e-9?0:difference;
     pairs.push({className:h.className,code:h.code,id:h.id,name:h.name,first,last,context,delta,observations:obs.length,limited:first.available<3||last.available<3});
     identities.add(JSON.stringify([h.className,h.code]));
@@ -128,10 +144,10 @@ function progressHistory(rows,model){
   return {groups,pairCount:pairs.length,students:identities.size,single,tied,undated,unorderable};
 }
 function select(model,filters){
-  const history=model.accepted.filter(r=>(!filters.className||r.Class===filters.className)&&(!filters.activity||activityKey(r)===filters.activity)&&(!filters.mode||r.Mode===filters.mode));
+  const history=model.accepted.filter(r=>(!filters.className||r.Class===filters.className)&&(!filters.activity||activityKey(r)===filters.activity)&&(!filters.mode||r.Mode===filters.mode)&&(!filters.scope||(filters.scope==='legacy'?!isMixed(r):isMixed(r)&&r['Content Scope']===filters.scope)));
   let rows=history.slice();
   if(filters.attempts!=='all'){
-    rows=[...group(rows,r=>JSON.stringify([identity(r),activityKey(r),r.Mode])).values()].map(g=>g.slice().sort(chronological).at(-1));
+    rows=[...group(rows,latestKey).values()].map(g=>g.slice().sort(chronological).at(-1));
   }
   rows.sort((a,b)=>chronological(b,a));
   const c=rows.flatMap(r=>model.curriculum.get(session(r))||[]),q=rows.flatMap(r=>model.responses.get(session(r))||[]);
@@ -144,22 +160,23 @@ function select(model,filters){
   const aggregate=(g,earned='Marks Awarded',available='Marks Available')=>({earned:sum(g,earned),available:sum(g,available),percent:pct(sum(g,earned),sum(g,available))});
   const concepts=[...group(c,r=>JSON.stringify([r['Curriculum ID'],r['Curriculum Name']])).values()].map(g=>({id:g[0]['Curriculum ID'],name:g[0]['Curriculum Name'],attempts:new Set(g.map(session)).size,...aggregate(g)})).sort((a,b)=>a.percent-b.percent||a.name.localeCompare(b.name));
   const classes=[...group(rows,r=>r.Class).entries()].map(([name,g])=>({name,students:new Set(g.map(identity)).size,attempts:g.length,...aggregate(g,'Score','Total Marks')})).sort((a,b)=>a.name.localeCompare(b.name));
-  const questions=[...group(q,r=>JSON.stringify([activityKey(r),r['Question ID']])).values()].map(g=>{
+  const questions=[...group(q,questionKey).values()].map(g=>{
     const wrong=g.filter(r=>r['Correct?']==='No'),otherWrong=wrong.filter(r=>!measured.get(r)?.timeout),answers=[...group(otherWrong,r=>r['Selected Answer']).entries()].map(([answer,rs])=>({answer,count:rs.length})).sort((a,b)=>b.count-a.count||String(a.answer).localeCompare(String(b.answer)));
-    return {activity:g[0]['Activity Title'],id:g[0]['Question ID'],question:g[0]['Question Text'],n:g.length,wrong:wrong.length,otherWrong:otherWrong.length,...timedStats(g),correctAnswer:g[0]['Correct Answer'],answers,...aggregate(g)};
+    return {activity:isMixed(g[0])?g[0]['Source Bank ID']+' · v'+g[0]['Source Bank Version']+' (mixed retrieval)':g[0]['Activity Title'],id:g[0]['Question ID'],question:g[0]['Question Text'],n:g.length,wrong:wrong.length,otherWrong:otherWrong.length,...timedStats(g),correctAnswer:g[0]['Correct Answer'],answers,...aggregate(g)};
   }).sort((a,b)=>a.percent-b.percent||b.n-a.n||a.id.localeCompare(b.id));
   const timingByMode=['normal','turbo','insane'].map(mode=>({mode,limit:timerLimits[mode],...timedStats(q.filter(r=>modes.get(session(r))===mode))})).filter(t=>t.timedCount||t.unrecorded);
   const difficulties=['easy','standard','hard','unspecified'].map(level=>{
     const g=q.filter(r=>difficulty(r)===level);return {level,n:g.length,...aggregate(g),...timedStats(g)};
   }).filter(d=>d.n);
-  const students=[...group(rows,identity).entries()].map(([key,g])=>({key,name:g[0]['Student ID'],className:g[0].Class,id:g[0]['Student ID'],attempts:g.length,latest:g[0]['Received Timestamp'],rows:g,revision:revisionPlan(g,model),...aggregate(g,'Score','Total Marks')})).sort((a,b)=>a.name.localeCompare(b.name)||a.className.localeCompare(b.className));
-  return {rows,concepts,classes,questions,students,interventions:interventionGroups(students),progress:progressHistory(history,model),timing:timedStats(q),timingByMode,difficulties,studentCount:students.length,attemptCount:rows.length,...aggregate(rows,'Score','Total Marks')};
+  const historyByStudent=group(history,identity);
+  const students=[...group(rows,identity).entries()].map(([key,g])=>({key,name:g[0]['Student ID'],className:g[0].Class,id:g[0]['Student ID'],attempts:g.length,latest:g[0]['Received Timestamp'],rows:g,effort:retrievalSummary(historyByStudent.get(key)||[],model).total,retrieval:retrievalSummary(g,model),revision:revisionPlan(g,model),...aggregate(g,'Score','Total Marks')})).sort((a,b)=>a.name.localeCompare(b.name)||a.className.localeCompare(b.className));
+  return {rows,concepts,classes,questions,students,effort:retrievalSummary(history,model).total,retrieval:retrievalSummary(rows,model),interventions:interventionGroups(students),progress:progressHistory(history,model),timing:timedStats(q),timingByMode,difficulties,studentCount:students.length,attemptCount:rows.length,...aggregate(rows,'Score','Total Marks')};
 }
 function csv(rows){
-  const fields=['Session ID','Received Timestamp','Activity ID','Activity Title','Activity Version','Mode','Student ID','Class','Score','Total Marks','Percentage'];
+  const fields=['Session ID','Received Timestamp','Activity ID','Activity Title','Activity Version','Mode','Student ID','Class','Score','Total Marks','Percentage','Packet Schema','Content Scope','Publication ID','Schedule Revision','As Of Date','Requested Count','Selection Shortfall'];
   const cell=x=>{let v=String(x??'');if(/^[\s\u0000-\u001f]*[=+@-]/.test(v)||/^\d{5}$/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
   return [fields.map(cell).join(','),...rows.map(r=>fields.map(k=>cell(r[k])).join(','))].join('\r\n');
 }
-const api={completed,select,pct,identity,activityKey,session,csv,timing};
+const api={completed,select,pct,identity,activityKey,session,csv,timing,retrievalSummary,scopeLabels,isMixed};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SB3KAnalytics=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

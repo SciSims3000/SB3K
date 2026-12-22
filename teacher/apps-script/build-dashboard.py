@@ -8,7 +8,7 @@ html=html.replace('<link rel="stylesheet" href="dashboard.css">','<style>\n'+(p/
 html=html.replace('Synthetic demo · no real student data','Private staging · synthetic only')
 html=html.replace('<main>','<div id="loading" role="status">Loading verified staging reports…</div><main hidden id="report">')
 html=html.replace('↓ Export filtered attempts (.csv)','↓ Export filtered attempts (.csv)').replace('<button id="export"', '<button id="refresh" class="outline">Refresh data</button><button id="export"')
-html=html.replace('SB3K teacher dashboard prototype v0.1 · Synthetic data only. No live reporting connection, student roster or authentication.','SB3K private staging dashboard v0.1 · Owner-only synthetic reporting. Code-only roster is in memory; not authorised for production.')
+html=html.replace('SB3K teacher dashboard prototype v0.2 · Synthetic data only. No live reporting connection, student roster or authentication.','SB3K private staging dashboard v0.2 · Owner-only synthetic reporting. Code-only roster is in memory; not authorised for production.')
 html=html.replace('<footer>',(p/'classes/panel.html').read_text()+'<footer>')
 html=html.replace('<span>Selected activity</span>','<span>Selected filters</span>')
 html=html.replace('<script src="analytics.js"></script><script src="demo-fixtures.js"></script><script src="dashboard.js"></script>','<script>\n'+(p/'analytics.js').read_text()+'\n'+(p/'classes/roster.js').read_text()+'\n'+(p/'classes/roster-ui.js').read_text()+'\n</script>\n<script>\n'+'''
@@ -19,7 +19,7 @@ function bootStaging(data){
  .replace("const activityOptions=", "let activityOptions=")
  .replace("activityOptions[0][0]", "activityOptions[0]?.[0]||''")
  .replace("let view;","let view; let snapshot=data.meta;")
- .replace("model.pending+' demo attempt pending globally (excluded)'","snapshot.pending+' queued globally (excluded) · '+snapshot.legacy+' legacy and '+snapshot.rejected+' inconsistent sessions excluded · Snapshot '+new Date(snapshot.asOf).toLocaleString('en-AU',{timeZone:'Australia/Sydney'})")
+ .replace("model.pending+' demo attempt pending globally (excluded)'","snapshot.mixedCompleted+' verified mixed attempts globally · '+snapshot.pending+' queued globally (excluded) · '+snapshot.legacy+' legacy and '+snapshot.rejected+' inconsistent sessions excluded · Snapshot '+new Date(snapshot.asOf).toLocaleString('en-AU',{timeZone:'Australia/Sydney'})")
  .replace("SB3K-synthetic-filtered-attempts.csv","SB3K-private-staging-filtered-attempts.csv")
  + '''
 const rosterPanel=SB3KRosterPanel.mount({accepted:model.accepted,meta:snapshot,privateStage:true});

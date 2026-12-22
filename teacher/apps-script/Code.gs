@@ -1,9 +1,9 @@
 /**
- * SB3K private teacher reporting service, v0.1.
+ * SB3K private teacher reporting service, v0.2.
  * Install as a SEPARATE Apps Script project, never in the intake receiver.
  * No write operations, no public API, no user-supplied spreadsheet ID.
  */
-const REPORT_LIMITS = {submissions:5000,curriculum:25000,responses:50000,receipts:5000,queue:5000};
+const REPORT_LIMITS = {submissions:5000,curriculum:25000,responses:50000,receipts:5000,queue:5000,mixedSubmissions:5000,mixedCurriculum:25000,mixedResponses:50000};
 const STAGING_TITLE = 'SB3K STAGING — synthetic only';
 const REPORT_SPECS = {
   submissions:{name:'Submissions',fields:['Received Timestamp','Session ID','Activity ID','Activity Title','Activity Version','Mode','Student ID','Student Name','Class','Score','Total Marks','Percentage','Questions Correct','Questions Incorrect','Questions Attempted','Curriculum Outcomes','Submitted Successfully'],optional:['Timer Mode']},
@@ -12,6 +12,12 @@ const REPORT_SPECS = {
   receipts:{name:'Submission Receipts',fields:['Session ID','Packet Digest']},
   queue:{name:'Submission Queue',fields:['Session ID','Packet Digest','State']}
 };
+// These are separate report families sharing the queue and receipts. Never read
+// the snapshot registry or queue payload; the receiver owns snapshot verification.
+REPORT_SPECS.mixedSubmissions={name:'Mixed Submissions',fields:[...REPORT_SPECS.submissions.fields,'Timer Mode','Packet Schema','Session Kind','Snapshot ID','Publication ID','Schedule Revision','As Of Date','Content Scope','Requested Weights','Actual Allocation','Requested Count','Selection Shortfall','Revision Difficulty']};
+REPORT_SPECS.mixedCurriculum={name:'Mixed Curriculum Results',fields:[...REPORT_SPECS.curriculum.fields,'Packet Schema','Snapshot ID','Questions Correct','Questions Attempted','Percentage']};
+REPORT_SPECS.mixedResponses={name:'Mixed Question Responses',fields:[...REPORT_SPECS.responses.fields,'Question Difficulty','Time Limit (Seconds)','Response Time (Milliseconds)','Timed Out?','Curriculum IDs','Packet Schema','Snapshot ID','Source Bank ID','Source Bank Version','Source Question ID','Release Date','Allocation Category']};
+const MIXED_CATEGORIES_=['current','earlier','previous','personal'];
 function authorisedConfig_() {
   const props=PropertiesService.getScriptProperties();
   const owner=String(props.getProperty('SB3K_TEACHER_EMAIL')||'').trim().toLowerCase();
@@ -32,7 +38,7 @@ function columnName_(n){
 }
 function readProjected_(id,metadata,key){
   const spec=REPORT_SPECS[key], sheet=metadata.sheets.find(s=>s.properties.title===spec.name);
-  if(!sheet)throw Error('Required report tab is missing.');
+  if(!sheet){if(key==='queue'||key==='receipts')throw Error('Required report tab is missing.');return [];}
   const grid=sheet.properties.gridProperties;
   const width=key==='queue'?3:key==='receipts'?2:grid.columnCount;
   // Refuse oversized grids rather than silently truncating records.
@@ -61,17 +67,72 @@ function grouped_(rows){
 function testIdentity_(r){
   return r.Class==='TEST'&&typeof r['Student ID']==='string'&&/^\d{5}$/.test(r['Student ID'])&&(/^Synthetic(?:\b|$)/i.test(String(r['Student Name']||''))||(/^000\d{2}$/.test(r['Student ID'])&&!r['Student Name']));
 }
+function mixedDate_(v){
+  if(typeof v!=='string'||!/^20\d\d-\d\d-\d\d$/.test(v))return false;
+  const d=new Date(v+'T00:00:00Z');return Number.isFinite(d.valueOf())&&d.toISOString().slice(0,10)===v;
+}
+function mixedIdentifier_(v,limit=120){return typeof v==='string'&&v.length<=limit&&/^[A-Za-z0-9][A-Za-z0-9_.:-]*$/.test(v);}
+function allocation_(raw,total){
+  try{
+    if(typeof raw!=='string'||raw.length>1000)return null;
+    const v=JSON.parse(raw);
+    return v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===4&&MIXED_CATEGORIES_.every(k=>Number.isSafeInteger(v[k])&&v[k]>=0)&&MIXED_CATEGORIES_.reduce((n,k)=>n+v[k],0)===total?v:null;
+  }catch(e){return null;}
+}
+function mixedConsistent_(s,c,p){
+  const strict=r=>r.Class==='TEST'&&typeof r['Student ID']==='string'&&/^000[0-9]{2}$/.test(r['Student ID'])&&r['Student Name']==='';
+  const match=r=>strict(r)&&r['Packet Schema']==='2.0'&&r['Snapshot ID']===s['Snapshot ID'];
+  const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
+  if(!match(s)||s['Activity ID']!=='mixed-bank-practice'||s['Activity Version']!=='2.0'||s.Mode!=='practice'||s['Session Kind']!=='mixed-bank-practice'||s['Timer Mode']!==''||
+    !mixedIdentifier_(s['Snapshot ID'])||!mixedIdentifier_(s['Publication ID'])||!integer(s['Schedule Revision'],1,Number.MAX_SAFE_INTEGER)||
+    !mixedDate_(s['As Of Date'])||!['continuous','week','fortnight','term','year','all','topic'].includes(s['Content Scope'])||
+    !['any','easy','standard','hard'].includes(s['Revision Difficulty'])||!integer(s['Requested Count'],p.length,500)||
+    s['Selection Shortfall']!==s['Requested Count']-p.length||!integer(p.length,1,500)||!integer(c.length,1,500)||
+    s['Questions Attempted']!==p.length||s['Curriculum Outcomes']!==c.length||!Number.isFinite(s.Score)||!Number.isFinite(s['Total Marks'])||s.Score<0||s['Total Marks']<=0)return false;
+  const weights=allocation_(s['Requested Weights'],100),actual=allocation_(s['Actual Allocation'],p.length);
+  if(!weights||!actual||!c.every(match)||!p.every(match))return false;
+  const seen=new Set(),ordinals=new Set(),counts=Object.fromEntries(MIXED_CATEGORIES_.map(k=>[k,0])),tags=new Map();
+  let correct=0;
+  for(const r of p){
+    const key=JSON.stringify([r['Source Bank ID'],r['Source Bank Version'],r['Source Question ID']]);
+    const category=r['Allocation Category'],earned=r['Marks Awarded'],available=r['Marks Available'],right=r['Correct?']==='Yes';
+    if(!mixedIdentifier_(r['Source Bank ID'],100)||!mixedIdentifier_(r['Source Bank Version'],40)||!mixedIdentifier_(r['Source Question ID'],100)||r['Question ID']!==r['Source Question ID']||
+      !mixedDate_(r['Release Date'])||r['Release Date']>s['As Of Date']||!MIXED_CATEGORIES_.includes(category)||seen.has(key)||
+      !integer(r['Question Number'],1,p.length)||ordinals.has(r['Question Number'])||
+      !['easy','standard','hard'].includes(r['Question Difficulty'])||(s['Revision Difficulty']!=='any'&&s['Revision Difficulty']!==r['Question Difficulty'])||
+      r['Time Limit (Seconds)']!==''||r['Response Time (Milliseconds)']!==''||r['Timed Out?']!==''||
+      !['Yes','No'].includes(r['Correct?'])||typeof r['Selected Answer']!=='string'||typeof r['Correct Answer']!=='string'||right!==(r['Selected Answer']===r['Correct Answer'])||
+      !Number.isFinite(available)||available<=0||earned!==(right?available:0)||typeof r['Curriculum IDs']!=='string')return false;
+    seen.add(key);ordinals.add(r['Question Number']);counts[category]++;correct+=Number(right);
+    const ids=r['Curriculum IDs'].split(', ');
+    if(!ids.length||new Set(ids).size!==ids.length||ids.some(id=>!mixedIdentifier_(id,200)))return false;
+    for(const id of ids){const t=tags.get(id)||{earned:0,available:0,correct:0,count:0};t.earned+=earned;t.available+=available;t.correct+=Number(right);t.count++;tags.set(id,t);}
+  }
+  if(MIXED_CATEGORIES_.some(k=>counts[k]!==actual[k])||tags.size!==c.length||s['Questions Correct']!==correct||
+     s['Questions Incorrect']!==p.length-correct||s.Percentage!==Math.round(100*s.Score/s['Total Marks']))return false;
+  return c.every(r=>{
+    const t=tags.get(r['Curriculum ID']);
+    return t&&typeof r['Curriculum Name']==='string'&&r['Curriculum Name'].trim()&&r['Marks Awarded']===t.earned&&r['Marks Available']===t.available&&
+      r['Questions Correct']===t.correct&&r['Questions Attempted']===t.count&&r.Percentage===Math.round(100*t.earned/t.available);
+  });
+}
 function projectCompleted_(raw){
-  const indexes=Object.fromEntries(Object.keys(raw).map(k=>[k,grouped_(raw[k])]));
+  const indexes=Object.fromEntries(Object.keys(REPORT_SPECS).map(k=>[k,grouped_(raw[k]||[])]));
+  const duplicateSnapshots=new Set(),snapshots=new Set();
+  for(const row of raw.mixedSubmissions||[]){const id=row['Snapshot ID'];if(snapshots.has(id))duplicateSnapshots.add(id);snapshots.add(id);}
   const result={submissions:[],curriculum:[],responses:[],receipts:[],queue:[]};
-  let rejected=0,legacy=0,pending=0;
+  let rejected=0,legacy=0,pending=0,mixedCompleted=0;
   const identityFields=['Session ID','Activity ID','Activity Version','Mode','Student ID','Student Name','Class'];
   const sum=(rows,key)=>rows.reduce((a,r)=>a+Number(r[key]),0);
   for(const [id,queued] of indexes.queue){
     if(queued.length!==1){rejected++;continue;}
     const q=queued[0];
     if(q.State==='PENDING'){pending++;continue;}
-    const s=indexes.submissions.get(id)||[],r=indexes.receipts.get(id)||[],c=indexes.curriculum.get(id)||[],p=indexes.responses.get(id)||[];
+    const oldS=indexes.submissions.get(id)||[],oldC=indexes.curriculum.get(id)||[],oldP=indexes.responses.get(id)||[];
+    const mixedS=indexes.mixedSubmissions.get(id)||[],mixedC=indexes.mixedCurriculum.get(id)||[],mixedP=indexes.mixedResponses.get(id)||[];
+    const mixed=Boolean(mixedS.length||mixedC.length||mixedP.length);
+    if(mixed&&(oldS.length||oldC.length||oldP.length)){rejected++;continue;}
+    const s=mixed?mixedS:oldS,c=mixed?mixedC:oldC,p=mixed?mixedP:oldP,r=indexes.receipts.get(id)||[];
     const summary=s[0];
     const consistent=row=>testIdentity_(row)&&identityFields.every(f=>String(row[f]??'')===String(summary[f]??''));
     if(q.State!=='DONE'||s.length!==1||r.length!==1||!/^[a-f0-9]{64}$/.test(String(q['Packet Digest']))||q['Packet Digest']!==r[0]['Packet Digest']||
@@ -80,16 +141,18 @@ function projectCompleted_(raw){
       !p.every(consistent)||!c.every(consistent)||new Set(p.map(x=>String(x['Question Number']))).size!==p.length||
       new Set(c.map(x=>String(x['Curriculum ID']))).size!==c.length||
       sum(p,'Marks Awarded')!==Number(summary.Score)||sum(p,'Marks Available')!==Number(summary['Total Marks'])||
-      !p.every(x=>Number(x['Marks Available'])>0&&Number(x['Marks Awarded'])>=0&&Number(x['Marks Awarded'])<=Number(x['Marks Available']))){
+      !p.every(x=>Number(x['Marks Available'])>0&&Number(x['Marks Awarded'])>=0&&Number(x['Marks Awarded'])<=Number(x['Marks Available']))||
+      (mixed&&(duplicateSnapshots.has(summary['Snapshot ID'])||!mixedConsistent_(summary,c,p)))){
       rejected++;continue;
     }
+    if(mixed)mixedCompleted++;
     const codeOnly=r=>({...r,'Student Name':''});
     result.submissions.push(codeOnly(summary));result.curriculum.push(...c.map(codeOnly));result.responses.push(...p.map(codeOnly));
     // Do not send digests, raw packets, device identifiers or spreadsheet ID to browser.
     result.receipts.push({'Session ID':id});result.queue.push({'Session ID':id,State:'DONE'});
   }
-  for(const id of indexes.submissions.keys())if(!indexes.queue.has(id))legacy++;
-  return {...result,meta:{source:'private-staging',asOf:new Date().toISOString(),pending,rejected,legacy,completed:result.submissions.length}};
+  for(const id of new Set([...indexes.submissions.keys(),...indexes.mixedSubmissions.keys()]))if(!indexes.queue.has(id))legacy++;
+  return {...result,meta:{source:'private-staging',asOf:new Date().toISOString(),pending,rejected,legacy,mixedCompleted,completed:result.submissions.length}};
 }
 function getDashboardData(){
   const config=authorisedConfig_();
@@ -97,6 +160,6 @@ function getDashboardData(){
   if(metadata.properties.title!==STAGING_TITLE)throw Error('Only the synthetic staging workbook is permitted.');
   // Read queue first: newly completed entries after this snapshot wait for next refresh.
   const raw={queue:readProjected_(config.id,metadata,'queue')};
-  for(const k of ['submissions','receipts','curriculum','responses'])raw[k]=readProjected_(config.id,metadata,k);
+  for(const k of ['submissions','receipts','curriculum','responses','mixedSubmissions','mixedCurriculum','mixedResponses'])raw[k]=readProjected_(config.id,metadata,k);
   return projectCompleted_(raw);
 }
