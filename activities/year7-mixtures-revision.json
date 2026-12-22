@@ -4,7 +4,7 @@
   "subject": "Science",
   "yearLevel": "Year 7",
   "topic": "Solutions and mixtures",
-  "version": "1.0",
+  "version": "1.1",
   "mode": "practice",
   "settings": {
     "shuffleQuestions": true,
@@ -43,6 +43,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "Which method can separate insoluble sand from water?",
@@ -64,6 +68,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "Which method can recover salt from a salt solution without collecting the water?",
@@ -85,6 +93,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "Which method can collect water from salt water?",
@@ -106,6 +118,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "Which method can separate gravel from fine sand?",
@@ -127,6 +143,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "Which method can remove iron filings from dry sand?",
@@ -148,6 +168,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "Which method can separate soluble dyes in ink?",
@@ -169,6 +193,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "Which method can pour clear water away from settled mud?",
@@ -190,6 +218,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "Which method can separate layers of oil and water?",
@@ -210,6 +242,10 @@
       "curriculum": [
         {
           "id": "year7-mixtures-revision-solutions",
+          "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
           "name": "Solutions"
         }
       ],
@@ -232,6 +268,10 @@
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A student dissolves 6 g of sugar in water. Which substance is the solute?",
@@ -252,6 +292,10 @@
       "curriculum": [
         {
           "id": "year7-mixtures-revision-solutions",
+          "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
           "name": "Solutions"
         }
       ],
@@ -274,6 +318,10 @@
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A student dissolves 8 g of sugar in water. Which substance is the solute?",
@@ -294,6 +342,10 @@
       "curriculum": [
         {
           "id": "year7-mixtures-revision-solutions",
+          "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
           "name": "Solutions"
         }
       ],
@@ -316,6 +368,10 @@
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A student dissolves 10 g of sugar in water. Which substance is the solute?",
@@ -336,6 +392,10 @@
       "curriculum": [
         {
           "id": "year7-mixtures-revision-solutions",
+          "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
           "name": "Solutions"
         }
       ],
@@ -358,6 +418,10 @@
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A student dissolves 12 g of sugar in water. Which substance is the solute?",
@@ -378,6 +442,10 @@
       "curriculum": [
         {
           "id": "year7-mixtures-revision-solutions",
+          "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
           "name": "Solutions"
         }
       ],
@@ -400,6 +468,10 @@
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A student dissolves 14 g of sugar in water. Which substance is the solute?",
@@ -420,6 +492,10 @@
       "curriculum": [
         {
           "id": "year7-mixtures-revision-solutions",
+          "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
           "name": "Solutions"
         }
       ],
@@ -442,6 +518,10 @@
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A student dissolves 16 g of sugar in water. Which substance is the solute?",
@@ -462,6 +542,10 @@
       "curriculum": [
         {
           "id": "year7-mixtures-revision-solutions",
+          "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
           "name": "Solutions"
         }
       ],
@@ -484,6 +568,10 @@
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A student dissolves 18 g of sugar in water. Which substance is the solute?",
@@ -504,6 +592,10 @@
       "curriculum": [
         {
           "id": "year7-mixtures-revision-solutions",
+          "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
           "name": "Solutions"
         }
       ],
@@ -526,6 +618,10 @@
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A student dissolves 20 g of sugar in water. Which substance is the solute?",
@@ -547,6 +643,10 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 3 g of sand mixed with water. What shows that the sand has not formed a solution?",
@@ -568,6 +668,10 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 4 g of sand mixed with water. What shows that the sand has not formed a solution?",
@@ -589,6 +693,10 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 5 g of sand mixed with water. What shows that the sand has not formed a solution?",
@@ -610,6 +718,10 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 6 g of sand mixed with water. What shows that the sand has not formed a solution?",
@@ -631,6 +743,10 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 7 g of sand mixed with water. What shows that the sand has not formed a solution?",
@@ -652,6 +768,10 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 8 g of sand mixed with water. What shows that the sand has not formed a solution?",
@@ -673,6 +793,10 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 9 g of sand mixed with water. What shows that the sand has not formed a solution?",
@@ -694,6 +818,10 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 10 g of sand mixed with water. What shows that the sand has not formed a solution?",
@@ -715,6 +843,10 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 11 g of sand mixed with water. What shows that the sand has not formed a solution?",
@@ -736,6 +868,10 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 12 g of sand mixed with water. What shows that the sand has not formed a solution?",
@@ -757,6 +893,10 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 13 g of sand mixed with water. What shows that the sand has not formed a solution?",
@@ -778,6 +918,10 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 14 g of sand mixed with water. What shows that the sand has not formed a solution?",
@@ -799,6 +943,10 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 15 g of sand mixed with water. What shows that the sand has not formed a solution?",
@@ -820,6 +968,10 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 16 g of sand mixed with water. What shows that the sand has not formed a solution?",
@@ -841,6 +993,10 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 17 g of sand mixed with water. What shows that the sand has not formed a solution?",
@@ -862,6 +1018,10 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 18 g of sand mixed with water. What shows that the sand has not formed a solution?",
@@ -883,6 +1043,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A student wants to separate insoluble sand from water. Which method should they choose?",
@@ -904,6 +1068,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A student wants to recover salt from a salt solution without collecting the water. Which method should they choose?",
@@ -925,6 +1093,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A student wants to collect water from salt water. Which method should they choose?",
@@ -946,6 +1118,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A student wants to separate gravel from fine sand. Which method should they choose?",
@@ -967,6 +1143,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A student wants to remove iron filings from dry sand. Which method should they choose?",
@@ -988,6 +1168,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A student wants to separate soluble dyes in ink. Which method should they choose?",
@@ -1009,6 +1193,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A student wants to pour clear water away from settled mud. Which method should they choose?",
@@ -1030,6 +1218,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A student wants to separate layers of oil and water. Which method should they choose?",
@@ -1051,6 +1243,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 5 g of salt dissolved in 100 mL of water. Cup B has 5 g dissolved in 200 mL. Which is more concentrated?",
@@ -1072,6 +1268,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 6 g of sugar dissolved in 100 mL of water. Cup B has 6 g dissolved in 200 mL. Which is more concentrated?",
@@ -1093,6 +1293,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 7 g of salt dissolved in 100 mL of water. Cup B has 7 g dissolved in 200 mL. Which is more concentrated?",
@@ -1114,6 +1318,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 8 g of sugar dissolved in 100 mL of water. Cup B has 8 g dissolved in 200 mL. Which is more concentrated?",
@@ -1135,6 +1343,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 9 g of salt dissolved in 100 mL of water. Cup B has 9 g dissolved in 200 mL. Which is more concentrated?",
@@ -1156,6 +1368,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 10 g of sugar dissolved in 100 mL of water. Cup B has 10 g dissolved in 200 mL. Which is more concentrated?",
@@ -1177,6 +1393,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 11 g of salt dissolved in 100 mL of water. Cup B has 11 g dissolved in 200 mL. Which is more concentrated?",
@@ -1198,6 +1418,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 12 g of sugar dissolved in 100 mL of water. Cup B has 12 g dissolved in 200 mL. Which is more concentrated?",
@@ -1219,6 +1443,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 13 g of salt dissolved in 100 mL of water. Cup B has 13 g dissolved in 200 mL. Which is more concentrated?",
@@ -1240,6 +1468,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 14 g of sugar dissolved in 100 mL of water. Cup B has 14 g dissolved in 200 mL. Which is more concentrated?",
@@ -1261,6 +1493,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 15 g of salt dissolved in 100 mL of water. Cup B has 15 g dissolved in 200 mL. Which is more concentrated?",
@@ -1282,6 +1518,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 16 g of sugar dissolved in 100 mL of water. Cup B has 16 g dissolved in 200 mL. Which is more concentrated?",
@@ -1303,6 +1543,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 17 g of salt dissolved in 100 mL of water. Cup B has 17 g dissolved in 200 mL. Which is more concentrated?",
@@ -1324,6 +1568,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 18 g of sugar dissolved in 100 mL of water. Cup B has 18 g dissolved in 200 mL. Which is more concentrated?",
@@ -1345,6 +1593,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 19 g of salt dissolved in 100 mL of water. Cup B has 19 g dissolved in 200 mL. Which is more concentrated?",
@@ -1366,6 +1618,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 20 g of sugar dissolved in 100 mL of water. Cup B has 20 g dissolved in 200 mL. Which is more concentrated?",
@@ -1387,6 +1643,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 3 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
@@ -1408,6 +1668,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 4 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
@@ -1429,6 +1693,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 5 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
@@ -1450,6 +1718,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 6 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
@@ -1471,6 +1743,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 7 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
@@ -1492,6 +1768,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 8 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
@@ -1513,6 +1793,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 9 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
@@ -1534,6 +1818,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 10 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
@@ -1555,6 +1843,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 11 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
@@ -1576,6 +1868,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 12 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
@@ -1597,6 +1893,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 13 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
@@ -1618,6 +1918,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 14 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
@@ -1639,6 +1943,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 15 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
@@ -1660,6 +1968,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 16 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
@@ -1681,6 +1993,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 17 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
@@ -1702,6 +2018,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 18 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
@@ -1723,6 +2043,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A first separation step produced no useful fraction. The revised aim is to separate insoluble sand from water. Which method best fits that aim?",
@@ -1744,6 +2068,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A first separation step produced no useful fraction. The revised aim is to recover salt from a salt solution without collecting the water. Which method best fits that aim?",
@@ -1765,6 +2093,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A first separation step produced no useful fraction. The revised aim is to collect water from salt water. Which method best fits that aim?",
@@ -1786,6 +2118,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A first separation step produced no useful fraction. The revised aim is to separate gravel from fine sand. Which method best fits that aim?",
@@ -1807,6 +2143,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A first separation step produced no useful fraction. The revised aim is to remove iron filings from dry sand. Which method best fits that aim?",
@@ -1828,6 +2168,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A first separation step produced no useful fraction. The revised aim is to separate soluble dyes in ink. Which method best fits that aim?",
@@ -1849,6 +2193,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A first separation step produced no useful fraction. The revised aim is to pour clear water away from settled mud. Which method best fits that aim?",
@@ -1870,6 +2218,10 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A first separation step produced no useful fraction. The revised aim is to separate layers of oil and water. Which method best fits that aim?",
@@ -1891,6 +2243,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 5 g of salt dissolves in 100 mL of water. If 10 g is added and the mixture reaches equilibrium, how much remains undissolved?",
@@ -1912,6 +2268,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 6 g of sugar dissolves in 100 mL of water. If 11 g is added and the mixture reaches equilibrium, how much remains undissolved?",
@@ -1933,6 +2293,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 7 g of salt dissolves in 100 mL of water. If 12 g is added and the mixture reaches equilibrium, how much remains undissolved?",
@@ -1954,6 +2318,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 8 g of sugar dissolves in 100 mL of water. If 13 g is added and the mixture reaches equilibrium, how much remains undissolved?",
@@ -1975,6 +2343,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 9 g of salt dissolves in 100 mL of water. If 14 g is added and the mixture reaches equilibrium, how much remains undissolved?",
@@ -1996,6 +2368,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 10 g of sugar dissolves in 100 mL of water. If 15 g is added and the mixture reaches equilibrium, how much remains undissolved?",
@@ -2017,6 +2393,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 11 g of salt dissolves in 100 mL of water. If 16 g is added and the mixture reaches equilibrium, how much remains undissolved?",
@@ -2038,6 +2418,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 12 g of sugar dissolves in 100 mL of water. If 17 g is added and the mixture reaches equilibrium, how much remains undissolved?",
@@ -2059,6 +2443,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 13 g of salt dissolves in 100 mL of water. If 18 g is added and the mixture reaches equilibrium, how much remains undissolved?",
@@ -2080,6 +2468,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 14 g of sugar dissolves in 100 mL of water. If 19 g is added and the mixture reaches equilibrium, how much remains undissolved?",
@@ -2101,6 +2493,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 15 g of salt dissolves in 100 mL of water. If 20 g is added and the mixture reaches equilibrium, how much remains undissolved?",
@@ -2122,6 +2518,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 16 g of sugar dissolves in 100 mL of water. If 21 g is added and the mixture reaches equilibrium, how much remains undissolved?",
@@ -2143,6 +2543,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 17 g of salt dissolves in 100 mL of water. If 22 g is added and the mixture reaches equilibrium, how much remains undissolved?",
@@ -2164,6 +2568,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 18 g of sugar dissolves in 100 mL of water. If 23 g is added and the mixture reaches equilibrium, how much remains undissolved?",
@@ -2185,6 +2593,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 19 g of salt dissolves in 100 mL of water. If 24 g is added and the mixture reaches equilibrium, how much remains undissolved?",
@@ -2206,6 +2618,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 20 g of sugar dissolves in 100 mL of water. If 25 g is added and the mixture reaches equilibrium, how much remains undissolved?",
@@ -2227,6 +2643,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 3 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
@@ -2248,6 +2668,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 4 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
@@ -2269,6 +2693,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 5 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
@@ -2290,6 +2718,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 6 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
@@ -2311,6 +2743,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 7 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
@@ -2332,6 +2768,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 8 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
@@ -2353,6 +2793,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 9 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
@@ -2374,6 +2818,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 10 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
@@ -2395,6 +2843,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 11 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
@@ -2416,6 +2868,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 12 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
@@ -2437,6 +2893,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 13 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
@@ -2458,6 +2918,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 14 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
@@ -2479,6 +2943,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 15 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
@@ -2500,6 +2968,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 16 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
@@ -2521,6 +2993,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 17 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
@@ -2542,6 +3018,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 18 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",

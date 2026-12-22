@@ -4,7 +4,7 @@
   "subject": "Science",
   "yearLevel": "Year 7",
   "topic": "Forces",
-  "version": "1.1",
+  "version": "1.2",
   "mode": "practice",
   "settings": {
     "shuffleQuestions": true,
@@ -42,6 +42,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "What is the net horizontal force on the box?",
@@ -67,6 +71,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "What is the net horizontal force on the box?",
@@ -92,6 +100,10 @@
         {
           "id": "SCI-FORCES-GRAVITY",
           "name": "Gravity and weight"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Which way does gravity act on this ball after it leaves the thrower’s hand?",
@@ -117,6 +129,10 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "The box is sliding to the right along a stationary bench. Which way does friction from the bench act on the box?",
@@ -142,6 +158,10 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "What upward force does the table exert on the resting book?",
@@ -167,6 +187,10 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Which example involves a contact force?",
@@ -188,6 +212,10 @@
         {
           "id": "SCI-FORCES-GRAVITY",
           "name": "Gravity and weight"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Which quantity is measured in newtons?",
@@ -209,6 +237,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A cyclist travels in a straight line at a constant speed. What is the net force on the cyclist and bike?",
@@ -230,6 +262,14 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
+        },
+        {
+          "id": "SCI-7.2.4",
+          "name": "Forces in context"
         }
       ],
       "question": "Why does a parachute slow a falling skydiver when it opens?",
@@ -251,6 +291,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a trolley in the same direction with forces of 12 N and 8 N. What is the combined force of their pushes?",
@@ -273,6 +317,10 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "What is a force?",
@@ -294,6 +342,10 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Which tool measures the size of a force?",
@@ -315,6 +367,10 @@
         {
           "id": "SCI-FORCES-GRAVITY",
           "name": "Gravity and weight"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "What force pulls a dropped pencil towards the floor?",
@@ -336,6 +392,10 @@
         {
           "id": "SCI-FORCES-GRAVITY",
           "name": "Gravity and weight"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "What is mass a measure of?",
@@ -357,6 +417,10 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Which surface usually provides the most grip for a shoe?",
@@ -378,6 +442,10 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Which force opposes movement through air?",
@@ -399,6 +467,14 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
+        },
+        {
+          "id": "SCI-7.2.2",
+          "name": "Magnets in everyday life"
         }
       ],
       "question": "Which object pulls on an iron paperclip across a gap?",
@@ -420,6 +496,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "What does the arrowhead in a force diagram show?",
@@ -441,6 +521,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "On a force diagram using one scale, what does a longer arrow show?",
@@ -462,6 +546,14 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
+        },
+        {
+          "id": "SCI-7.2.4",
+          "name": "Forces in context"
         }
       ],
       "question": "Which force helps a bicycle brake slow the wheel?",
@@ -483,6 +575,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "What can an unbalanced force change?",
@@ -504,6 +600,10 @@
         {
           "id": "SCI-FORCES-GRAVITY",
           "name": "Gravity and weight"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Which is a non-contact force?",
@@ -525,6 +625,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A rope is pulled left with 18 N and right with 11 N. What is the net force?",
@@ -546,6 +650,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A puck is moving left. A net force acts to the right. What happens at first?",
@@ -567,6 +675,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A toy car starts moving from rest. What does that tell you about its forces?",
@@ -588,6 +700,10 @@
         {
           "id": "SCI-FORCES-GRAVITY",
           "name": "Gravity and weight"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "An astronaut travels from Earth to the Moon. What happens?",
@@ -609,6 +725,14 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
+        },
+        {
+          "id": "SCI-7.2.4",
+          "name": "Forces in context"
         }
       ],
       "question": "Why do people put oil on a bicycle chain?",
@@ -630,6 +754,10 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "What force moves a swimmer forward when they push water backwards?",
@@ -651,6 +779,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A lift moves upward at constant velocity. How do its upward and downward forces compare?",
@@ -672,6 +804,10 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A floating leaf drifts steadily downstream. Which force keeps it from sinking?",
@@ -693,6 +829,10 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A stretched elastic band is pulling on two hooks. What happens if one hook is released?",
@@ -714,6 +854,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A tray is at rest. Gravity pulls down with 15 N. If the table is the only other force, what does it exert?",
@@ -735,6 +879,14 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
+        },
+        {
+          "id": "SCI-7.2.4",
+          "name": "Forces in context"
         }
       ],
       "question": "Why do wide tyres with deep tread help on a muddy track?",
@@ -756,6 +908,10 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "What should stay the same when comparing how surface type affects a block’s sliding friction?",
@@ -777,6 +933,10 @@
         {
           "id": "SCI-FORCES-GRAVITY",
           "name": "Gravity and weight"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Ignoring air resistance, why would different-mass balls dropped together reach the floor together?",
@@ -798,6 +958,10 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Which pair shows equal and opposite forces acting on different objects?",
@@ -819,6 +983,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A car turns a corner at constant speed. Why is its net force not zero?",
@@ -840,6 +1008,10 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A balloon moves towards a wall after being rubbed. If it moves before contact, what force is responsible?",
@@ -861,6 +1033,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A cart has 20 N forward thrust and 7 N friction. How much extra backward force would balance it?",
@@ -882,6 +1058,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A box has 12 N left, 5 N right and another 3 N right. What is the net force?",
@@ -903,6 +1083,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A moving skateboard has zero net force. What happens on a straight level track?",
@@ -924,6 +1108,10 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A spring scale reads 9 N to start a block sliding and 6 N to keep it moving steadily. What does this suggest?",
@@ -945,6 +1133,10 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A dropped object reaches terminal speed. What does this tell us about the forces?",
@@ -966,6 +1158,10 @@
         {
           "id": "SCI-FORCES-GRAVITY",
           "name": "Gravity and weight"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A rover weighs 120 N on Earth. On a planet with half Earth’s gravitational field strength, what would it weigh?",
@@ -987,6 +1183,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "One cart has double the mass of another. Both experience the same net force. Which speeds up faster?",
@@ -1008,6 +1208,10 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A student pulls a block faster on carpet than on tile. Why is this a weak comparison of the surfaces?",
@@ -1029,6 +1233,10 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A ball rolls right up a ramp and slows. What can you infer about its net force along the ramp?",
@@ -1050,6 +1258,14 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
+        },
+        {
+          "id": "SCI-7.2.2",
+          "name": "Magnets in everyday life"
         }
       ],
       "question": "Two magnets repel with a gap between them. How do their forces on each other compare?",
@@ -1071,6 +1287,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A student says still objects have no forces on them. Which evidence best challenges that idea?",
@@ -1092,6 +1312,10 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Why doesn’t a boat necessarily speed up when its motor is on?",
@@ -1113,6 +1337,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 14 N arrow pointing left. What does the arrow show?",
@@ -1134,6 +1362,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 16 N arrow pointing right. What does the arrow show?",
@@ -1155,6 +1387,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 18 N arrow pointing left. What does the arrow show?",
@@ -1176,6 +1412,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 20 N arrow pointing right. What does the arrow show?",
@@ -1197,6 +1437,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 22 N arrow pointing left. What does the arrow show?",
@@ -1218,6 +1462,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 24 N arrow pointing right. What does the arrow show?",
@@ -1239,6 +1487,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 26 N arrow pointing left. What does the arrow show?",
@@ -1260,6 +1512,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 28 N arrow pointing right. What does the arrow show?",
@@ -1281,6 +1537,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 30 N arrow pointing left. What does the arrow show?",
@@ -1302,6 +1562,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 32 N arrow pointing right. What does the arrow show?",
@@ -1323,6 +1587,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 34 N arrow pointing left. What does the arrow show?",
@@ -1344,6 +1612,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 36 N arrow pointing right. What does the arrow show?",
@@ -1365,6 +1637,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 38 N arrow pointing left. What does the arrow show?",
@@ -1386,6 +1662,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 40 N arrow pointing right. What does the arrow show?",
@@ -1407,6 +1687,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 42 N arrow pointing left. What does the arrow show?",
@@ -1428,6 +1712,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 44 N arrow pointing right. What does the arrow show?",
@@ -1449,6 +1737,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 46 N arrow pointing left. What does the arrow show?",
@@ -1470,6 +1762,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 48 N arrow pointing right. What does the arrow show?",
@@ -1491,6 +1787,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 50 N arrow pointing left. What does the arrow show?",
@@ -1512,6 +1812,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 52 N arrow pointing right. What does the arrow show?",
@@ -1533,6 +1837,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 54 N arrow pointing left. What does the arrow show?",
@@ -1554,6 +1862,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 56 N arrow pointing right. What does the arrow show?",
@@ -1575,6 +1887,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 58 N arrow pointing left. What does the arrow show?",
@@ -1596,6 +1912,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 60 N arrow pointing right. What does the arrow show?",
@@ -1617,6 +1937,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A force diagram shows a 62 N arrow pointing left. What does the arrow show?",
@@ -1638,6 +1962,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A trolley is pushed with 14 N to the right and 3 N to the left. What is the net force?",
@@ -1659,6 +1987,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A trolley is pushed with 16 N to the left and 4 N to the right. What is the net force?",
@@ -1680,6 +2012,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A trolley is pushed with 18 N to the right and 5 N to the left. What is the net force?",
@@ -1701,6 +2037,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A trolley is pushed with 20 N to the left and 6 N to the right. What is the net force?",
@@ -1722,6 +2062,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A trolley is pushed with 22 N to the right and 7 N to the left. What is the net force?",
@@ -1743,6 +2087,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A trolley is pushed with 24 N to the left and 8 N to the right. What is the net force?",
@@ -1764,6 +2112,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A trolley is pushed with 26 N to the right and 9 N to the left. What is the net force?",
@@ -1785,6 +2137,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A trolley is pushed with 28 N to the left and 3 N to the right. What is the net force?",
@@ -1806,6 +2162,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A trolley is pushed with 30 N to the right and 4 N to the left. What is the net force?",
@@ -1827,6 +2187,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A trolley is pushed with 32 N to the left and 5 N to the right. What is the net force?",
@@ -1848,6 +2212,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A trolley is pushed with 34 N to the right and 6 N to the left. What is the net force?",
@@ -1869,6 +2237,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A trolley is pushed with 36 N to the left and 7 N to the right. What is the net force?",
@@ -1890,6 +2262,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A trolley is pushed with 38 N to the right and 8 N to the left. What is the net force?",
@@ -1911,6 +2287,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A trolley is pushed with 40 N to the left and 9 N to the right. What is the net force?",
@@ -1932,6 +2312,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A trolley is pushed with 42 N to the right and 3 N to the left. What is the net force?",
@@ -1953,6 +2337,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A trolley is pushed with 44 N to the left and 4 N to the right. What is the net force?",
@@ -1974,6 +2362,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A trolley is pushed with 46 N to the right and 5 N to the left. What is the net force?",
@@ -1995,6 +2387,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 14 N and 2 N. Friction acts left with 3 N. What additional force would make the net force zero?",
@@ -2016,6 +2412,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 16 N and 3 N. Friction acts left with 4 N. What additional force would make the net force zero?",
@@ -2037,6 +2437,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 18 N and 4 N. Friction acts left with 5 N. What additional force would make the net force zero?",
@@ -2058,6 +2462,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 20 N and 5 N. Friction acts left with 6 N. What additional force would make the net force zero?",
@@ -2079,6 +2487,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 22 N and 6 N. Friction acts left with 7 N. What additional force would make the net force zero?",
@@ -2100,6 +2512,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 24 N and 2 N. Friction acts left with 8 N. What additional force would make the net force zero?",
@@ -2121,6 +2537,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 26 N and 3 N. Friction acts left with 9 N. What additional force would make the net force zero?",
@@ -2142,6 +2562,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 28 N and 4 N. Friction acts left with 3 N. What additional force would make the net force zero?",
@@ -2163,6 +2587,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 30 N and 5 N. Friction acts left with 4 N. What additional force would make the net force zero?",
@@ -2184,6 +2612,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 32 N and 6 N. Friction acts left with 5 N. What additional force would make the net force zero?",
@@ -2205,6 +2637,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 34 N and 2 N. Friction acts left with 6 N. What additional force would make the net force zero?",
@@ -2226,6 +2662,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 36 N and 3 N. Friction acts left with 7 N. What additional force would make the net force zero?",
@@ -2247,6 +2687,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 38 N and 4 N. Friction acts left with 8 N. What additional force would make the net force zero?",
@@ -2268,6 +2712,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 40 N and 5 N. Friction acts left with 9 N. What additional force would make the net force zero?",
@@ -2289,6 +2737,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 42 N and 6 N. Friction acts left with 3 N. What additional force would make the net force zero?",
@@ -2310,6 +2762,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 44 N and 2 N. Friction acts left with 4 N. What additional force would make the net force zero?",
@@ -2331,6 +2787,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 46 N and 3 N. Friction acts left with 5 N. What additional force would make the net force zero?",
@@ -2352,6 +2812,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 48 N and 4 N. Friction acts left with 6 N. What additional force would make the net force zero?",
@@ -2373,6 +2837,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 50 N and 5 N. Friction acts left with 7 N. What additional force would make the net force zero?",
@@ -2394,6 +2862,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 52 N and 6 N. Friction acts left with 8 N. What additional force would make the net force zero?",
@@ -2415,6 +2887,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 54 N and 2 N. Friction acts left with 9 N. What additional force would make the net force zero?",
@@ -2436,6 +2912,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 56 N and 3 N. Friction acts left with 3 N. What additional force would make the net force zero?",
@@ -2457,6 +2937,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 58 N and 4 N. Friction acts left with 4 N. What additional force would make the net force zero?",
@@ -2478,6 +2962,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 60 N and 5 N. Friction acts left with 5 N. What additional force would make the net force zero?",
@@ -2499,6 +2987,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 62 N and 6 N. Friction acts left with 6 N. What additional force would make the net force zero?",
@@ -2520,6 +3012,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 64 N and 2 N. Friction acts left with 7 N. What additional force would make the net force zero?",
@@ -2541,6 +3037,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 66 N and 3 N. Friction acts left with 8 N. What additional force would make the net force zero?",
@@ -2562,6 +3062,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a cart right with 68 N and 4 N. Friction acts left with 9 N. What additional force would make the net force zero?",

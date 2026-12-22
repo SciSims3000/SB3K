@@ -581,3 +581,50 @@ test('receiver rejects invalid or misleading timing metadata',()=>{
   const r=mockReceiver('staging'),p=packet(activities[0]);p.activity.timerMode='turbo';p.responses.forEach(q=>Object.assign(q,{timeLimitSeconds:15,responseTimeMs:8000,timedOut:false}));mutate(p);assert.equal(r.post(p).success,false);assert.equal(r.count('Submission Queue'),0)
  }
 });
+
+test('allowBack exposes read-only submitted history without revealing deferred feedback',async()=>{
+ const a=structuredClone(activities[0]);a.settings.shuffleQuestions=false;a.settings.allowBack=true;a.settings.feedback.afterEachQuestion=false;
+ const c=clientHarness(mockReceiver('staging'),a);await c.begin();
+ assert.ok(c.get('previousAnswersSection').classList.contains('hidden'));
+ c.run('selectedAnswer=activityQuestions[0].answer;submitAnswer();nextQuestion()');
+ assert.ok(!c.get('previousAnswersSection').classList.contains('hidden'));
+ const items=c.get('previousAnswersList').children;
+ assert.equal(items.length,1);assert.equal(items[0].children.length,2);
+ assert.match(items[0].children[1].textContent,/Your answer:/);
+ assert.equal(c.run('currentQuestionIndex'),1);assert.equal(c.run('studentResponses.length'),1);
+ a.settings.allowBack=false;const blocked=clientHarness(mockReceiver('staging'),a);await blocked.begin();
+ blocked.run('selectedAnswer=activityQuestions[0].answer;submitAnswer();nextQuestion()');
+ assert.ok(blocked.get('previousAnswersSection').classList.contains('hidden'));
+ assert.equal(blocked.get('previousAnswersList').children.length,0);
+});
+test('result feedback controls visibility without changing received marks',async()=>{
+ for(const [score,review] of [[false,false],[true,false],[false,true],[true,true]]){
+  const a=structuredClone(activities[0]);a.settings.showFinalScore=score;a.settings.feedback.onResultsScreen=review;
+  a.settings.feedback.showCorrectAnswers=false;a.settings.feedback.showExplanations=false;
+  const c=clientHarness(mockReceiver('staging'),a);await c.begin();const count=await c.finish();
+  assert.equal(c.get('resultScoreCard').classList.contains('hidden'),!score);
+  assert.equal(c.get('resultPercentageCard').classList.contains('hidden'),!score);
+  assert.equal(c.get('resultPerformanceCard').classList.contains('hidden'),!score);
+  assert.equal(c.get('curriculumResultsSection').classList.contains('hidden'),!(score&&review));
+  assert.equal(c.get('resultReviewSection').classList.contains('hidden'),!review);
+  assert.equal(c.get('resultReviewList').children.length,review?count:0);
+  if(review)assert.equal(c.get('resultReviewList').children[0].children.length,score?3:2);
+  assert.equal(c.sent[0].result.questionsAttempted,count);assert.equal(c.run('submissionConfirmed'),true);
+ }
+});
+test('results review honours correct-answer and explanation flags independently',async()=>{
+ for(const [answers,explanations] of [[false,true],[true,false],[true,true]]){
+  const a=structuredClone(activities[0]);a.settings.feedback.onResultsScreen=true;a.settings.feedback.showCorrectAnswers=answers;a.settings.feedback.showExplanations=explanations;
+  const c=clientHarness(mockReceiver('staging'),a);await c.begin();await c.finish();
+  const lines=c.get('resultReviewList').children[0].children.map(x=>x.textContent);
+  assert.equal(lines.some(x=>x.startsWith('Correct answer:')),answers);
+  assert.equal(lines.includes(c.run('activityQuestions[0].feedback')),explanations);
+ }
+});
+test('timed read-only history does not restart the current deadline',async()=>{
+ const a=structuredClone(activities[0]);a.settings.timerMode='turbo';a.settings.allowBack=true;a.settings.feedback.afterEachQuestion=true;
+ const c=clientHarness(mockReceiver('staging'),a);await c.begin();
+ c.run('selectedAnswer=activityQuestions[0].answer;submitAnswer();nextQuestion()');
+ const deadline=c.run('questionDeadline');c.get('previousAnswersSection').open=true;c.advance(1000);
+ assert.equal(c.run('questionDeadline'),deadline);assert.equal(c.run('currentQuestionIndex'),1);
+});

@@ -1,6 +1,6 @@
 // Stabilisation branch: no production receiver or credential is bundled.
 const RESULTS_ENDPOINT = window.SB3K_STAGING_CONFIG?.resultsEndpoint || "";
-const PLATFORM_VERSION = "0.5.3";
+const PLATFORM_VERSION = "0.5.4";
 const IDENTITY_PROTOCOL = "five-digit-v1";
 const validCode = value => typeof value === "string" && /^[0-9]{5}$/.test(value);
 const validClass = value => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9 ._&+\/-]{0,39}$/.test(value) && /[A-Za-z]/.test(value) && value === value.trim();
@@ -891,6 +891,12 @@ function showQuestion(index,resuming=false) {
     answerArea.appendChild(
         feedbackBox
     );
+    const previous = document.getElementById("previousAnswersSection");
+    const canReview = activity.settings?.allowBack !== false && index > 0;
+    previous.classList.toggle("hidden", !canReview);
+    previous.open = false;
+    renderAnswerReview("previousAnswersList", canReview ? studentResponses.slice(0,index) : [],
+        activity.settings?.feedback?.afterEachQuestion !== false);
     if(!resuming)armQuestionTimer();
 }
 
@@ -1146,6 +1152,42 @@ function nextQuestion() {
 
 /* ===== RESULTS ===== */
 
+// Review is read-only: never changes question index, marks, selections or the timer.
+function renderAnswerReview(listId, responses, showFeedback, showMarks = true) {
+    const feedback = activity.settings?.feedback || {};
+    const list = document.getElementById(listId);
+    list.replaceChildren();
+    for (const response of responses) {
+        const question = activityQuestions[response.questionNumber - 1];
+        if (!question || question.id !== response.questionId) continue;
+        const item = document.createElement("li");
+        const heading = document.createElement("strong");
+        heading.textContent = "Question " + response.questionNumber + ": " + question.question;
+        item.appendChild(heading);
+        const line = value => {
+            const p = document.createElement("p");
+            p.textContent = value;
+            item.appendChild(p);
+        };
+        let submitted = response.selectedAnswer;
+        if (!response.timedOut && (isTyped(question) || isMulti(question))) {
+            try { submitted = JSON.parse(submitted).join("; "); } catch (_) {}
+        }
+        line(response.timedOut ? "Time expired." : "Your answer: " + submitted);
+        if (showFeedback) {
+            if (showMarks) line((response.isCorrect ? "Correct" : "Incorrect") +
+                " • " + response.marksAwarded + "/" + response.marksAvailable);
+            if (feedback.showCorrectAnswers !== false) {
+                line("Correct answer: " + (isNumber(question)
+                    ? String(question.answer) + (question.tolerance > 0 ? " (±" + question.tolerance + ")" : "")
+                    : correctOptions(question).join("; ")));
+            }
+            if (feedback.showExplanations !== false && question.feedback) line(question.feedback);
+        }
+        list.appendChild(item);
+    }
+}
+
 function showResults() {
     stopQuestionTimer();questionDeadline=null;
     const summary=document.getElementById("timerSummary");
@@ -1234,33 +1276,41 @@ function showResults() {
     ).textContent =
         sessionId;
 
+    const showScore = activity.settings?.showFinalScore !== false;
     document.getElementById(
         "resultScore"
     ).textContent =
-        score +
-        " / " +
-        totalMarks;
+        showScore ? score + " / " + totalMarks : "";
 
     document.getElementById(
         "resultPercentage"
     ).textContent =
-        percentage + "%";
+        showScore ? percentage + "%" : "";
 
     document.getElementById(
         "resultPerformance"
     ).textContent =
-        performanceMessage;
+        showScore ? performanceMessage : "";
 
     const curriculumResults =
         calculateCurriculumResults();
 
-    renderCurriculumResults(
-        curriculumResults
-    );
-
-    renderRevisionSuggestions(
-        curriculumResults
-    );
+    const showReview = activity.settings?.feedback?.onResultsScreen !== false;
+    for (const id of ["resultScoreCard", "resultPercentageCard", "resultPerformanceCard"]) {
+        document.getElementById(id).classList.toggle("hidden", !showScore);
+    }
+    const showBreakdown = showScore && showReview;
+    document.getElementById("curriculumResultsSection").classList.toggle("hidden", !showBreakdown);
+    if (showBreakdown) {
+        renderCurriculumResults(curriculumResults);
+        renderRevisionSuggestions(curriculumResults);
+    } else {
+        document.getElementById("curriculumResults").replaceChildren();
+        document.getElementById("revisionList").replaceChildren();
+        document.getElementById("revisionSection").classList.add("hidden");
+    }
+    document.getElementById("resultReviewSection").classList.toggle("hidden", !showReview);
+    renderAnswerReview("resultReviewList", showReview ? studentResponses : [], true, showScore);
 
     finalResultPacket ||=
         buildResultPacket({

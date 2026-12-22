@@ -24,6 +24,11 @@
     .question-timer{font-size:1.1rem;font-weight:700;text-align:right;color:#126253;margin:0.5rem 0}
     .question-timer[data-urgent="true"]{color:#a52525}
     .question-timer.hidden{display:none}
+    .answer-review{margin-top:1.25rem;text-align:left}
+    .answer-review summary{cursor:pointer;font-weight:700}
+    .answer-review li{margin:0.85rem 0;overflow-wrap:anywhere}
+    .answer-review li p{margin:0.3rem 0}
+    .answer-review.hidden,.result-item.hidden{display:none}
     </style>
 </head>
 
@@ -128,6 +133,11 @@
         <figure id="questionStimulus"></figure>
 
         <div id="answerArea"></div>
+        <details id="previousAnswersSection" class="answer-review hidden">
+            <summary>Previous answers (read-only)</summary>
+            <p>Previously submitted answers cannot be changed. Any active timer continues.</p>
+            <ol id="previousAnswersList"></ol>
+        </details>
     </section>
 
     <section
@@ -176,7 +186,7 @@
                 <strong id="resultSession"></strong>
             </div>
 
-            <div class="result-item">
+            <div id="resultScoreCard" class="result-item">
                 <span class="result-label">
                     Score
                 </span>
@@ -184,7 +194,7 @@
                 <strong id="resultScore"></strong>
             </div>
 
-            <div class="result-item">
+            <div id="resultPercentageCard" class="result-item">
                 <span class="result-label">
                     Percentage
                 </span>
@@ -192,7 +202,7 @@
                 <strong id="resultPercentage"></strong>
             </div>
 
-            <div class="result-item">
+            <div id="resultPerformanceCard" class="result-item">
                 <span class="result-label">
                     Performance
                 </span>
@@ -202,7 +212,7 @@
 
         </div>
 
-        <section class="curriculum-results-section">
+        <section id="curriculumResultsSection" class="curriculum-results-section">
             <h3>Curriculum Breakdown</h3>
 
             <p class="curriculum-introduction">
@@ -223,6 +233,10 @@
 
 
 
+        <details id="resultReviewSection" class="answer-review hidden">
+            <summary>Review your submitted answers</summary>
+            <ol id="resultReviewList"></ol>
+        </details>
         <div class="results-actions">
             <button id="tryAgainButton">
                 Try Again
@@ -248,7 +262,7 @@
 
     <div class="footer-text">
         <strong>
-            StudyBuddy 3000 Prototype v0.5.3
+            StudyBuddy 3000 Prototype v0.5.4
         </strong>
 
         <span>
@@ -257,8 +271,8 @@
     </div>
 </footer>
 
-<script src="staging-config.js?v=0.5.3"></script>
-<script src="script.js?v=0.5.3"></script>
+<script src="staging-config.js?v=0.5.4"></script>
+<script src="script.js?v=0.5.4"></script>
 
 </body>
 </html>

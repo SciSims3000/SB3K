@@ -4,7 +4,7 @@
   "subject": "Science",
   "yearLevel": "Year 7",
   "topic": "Cells and classification",
-  "version": "1.0",
+  "version": "1.1",
   "mode": "practice",
   "settings": {
     "shuffleQuestions": true,
@@ -43,6 +43,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "Which cell structure stores most of a plant or animal cell’s genetic information?",
@@ -64,6 +68,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "Which cell structure controls what enters and leaves the cell?",
@@ -85,6 +93,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "Which cell structure provides rigid support outside a plant cell membrane?",
@@ -106,6 +118,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "Which cell structure captures light energy for photosynthesis?",
@@ -127,6 +143,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "Which cell structure releases usable energy from food during aerobic respiration?",
@@ -148,6 +168,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "Which cell structure helps maintain pressure in a plant cell?",
@@ -169,6 +193,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "Which cell structure provides a medium where many chemical reactions occur?",
@@ -190,6 +218,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "Which cell structure assembles proteins?",
@@ -211,6 +243,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "Which group includes a frog?",
@@ -232,6 +268,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "Which group includes a salmon?",
@@ -253,6 +293,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "Which group includes a dolphin?",
@@ -274,6 +318,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "Which group includes a penguin?",
@@ -295,6 +343,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "Which group includes a snake?",
@@ -316,6 +368,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "Which group includes a butterfly?",
@@ -337,6 +393,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "Which group includes a spider?",
@@ -358,6 +418,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "Which group includes a snail?",
@@ -379,6 +443,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A microscope has a 10× eyepiece and a 2× objective. Which label is the objective magnification?",
@@ -400,6 +468,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A microscope has a 10× eyepiece and a 4× objective. Which label is the objective magnification?",
@@ -421,6 +493,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A microscope has a 10× eyepiece and a 6× objective. Which label is the objective magnification?",
@@ -442,6 +518,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A microscope has a 10× eyepiece and a 8× objective. Which label is the objective magnification?",
@@ -463,6 +543,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A microscope has a 10× eyepiece and a 10× objective. Which label is the objective magnification?",
@@ -484,6 +568,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A microscope has a 10× eyepiece and a 12× objective. Which label is the objective magnification?",
@@ -505,6 +593,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A microscope has a 10× eyepiece and a 14× objective. Which label is the objective magnification?",
@@ -526,6 +618,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A microscope has a 10× eyepiece and a 16× objective. Which label is the objective magnification?",
@@ -883,6 +979,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A cell model must represent the structure that stores most of a plant or animal cell’s genetic information. Which label belongs on that part?",
@@ -904,6 +1004,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A cell model must represent the structure that controls what enters and leaves the cell. Which label belongs on that part?",
@@ -925,6 +1029,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A cell model must represent the structure that provides rigid support outside a plant cell membrane. Which label belongs on that part?",
@@ -946,6 +1054,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A cell model must represent the structure that captures light energy for photosynthesis. Which label belongs on that part?",
@@ -967,6 +1079,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A cell model must represent the structure that releases usable energy from food during aerobic respiration. Which label belongs on that part?",
@@ -988,6 +1104,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A cell model must represent the structure that helps maintain pressure in a plant cell. Which label belongs on that part?",
@@ -1009,6 +1129,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A cell model must represent the structure that provides a medium where many chemical reactions occur. Which label belongs on that part?",
@@ -1030,6 +1154,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A cell model must represent the structure that assembles proteins. Which label belongs on that part?",
@@ -1051,6 +1179,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "A specimen is a vertebrate with moist skin and a typical aquatic larval stage. Which group fits it best?",
@@ -1072,6 +1204,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "A specimen is a vertebrate with fins and gills throughout its life. Which group fits it best?",
@@ -1093,6 +1229,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "A specimen is a vertebrate that breathes with lungs and feeds milk to its young. Which group fits it best?",
@@ -1114,6 +1254,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "A specimen is a vertebrate with feathers and a beak. Which group fits it best?",
@@ -1135,6 +1279,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "A specimen is a vertebrate with dry scales that breathes with lungs and sheds its skin. Which group fits it best?",
@@ -1156,6 +1304,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "A specimen is an invertebrate with six legs, three main body sections and antennae. Which group fits it best?",
@@ -1177,6 +1329,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "A specimen is an invertebrate with eight legs, two main body sections and no antennae. Which group fits it best?",
@@ -1198,6 +1354,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "A specimen is a soft-bodied invertebrate with a muscular foot and a shell. Which group fits it best?",
@@ -1219,6 +1379,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "What is the total magnification with a 10× eyepiece and a 2× objective?",
@@ -1240,6 +1404,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "What is the total magnification with a 10× eyepiece and a 4× objective?",
@@ -1261,6 +1429,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "What is the total magnification with a 10× eyepiece and a 6× objective?",
@@ -1282,6 +1454,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "What is the total magnification with a 10× eyepiece and a 8× objective?",
@@ -1303,6 +1479,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "What is the total magnification with a 10× eyepiece and a 10× objective?",
@@ -1324,6 +1504,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "What is the total magnification with a 10× eyepiece and a 12× objective?",
@@ -1345,6 +1529,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "What is the total magnification with a 10× eyepiece and a 14× objective?",
@@ -1366,6 +1554,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "What is the total magnification with a 10× eyepiece and a 16× objective?",
@@ -1723,6 +1915,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A cell can no longer carry out this function: stores most of a plant or animal cell’s genetic information. Which structure should be investigated first?",
@@ -1744,6 +1940,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A cell can no longer carry out this function: controls what enters and leaves the cell. Which structure should be investigated first?",
@@ -1765,6 +1965,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A cell can no longer carry out this function: provides rigid support outside a plant cell membrane. Which structure should be investigated first?",
@@ -1786,6 +1990,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A cell can no longer carry out this function: captures light energy for photosynthesis. Which structure should be investigated first?",
@@ -1807,6 +2015,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A cell can no longer carry out this function: releases usable energy from food during aerobic respiration. Which structure should be investigated first?",
@@ -1828,6 +2040,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A cell can no longer carry out this function: helps maintain pressure in a plant cell. Which structure should be investigated first?",
@@ -1849,6 +2065,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A cell can no longer carry out this function: provides a medium where many chemical reactions occur. Which structure should be investigated first?",
@@ -1870,6 +2090,10 @@
         {
           "id": "year7-cells-revision-cell-structures",
           "name": "Cell structures"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "A cell can no longer carry out this function: assembles proteins. Which structure should be investigated first?",
@@ -1891,6 +2115,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "A field guide lists an unknown animal as a vertebrate with moist skin and a typical aquatic larval stage. Which group is best supported by those features?",
@@ -1912,6 +2140,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "A field guide lists an unknown animal as a vertebrate with fins and gills throughout its life. Which group is best supported by those features?",
@@ -1933,6 +2165,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "A field guide lists an unknown animal as a vertebrate that breathes with lungs and feeds milk to its young. Which group is best supported by those features?",
@@ -1954,6 +2190,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "A field guide lists an unknown animal as a vertebrate with feathers and a beak. Which group is best supported by those features?",
@@ -1975,6 +2215,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "A field guide lists an unknown animal as a vertebrate with dry scales that breathes with lungs and sheds its skin. Which group is best supported by those features?",
@@ -1996,6 +2240,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "A field guide lists an unknown animal as an invertebrate with six legs, three main body sections and antennae. Which group is best supported by those features?",
@@ -2017,6 +2265,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "A field guide lists an unknown animal as an invertebrate with eight legs, two main body sections and no antennae. Which group is best supported by those features?",
@@ -2038,6 +2290,10 @@
         {
           "id": "year7-cells-revision-classification",
           "name": "Classification"
+        },
+        {
+          "id": "SCI-7.3.1",
+          "name": "Classification of living things"
         }
       ],
       "question": "A field guide lists an unknown animal as a soft-bodied invertebrate with a muscular foot and a shell. Which group is best supported by those features?",
@@ -2059,6 +2315,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "The field of view is 2 mm wide and 10 equally sized cells fit across it. What is the estimated width of one cell?",
@@ -2080,6 +2340,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "The field of view is 4 mm wide and 20 equally sized cells fit across it. What is the estimated width of one cell?",
@@ -2101,6 +2365,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "The field of view is 6 mm wide and 30 equally sized cells fit across it. What is the estimated width of one cell?",
@@ -2122,6 +2390,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "The field of view is 8 mm wide and 40 equally sized cells fit across it. What is the estimated width of one cell?",
@@ -2143,6 +2415,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "The field of view is 10 mm wide and 50 equally sized cells fit across it. What is the estimated width of one cell?",
@@ -2164,6 +2440,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "The field of view is 12 mm wide and 60 equally sized cells fit across it. What is the estimated width of one cell?",
@@ -2185,6 +2465,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "The field of view is 14 mm wide and 70 equally sized cells fit across it. What is the estimated width of one cell?",
@@ -2206,6 +2490,10 @@
         {
           "id": "year7-cells-revision-microscopy",
           "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
         }
       ],
       "question": "The field of view is 16 mm wide and 80 equally sized cells fit across it. What is the estimated width of one cell?",

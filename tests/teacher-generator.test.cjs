@@ -56,8 +56,11 @@ test('revision target matches exact existing tags, proposes a bounded count, rej
 test('targeted generation rejects incomplete target coverage without falling back to the whole bank',()=>{
  const a=fixture(),tags=B.reviewBank(a).coverage.slice(0,3).map(t=>t.id);
  assert.throws(()=>B.generateQuiz(a,config({tags:[],requireAllTags:true,count:1})),/requires curriculum tags/);
- const disjoint=a.questions.filter(q=>q.curriculum.length===1);
- const first=disjoint[0],second=disjoint.find(q=>q.curriculum[0].id!==first.curriculum[0].id);
+ // Construct a deliberately disjoint fixture even when the source bank has overlapping tags.
+ const first=plain(a.questions.find(q=>q.curriculum.some(t=>t.id==='SCI-7.3.1')));
+ const second=plain(a.questions.find(q=>q.curriculum.some(t=>t.id==='SCI-7.3.2')));
+ first.curriculum=first.curriculum.filter(t=>t.id==='SCI-7.3.1');
+ second.curriculum=second.curriculum.filter(t=>t.id==='SCI-7.3.2');
  const bank={...a,questions:[first,second]};
  const target=bank.questions.map(q=>q.curriculum[0].id);
  assert.throws(()=>B.generateQuiz(bank,config({tags:target,count:1,requireAllTags:true,difficulty:'any'})),/cover every requested tag/);

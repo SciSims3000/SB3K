@@ -4,7 +4,7 @@
   "subject": "Science",
   "yearLevel": "Year 7",
   "topic": "The Particle Model",
-  "version": "1.0",
+  "version": "1.1",
   "mode": "practice",
   "settings": {
     "shuffleQuestions": true,
@@ -42,6 +42,10 @@
         {
           "id": "SCI-PARTICLE-STATES",
           "name": "Particle model of solids, liquids and gases"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "Which description best matches particles in a solid?",
@@ -62,6 +66,10 @@
         {
           "id": "SCI-PARTICLE-STATES",
           "name": "Particle model of solids, liquids and gases"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "Why does liquid water take the shape of its container?",
@@ -82,6 +90,10 @@
         {
           "id": "SCI-PARTICLE-STATES",
           "name": "Particle model of solids, liquids and gases"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "Why is air easier to compress than liquid water?",
@@ -102,6 +114,10 @@
         {
           "id": "SCI-PARTICLE-CHANGES",
           "name": "Changes of state"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "What happens to the average speed of water particles as the liquid warms?",
@@ -122,6 +138,10 @@
         {
           "id": "SCI-PARTICLE-CHANGES",
           "name": "Changes of state"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "Water droplets form on the outside of a cold glass. Where did the water come from?",
@@ -142,6 +162,10 @@
         {
           "id": "SCI-PARTICLE-CHANGES",
           "name": "Changes of state"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "Ice melts in a sealed container. What happens to the total mass of water inside?",

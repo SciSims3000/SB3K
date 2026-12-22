@@ -4,7 +4,7 @@
   "subject": "Science",
   "yearLevel": "Year 7",
   "topic": "Forces",
-  "version": "1.0",
+  "version": "1.1",
   "mode": "practice",
   "settings": {
     "shuffleQuestions": true,
@@ -42,6 +42,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "What is the net horizontal force on the box?",
@@ -66,6 +70,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "What is the net horizontal force on the box?",
@@ -90,6 +98,10 @@
         {
           "id": "SCI-FORCES-GRAVITY",
           "name": "Gravity and weight"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Which way does gravity act on this ball after it leaves the thrower’s hand?",
@@ -114,6 +126,10 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "The box is sliding to the right along a stationary bench. Which way does friction from the bench act on the box?",
@@ -138,6 +154,10 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "What upward force does the table exert on the resting book?",
@@ -162,6 +182,10 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Which example involves a contact force?",
@@ -182,6 +206,10 @@
         {
           "id": "SCI-FORCES-GRAVITY",
           "name": "Gravity and weight"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Which quantity is measured in newtons?",
@@ -202,6 +230,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "A cyclist travels in a straight line at a constant speed. What is the net force on the cyclist and bike?",
@@ -222,6 +254,14 @@
         {
           "id": "SCI-FORCES-CONTACT",
           "name": "Contact forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
+        },
+        {
+          "id": "SCI-7.2.4",
+          "name": "Forces in context"
         }
       ],
       "question": "Why does a parachute slow a falling skydiver when it opens?",
@@ -242,6 +282,10 @@
         {
           "id": "SCI-FORCES-BALANCE",
           "name": "Balanced and unbalanced forces"
+        },
+        {
+          "id": "SCI-7.2.1",
+          "name": "Forces in action"
         }
       ],
       "question": "Two students push a trolley in the same direction with forces of 12 N and 8 N. What is the combined force of their pushes?",
