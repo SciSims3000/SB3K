@@ -126,7 +126,7 @@ function clientHarness(receiver, activity, {homework=false, ackLoss=false, store
   }
   const get=id=>{if(!elements.has(id))elements.set(id,element());return elements.get(id)};
   const doc={getElementById:id=>id==='shortAnswerInput'?get('answerArea').children.find(e=>e.id===id)||get(id):get(id),querySelector:()=>null,querySelectorAll:s=>s==='.answer-button'?get('answerArea').children.filter(e=>e.classList.contains('answer-button')):[],createElement:element,createTextNode:element};
-  const state={ackLoss,protocol:2,shortProtocol:1};
+  const state={ackLoss,protocol:2,shortProtocol:1,numericProtocol:1};
   const timers=new Map();let timerId=0;
   const context=vm.createContext({document:doc,window:{SB3K_STAGING_CONFIG:{resultsEndpoint:'https://script.google.com/macros/s/synthetic/exec'},screen:{width:1280,height:800},addEventListener:(n,fn)=>listeners.set(n,fn),setTimeout:(fn,ms)=>{const id=++timerId;timers.set(id,{fn,ms});return id},clearTimeout:id=>timers.delete(id)},
     location:{search:assignmentURL?new URL(assignmentURL).search:'?activity='+activity.activityId+(homework?'&mode=homework&class=TEST':''),href:assignmentURL||'https://example.invalid/'},
@@ -139,7 +139,7 @@ function clientHarness(receiver, activity, {homework=false, ackLoss=false, store
       else if(options?.method==='POST'){
         const p=JSON.parse(options.body);sent.push(p);body=receiver.post(p);
         if(state.ackLoss){state.ackLoss=false;throw Error('synthetic lost acknowledgement')}
-      }else if(url.includes('?sb3k=protocol'))body={...receiver.get(),submissionProtocol:state.protocol,shortAnswerProtocol:state.shortProtocol};
+      }else if(url.includes('?sb3k=protocol'))body={...receiver.get(),submissionProtocol:state.protocol,shortAnswerProtocol:state.shortProtocol,numericAnswerProtocol:state.numericProtocol};
       else throw Error('Unexpected fetch '+url);
       return {ok:true,json:async()=>structuredClone(body)};
     }});
@@ -503,4 +503,29 @@ test('receiver rejects malformed or contradictory short answers before writing',
  ['x','["a"]','short_answer'],
  ['x','a','unsupported']
  ]){const r=mockReceiver('staging'),p=packet(activities[0]);Object.assign(p.responses[0],{selectedAnswer:selected,correctAnswer:expected,questionType});assert.equal(r.post(p).success,false);assert.equal(r.count('Submission Queue'),0)}
+});
+
+test('numerical answers use inclusive decimal tolerance, survive resume and wait for compatible receiver',async()=>{
+ const a=structuredClone(activities[0]);a.settings.shuffleQuestions=false;a.settings.feedback.afterEachQuestion=true;
+ a.questions=Array.from({length:4},(_,i)=>({...a.questions[0],id:'number-'+i,type:'number',answer:i===3?0:9.8,tolerance:i===3?0:0.1,marks:2}));
+ for(const q of a.questions)delete q.options;
+ const r=mockReceiver('staging'),c=clientHarness(r,a,{homework:true});await c.begin();
+ const type=(client,value)=>client.get('answerArea').children.find(e=>e.id==='shortAnswerInput').typeText(value);
+ for(const v of ['','9.8 m/s','NaN','0x10','1e999','1e-999','1,2']){type(c,v);c.run('submitAnswer()');assert.equal(c.run('studentResponses.length'),0)}
+ type(c,'9.7');const resumed=clientHarness(r,a,{homework:true,local:c.browser});await resumed.begin();
+ assert.equal(resumed.get('answerArea').children.find(e=>e.id==='shortAnswerInput').value,'9.7');
+ resumed.run('submitAnswer()');assert.equal(resumed.run('score'),2);
+ resumed.run('nextQuestion()');type(resumed,'9.9e0');resumed.run('submitAnswer()');assert.equal(resumed.run('score'),4);
+ resumed.run('nextQuestion()');type(resumed,'9.9000000000001');resumed.run('submitAnswer()');assert.equal(resumed.run('score'),4);
+ resumed.run('nextQuestion()');type(resumed,'0');resumed.run('submitAnswer()');assert.equal(resumed.run('score'),6);
+ resumed.state.numericProtocol=0;resumed.run('nextQuestion()');await resumed.settle();assert.equal(resumed.sent.length,0);
+ resumed.state.numericProtocol=1;await resumed.run('submitResultPacket(finalResultPacket)');assert.equal(resumed.run('submissionConfirmed'),true);
+ const p=resumed.sent[0];assert.equal(p.responses[0].selectedAnswer,'[9.7]');assert.equal(p.responses[0].correctAnswer,'[9.8,0.1]');assert.equal(p.result.score,6);
+ assert.equal(r.count('Question Responses'),4);assert.equal(r.post(p).saved,true);assert.equal(r.count('Question Responses'),4);
+});
+test('receiver rejects false numeric marks, malformed values and negative tolerance',()=>{
+ for(const [selected,expected] of [['[9.7]','[9.8,0.1]'],['[9.9]','[9.8,0.1]'],['["9.7"]','[9.8,0.1]'],['[9.7]','[9.8,-0.1]'],['[null]','[9.8,0.1]'],['[9.7,9.8]','[9.8,0.1]'],['[9.7]','[9.8,0.1,0]'],['[1e999]','[9.8,0.1]'],['[9.70]','[0,0]']]){
+  const r=mockReceiver('staging'),p=packet(activities[0]);Object.assign(p.responses[0],{questionType:'number',selectedAnswer:selected,correctAnswer:expected});
+  assert.equal(r.post(p).success,false,selected+' '+expected);assert.equal(r.count('Submission Queue'),0)
+ }
 });
