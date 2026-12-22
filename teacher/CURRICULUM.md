@@ -4,15 +4,15 @@ Source: [original SB3K Knowledge Framework](https://docs.google.com/document/d/1
 
 | Framework ID | Framework topic | Question instances |
 |---|---|---:|
-| SCI-7.1.1 | Nature of science | 8 |
-| SCI-7.1.2 | Practice of science | 54 |
-| SCI-7.1.3 | Space science | 21 |
-| SCI-7.1.4 | Aboriginal and Torres Strait Islander Peoples’ Cultural Knowledges of astronomy | 7 |
-| SCI-7.1.5 | Observing the Universe in context | 40 |
-| SCI-7.2.1 | Forces in action | 130 |
-| SCI-7.2.2 | Magnets in everyday life | 12 |
-| SCI-7.2.3 | Simple machines in everyday life | 10 |
-| SCI-7.2.4 | Forces in context | 5 |
+| SCI-7.1.1 | Nature of science | 14 |
+| SCI-7.1.2 | Practice of science | 37 |
+| SCI-7.1.3 | Space science | 32 |
+| SCI-7.1.4 | Aboriginal and Torres Strait Islander Peoples’ Cultural Knowledges of astronomy | 10 |
+| SCI-7.1.5 | Observing the Universe in context | 37 |
+| SCI-7.2.1 | Forces in action | 114 |
+| SCI-7.2.2 | Magnets in everyday life | 16 |
+| SCI-7.2.3 | Simple machines in everyday life | 15 |
+| SCI-7.2.4 | Forces in context | 12 |
 | SCI-7.3.1 | Classification of living things | 24 |
 | SCI-7.3.2 | Cells | 48 |
 | SCI-7.3.3 | Cells and classification in context | 10 |
@@ -28,7 +28,7 @@ Mapping decisions:
 - Forces tags retain balance, gravity and contact subtopics; all map to Forces in action. Two explicit magnetic-force questions receive 7.2.2 (introductory magnetic evidence, not full everyday-life coverage); parachute, braking, lubrication and tyre examples also receive 7.2.4.
 - Cells tags retain structures, microscopy, classification and Working Scientifically. Structures/microscopy map to Cells; classification maps to Classification of living things. The 48 generic Working Scientifically questions remain local skills evidence; the original brief does not assign canonical skill IDs.
 - Mixtures: separation maps to Separating mixtures; solutions, concentration/saturation and identifying insoluble mixtures map to Solutions; conservation of mass maps to Properties of matter. Particle model maps to Properties of matter.
-- Merely mentioning water or applying an equation in a classroom example does not establish a distinct water-properties/context assessment. The five priority areas now have ten new, distinct questions each in the revision banks. All 17 framework IDs are represented; contextual force coverage remains sparse. Counts are indicative, not a judgement of mastery or complete syllabus coverage.
+- Merely mentioning water or applying an equation in a classroom example does not establish a distinct water-properties/context assessment. The five priority areas now have ten new, distinct questions each in the revision banks. All 17 framework IDs are represented; contextual force coverage has since been strengthened in the quality rebuild. Counts are indicative, not a judgement of mastery or complete syllabus coverage.
 - Five activity versions were incremented because reported tags changed; existing question IDs, answers, settings and original tags are preserved. Historical reports remain unchanged and do not retroactively gain canonical tags. Exact-version and exact-tag reporting remains in place, so new and historical data may have different coverage.
 
 ## Targeted expansion
@@ -68,6 +68,19 @@ Validation: 187 automated tests pass; seven activities validate. The source-only
 | Easy/standard/hard | 43/44/43 | 43/44/43 |
 
 New questions include microscope operation, magnification versus resolution, calibrated measurement, testable questions, quantitative and qualitative observations, variables, sampling bias and reliability, cell function in novel contexts, and reasoning with classification keys. Some routine fluency items remain intentionally. The curriculum and difficulty counts, student fields and settings are unchanged. All 190 tests passed, all seven activities validated; no production deployment occurred. No measured classroom difficulty or improvement in student achievement is claimed. Visual stimuli and other response types remain future work.
+
+## Post-audit quality pilots — Observing the Universe v1.2 and Forces v1.4
+
+36 universe entries and 30 forces entries were replaced with new MCQs using fresh IDs q121–q156 and q141–q170 respectively. Retired entries remain available in repository history. Verified that every retained question has unchanged stem, answer, feedback, tags, difficulty, marks and image, with only stored option order changed. The latest 20 magnetic and simple-machine additions remain intact. New questions are tagged to the concepts they actually assess, reducing the previous concentration on practice of science, routine scale calculations and balanced forces while increasing representation of nature of science, space science, cultural-knowledge source/context, magnets, machines and applied forces. Cultural-knowledge questions do not invent community-specific content; approved community sources are still required for deeper curriculum coverage.
+
+| Quality screen | Universe before / after | Forces before / after |
+|---|---:|---:|
+| Questions | 120 / 120 | 140 / 140 |
+| Distinct number-normalised stems | 53 / 89 (74.2%) | 74 / 104 (74.3%) |
+| Stored answer positions A/B/C/D | 116/3/1/0 → 30/30/30/30 | 125/5/5/5 → 35/35/35/35 |
+| Easy/standard/hard | 40/40/40 unchanged | 46/48/46 unchanged |
+
+The first diversity stage is complete: all four Year 7 revision banks meet the 70% number-normalised stem target. Across the seven activities there are 556 question instances and 400 distinct number-normalised stems globally, up from 250 at the original quality audit. This screening metric is not a count of unique learning objectives or a claim of calibrated difficulty. All questions remain MCQ and no new images or response modalities were added. Quick checks were not changed in this stage. 193 automated tests pass and seven activities validate. Production and deployed Apps Script remain untouched. Next: flexible student revision selection and simplified teacher publishing, as a formative revision system rather than a secure summative assessment platform.
 
 ## Student player v0.5.4
 

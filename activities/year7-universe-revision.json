@@ -4,7 +4,7 @@
   "subject": "Science",
   "yearLevel": "Year 7",
   "topic": "Observing the Universe",
-  "version": "1.1",
+  "version": "1.2",
   "mode": "practice",
   "settings": {
     "shuffleQuestions": true,
@@ -46,10 +46,10 @@
       ],
       "question": "Which statement best describes the purpose of science?",
       "options": [
-        "To memorise facts",
-        "To explain the natural world using evidence",
         "To prove that old ideas are always wrong",
-        "To make guesses without testing them"
+        "To make guesses without testing them",
+        "To explain the natural world using evidence",
+        "To memorise facts"
       ],
       "answer": "To explain the natural world using evidence",
       "marks": 1,
@@ -68,9 +68,9 @@
       "question": "Which of these is most important when scientists make a claim?",
       "options": [
         "Personal opinion",
-        "Evidence",
         "Popularity",
-        "Luck"
+        "Luck",
+        "Evidence"
       ],
       "answer": "Evidence",
       "marks": 1,
@@ -88,10 +88,10 @@
       ],
       "question": "Why do scientists repeat investigations?",
       "options": [
-        "To waste time",
+        "To change the question",
         "To check whether results are reliable",
         "To avoid writing conclusions",
-        "To change the question"
+        "To waste time"
       ],
       "answer": "To check whether results are reliable",
       "marks": 1,
@@ -109,10 +109,10 @@
       ],
       "question": "What is a fair test?",
       "options": [
-        "An investigation where only one variable is changed at a time",
-        "An investigation where everything is changed",
+        "An investigation based only on guesses",
         "An investigation with no measurements",
-        "An investigation based only on guesses"
+        "An investigation where everything is changed",
+        "An investigation where only one variable is changed at a time"
       ],
       "answer": "An investigation where only one variable is changed at a time",
       "marks": 1,
@@ -130,8 +130,8 @@
       ],
       "question": "Which object is at the centre of our Solar System?",
       "options": [
-        "Earth",
         "The Moon",
+        "Earth",
         "The Sun",
         "Mars"
       ],
@@ -151,10 +151,10 @@
       ],
       "question": "What causes day and night on Earth?",
       "options": [
-        "Earth rotating on its axis",
+        "The Sun moving around Earth",
         "Earth moving closer to the Sun",
-        "The Moon blocking sunlight",
-        "The Sun moving around Earth"
+        "Earth rotating on its axis",
+        "The Moon blocking sunlight"
       ],
       "answer": "Earth rotating on its axis",
       "marks": 1,
@@ -172,10 +172,10 @@
       ],
       "question": "Why are Aboriginal and Torres Strait Islander astronomical knowledges important in science learning?",
       "options": [
-        "They show long-term observations of the sky and environment",
-        "They are unrelated to observation",
+        "They replace all modern science",
         "They are only stories with no patterns",
-        "They replace all modern science"
+        "They are unrelated to observation",
+        "They show long-term observations of the sky and environment"
       ],
       "answer": "They show long-term observations of the sky and environment",
       "marks": 1,
@@ -194,9 +194,9 @@
       "question": "Which is an example of using sky observations in everyday life?",
       "options": [
         "Using star patterns to support navigation or seasonal knowledge",
-        "Ignoring patterns in the night sky",
         "Changing the length of a day",
-        "Stopping the Moon from moving"
+        "Stopping the Moon from moving",
+        "Ignoring patterns in the night sky"
       ],
       "answer": "Using star patterns to support navigation or seasonal knowledge",
       "marks": 1,
@@ -214,10 +214,10 @@
       ],
       "question": "Why have models of the Universe changed over time?",
       "options": [
+        "The Universe stopped changing",
         "New evidence and better technology have improved our understanding",
         "Scientists stopped observing the sky",
-        "Old ideas are always correct",
-        "The Universe stopped changing"
+        "Old ideas are always correct"
       ],
       "answer": "New evidence and better technology have improved our understanding",
       "marks": 1,
@@ -235,10 +235,10 @@
       ],
       "question": "Which tool has helped scientists observe distant objects in space?",
       "options": [
-        "Telescope",
-        "Microscope",
         "Thermometer",
-        "Stopwatch"
+        "Telescope",
+        "Stopwatch",
+        "Microscope"
       ],
       "answer": "Telescope",
       "marks": 1,
@@ -257,9 +257,9 @@
       ],
       "question": "Which is a direct observation?",
       "options": [
+        "The Moon formed yesterday.",
         "The Moon appears bright.",
         "The Moon makes its own light.",
-        "The Moon formed yesterday.",
         "The Moon is made of ice."
       ],
       "answer": "The Moon appears bright.",
@@ -279,9 +279,9 @@
       "question": "Which instrument measures elapsed time?",
       "options": [
         "Stopwatch",
-        "Balance",
+        "Ruler",
         "Thermometer",
-        "Ruler"
+        "Balance"
       ],
       "answer": "Stopwatch",
       "marks": 1,
@@ -300,9 +300,9 @@
       "question": "What does a telescope collect to form an image of a distant star?",
       "options": [
         "Light",
+        "Soil",
         "Sound",
-        "Air",
-        "Soil"
+        "Air"
       ],
       "answer": "Light",
       "marks": 1,
@@ -320,10 +320,10 @@
       ],
       "question": "Which object orbits Earth naturally?",
       "options": [
-        "The Moon",
+        "Jupiter",
         "The Sun",
-        "Mars",
-        "Jupiter"
+        "The Moon",
+        "Mars"
       ],
       "answer": "The Moon",
       "marks": 1,
@@ -341,10 +341,10 @@
       ],
       "question": "Which object is a star?",
       "options": [
-        "The Sun",
-        "Earth",
+        "Venus",
         "The Moon",
-        "Venus"
+        "Earth",
+        "The Sun"
       ],
       "answer": "The Sun",
       "marks": 1,
@@ -362,8 +362,8 @@
       ],
       "question": "What does Earth orbit?",
       "options": [
-        "The Sun",
         "The Moon",
+        "The Sun",
         "Mars",
         "The North Star"
       ],
@@ -384,9 +384,9 @@
       "question": "What is a galaxy?",
       "options": [
         "A vast collection of stars, gas and dust",
-        "One planet and its moons",
+        "A cloud in Earth’s atmosphere",
         "A single bright star",
-        "A cloud in Earth’s atmosphere"
+        "One planet and its moons"
       ],
       "answer": "A vast collection of stars, gas and dust",
       "marks": 1,
@@ -404,8 +404,8 @@
       ],
       "question": "Which object reflects sunlight to appear bright in our sky?",
       "options": [
-        "The Moon",
         "The Sun",
+        "The Moon",
         "A distant star",
         "A lamp"
       ],
@@ -427,8 +427,8 @@
       "options": [
         "One year",
         "One day",
-        "One week",
-        "One month"
+        "One month",
+        "One week"
       ],
       "answer": "One year",
       "marks": 1,
@@ -446,10 +446,10 @@
       ],
       "question": "What is a constellation as seen from Earth?",
       "options": [
-        "A named pattern or region of the sky",
-        "A group of planets circling Earth",
         "One star with many moons",
-        "A shape made by clouds"
+        "A shape made by clouds",
+        "A group of planets circling Earth",
+        "A named pattern or region of the sky"
       ],
       "answer": "A named pattern or region of the sky",
       "marks": 1,
@@ -468,9 +468,9 @@
       "question": "Why is the Sun easier to study in detail than other stars?",
       "options": [
         "It is much closer to Earth.",
-        "It is the only star that gives off light.",
         "It stands still in space.",
-        "It is bigger than every other star."
+        "It is bigger than every other star.",
+        "It is the only star that gives off light."
       ],
       "answer": "It is much closer to Earth.",
       "marks": 1,
@@ -509,9 +509,9 @@
       ],
       "question": "Which statement is an inference from seeing a tree shadow move?",
       "options": [
-        "The Sun’s apparent position changed.",
         "The shadow was 25 cm long at noon.",
         "The shadow lay west of the tree at 9 am.",
+        "The Sun’s apparent position changed.",
         "The shadow crossed a chalk mark."
       ],
       "answer": "The Sun’s apparent position changed.",
@@ -530,10 +530,10 @@
       ],
       "question": "To compare how quickly two sites cool at night, what should match?",
       "options": [
-        "The measuring times and type of thermometer",
+        "The location of both sites",
         "The temperature readings",
         "The final conclusion",
-        "The location of both sites"
+        "The measuring times and type of thermometer"
       ],
       "answer": "The measuring times and type of thermometer",
       "marks": 1,
@@ -572,10 +572,10 @@
       ],
       "question": "Why does the Moon appear to change shape over a month?",
       "options": [
-        "We see different amounts of its sunlit half.",
         "Earth’s shadow covers it every night.",
-        "It changes shape as it cools.",
-        "The Sun lights different physical sides permanently."
+        "We see different amounts of its sunlit half.",
+        "The Sun lights different physical sides permanently.",
+        "It changes shape as it cools."
       ],
       "answer": "We see different amounts of its sunlit half.",
       "marks": 1,
@@ -593,10 +593,10 @@
       ],
       "question": "Why do stars appear to move across the sky during one night?",
       "options": [
-        "Earth rotates.",
         "Stars all orbit Earth overnight.",
-        "Earth’s orbit takes one night.",
-        "Clouds push the stars along."
+        "Clouds push the stars along.",
+        "Earth rotates.",
+        "Earth’s orbit takes one night."
       ],
       "answer": "Earth rotates.",
       "marks": 1,
@@ -616,8 +616,8 @@
       "options": [
         "The Moon lies between the Sun and Earth.",
         "Earth lies between the Sun and Moon.",
-        "The Sun lies between Earth and Moon.",
-        "The Moon moves behind Mars."
+        "The Moon moves behind Mars.",
+        "The Sun lies between Earth and Moon."
       ],
       "answer": "The Moon lies between the Sun and Earth.",
       "marks": 1,
@@ -635,10 +635,10 @@
       ],
       "question": "Which model best represents a lunar eclipse?",
       "options": [
-        "Earth lies between the Sun and Moon.",
-        "The Moon lies between Earth and the Sun.",
         "The Sun lies between Earth and Moon.",
-        "The Moon moves inside Earth’s atmosphere."
+        "The Moon lies between Earth and the Sun.",
+        "The Moon moves inside Earth’s atmosphere.",
+        "Earth lies between the Sun and Moon."
       ],
       "answer": "Earth lies between the Sun and Moon.",
       "marks": 1,
@@ -657,8 +657,8 @@
       "question": "Why can Venus appear bright although it is a planet?",
       "options": [
         "Its clouds reflect sunlight.",
-        "It burns like the Sun.",
         "It reflects only light from Earth.",
+        "It burns like the Sun.",
         "It has no atmosphere."
       ],
       "answer": "Its clouds reflect sunlight.",
@@ -677,8 +677,8 @@
       ],
       "question": "What improves when a telescope collects more light from a faint object?",
       "options": [
-        "The object can be detected more clearly.",
         "The object moves closer.",
+        "The object can be detected more clearly.",
         "The object becomes hotter.",
         "The speed of light increases."
       ],
@@ -698,10 +698,10 @@
       ],
       "question": "What is a respectful first step before sharing a community’s sky knowledge in class?",
       "options": [
-        "Consult the relevant knowledge holders and use approved material.",
         "Assume the knowledge is identical across Australia.",
+        "Combine unrelated stories into one account.",
         "Use an anonymous online retelling without checking it.",
-        "Combine unrelated stories into one account."
+        "Consult the relevant knowledge holders and use approved material."
       ],
       "answer": "Consult the relevant knowledge holders and use approved material.",
       "marks": 1,
@@ -720,9 +720,9 @@
       "question": "Why might different communities use different seasonal sky indicators?",
       "options": [
         "They observe from different places and relate the sky to local changes.",
-        "Only one community can observe stars correctly.",
+        "Every seasonal indicator must use the same star.",
         "Stars shine only in one area.",
-        "Every seasonal indicator must use the same star."
+        "Only one community can observe stars correctly."
       ],
       "answer": "They observe from different places and relate the sky to local changes.",
       "marks": 1,
@@ -740,10 +740,10 @@
       ],
       "question": "A student records shadow length at 9 am, noon and 3 pm. What is the measured variable?",
       "options": [
-        "Shadow length",
-        "Time of day",
         "The location of the stick",
-        "The height of the stick"
+        "The height of the stick",
+        "Shadow length",
+        "Time of day"
       ],
       "answer": "Shadow length",
       "marks": 1,
@@ -761,10 +761,10 @@
       ],
       "question": "What makes a claim about changing shadow length stronger?",
       "options": [
-        "Repeated measurements at the same times on comparable days",
         "A single estimate from memory",
-        "Measuring only the shortest shadow",
-        "Removing readings that look unusual without checking"
+        "Repeated measurements at the same times on comparable days",
+        "Removing readings that look unusual without checking",
+        "Measuring only the shortest shadow"
       ],
       "answer": "Repeated measurements at the same times on comparable days",
       "marks": 1,
@@ -782,10 +782,10 @@
       ],
       "question": "What happens to a stick’s shadow as the Sun gets higher in the sky?",
       "options": [
-        "It usually gets shorter.",
         "It becomes a different material.",
         "It points straight up.",
-        "It gets longer regardless of position."
+        "It gets longer regardless of position.",
+        "It usually gets shorter."
       ],
       "answer": "It usually gets shorter.",
       "marks": 1,
@@ -803,9 +803,9 @@
       ],
       "question": "Why might a model of the Solar System use different scales for sizes and distances?",
       "options": [
+        "Distances are the same for every planet.",
         "Using one scale can make either planets too small or distances too large to show.",
         "Planets change size when drawn.",
-        "Distances are the same for every planet.",
         "One scale makes gravity stop working."
       ],
       "answer": "Using one scale can make either planets too small or distances too large to show.",
@@ -824,10 +824,10 @@
       ],
       "question": "Which statement is a testable prediction?",
       "options": [
-        "If I observe at the same time tomorrow, the Moon will be farther east against the stars.",
-        "The Moon is the nicest object in the sky.",
         "The stars should be brighter because I like them.",
-        "The Moon is interesting."
+        "The Moon is interesting.",
+        "If I observe at the same time tomorrow, the Moon will be farther east against the stars.",
+        "The Moon is the nicest object in the sky."
       ],
       "answer": "If I observe at the same time tomorrow, the Moon will be farther east against the stars.",
       "marks": 1,
@@ -845,9 +845,9 @@
       ],
       "question": "What made observations of moons orbiting Jupiter important to older models?",
       "options": [
-        "They showed that some objects orbit something other than Earth.",
-        "They proved Earth has no Moon.",
         "They showed all stars orbit Jupiter.",
+        "They proved Earth has no Moon.",
+        "They showed that some objects orbit something other than Earth.",
         "They proved the Sun orbits Earth."
       ],
       "answer": "They showed that some objects orbit something other than Earth.",
@@ -867,8 +867,8 @@
       "question": "Shadow lengths at noon over three days are 21 cm, 22 cm and 61 cm. What should you do first?",
       "options": [
         "Check the method and conditions for the 61 cm reading.",
-        "Delete it because it is different.",
         "Change it to 21 cm.",
+        "Delete it because it is different.",
         "Conclude immediately that all shadows are getting longer."
       ],
       "answer": "Check the method and conditions for the 61 cm reading.",
@@ -888,9 +888,9 @@
       "question": "Earth rotated twice as fast but orbited at the same rate. What would change?",
       "options": [
         "The day would be shorter and the year would stay about the same.",
-        "The year would halve and the day would stay the same.",
         "Both would halve.",
-        "Both would stay the same."
+        "Both would stay the same.",
+        "The year would halve and the day would stay the same."
       ],
       "answer": "The day would be shorter and the year would stay about the same.",
       "marks": 1,
@@ -908,10 +908,10 @@
       ],
       "question": "Two stars look equally bright. What can you conclude from appearance alone?",
       "options": [
-        "They deliver similar apparent brightness, but may differ in distance or light output.",
+        "They must be in the same constellation.",
         "They must be equally distant.",
-        "They must give off the same amount of light.",
-        "They must be in the same constellation."
+        "They deliver similar apparent brightness, but may differ in distance or light output.",
+        "They must give off the same amount of light."
       ],
       "answer": "They deliver similar apparent brightness, but may differ in distance or light output.",
       "marks": 1,
@@ -929,10 +929,10 @@
       ],
       "question": "Why is there usually no solar eclipse at new Moon?",
       "options": [
-        "The Moon’s tilted orbit usually carries it above or below the line to the Sun.",
         "The Moon stops moving.",
-        "Earth casts its shadow at every new Moon.",
-        "The Sun is too far away for any eclipse."
+        "The Moon’s tilted orbit usually carries it above or below the line to the Sun.",
+        "The Sun is too far away for any eclipse.",
+        "Earth casts its shadow at every new Moon."
       ],
       "answer": "The Moon’s tilted orbit usually carries it above or below the line to the Sun.",
       "marks": 1,
@@ -951,8 +951,8 @@
       "question": "Why record observing location along with the time when comparing sky observations?",
       "options": [
         "Observers at different locations can see different parts or positions of the sky.",
-        "The location changes how fast Earth rotates.",
         "The location changes the star’s temperature.",
+        "The location changes how fast Earth rotates.",
         "Time is unnecessary if the location is known."
       ],
       "answer": "Observers at different locations can see different parts or positions of the sky.",
@@ -973,8 +973,8 @@
       "options": [
         "Repeat at both sites under similar weather and Moon conditions.",
         "Compare town during daytime with the field at night.",
-        "Count stars only next to the brightest town light.",
-        "Look from the field on a cloudy night."
+        "Look from the field on a cloudy night.",
+        "Count stars only next to the brightest town light."
       ],
       "answer": "Repeat at both sites under similar weather and Moon conditions.",
       "marks": 1,
@@ -992,9 +992,9 @@
       ],
       "question": "Why can a spacecraft facing away from the Sun lose power from its solar panels?",
       "options": [
-        "The panels receive less direct sunlight.",
         "There is no gravity behind the spacecraft.",
         "The spacecraft moves outside the Solar System.",
+        "The panels receive less direct sunlight.",
         "The Sun gives off sound instead of light."
       ],
       "answer": "The panels receive less direct sunlight.",
@@ -1013,10 +1013,10 @@
       ],
       "question": "A diagram draws the Moon larger than Earth for readability. What must the diagram say?",
       "options": [
-        "Object sizes are not to scale.",
         "The Moon is larger than Earth.",
+        "Earth’s orbit has changed.",
         "Both objects are at the same distance from the Sun.",
-        "Earth’s orbit has changed."
+        "Object sizes are not to scale."
       ],
       "answer": "Object sizes are not to scale.",
       "marks": 1,
@@ -1034,10 +1034,10 @@
       ],
       "question": "A community calendar links a seasonal sky event with a change on Country. What is a reasonable interpretation?",
       "options": [
-        "The sky event can be a seasonal indicator without causing the change.",
-        "The sky event must directly cause the change.",
+        "The calendar does not rely on observation.",
         "The indicator has the same meaning everywhere.",
-        "The calendar does not rely on observation."
+        "The sky event must directly cause the change.",
+        "The sky event can be a seasonal indicator without causing the change."
       ],
       "answer": "The sky event can be a seasonal indicator without causing the change.",
       "marks": 1,
@@ -1055,9 +1055,9 @@
       ],
       "question": "How can the Moon be visible in daytime?",
       "options": [
-        "It can be above the horizon while reflecting sunlight.",
-        "It makes its own light only in daytime.",
         "The Sun blocks all other objects but pushes the Moon into view.",
+        "It makes its own light only in daytime.",
+        "It can be above the horizon while reflecting sunlight.",
         "It is only visible after sunset."
       ],
       "answer": "It can be above the horizon while reflecting sunlight.",
@@ -1076,10 +1076,10 @@
       ],
       "question": "Two observing groups disagree about a planet’s apparent position. What should they compare first?",
       "options": [
-        "Observation time, location and the reference stars used",
-        "Which group has more students",
         "The colour of their notebooks",
-        "Which claim sounds simpler"
+        "Observation time, location and the reference stars used",
+        "Which claim sounds simpler",
+        "Which group has more students"
       ],
       "answer": "Observation time, location and the reference stars used",
       "marks": 1,
@@ -1097,9 +1097,9 @@
       ],
       "question": "A student records a shadow as 14 cm long. Which part of the record gives the unit?",
       "options": [
-        "cm",
         "14",
         "shadow",
+        "cm",
         "long"
       ],
       "answer": "cm",
@@ -1118,10 +1118,10 @@
       ],
       "question": "A student records a shadow as 16 cm long. Which part of the record gives the unit?",
       "options": [
-        "cm",
-        "16",
         "shadow",
-        "long"
+        "16",
+        "long",
+        "cm"
       ],
       "answer": "cm",
       "marks": 1,
@@ -1139,10 +1139,10 @@
       ],
       "question": "A student records a shadow as 18 cm long. Which part of the record gives the unit?",
       "options": [
-        "cm",
         "18",
+        "long",
         "shadow",
-        "long"
+        "cm"
       ],
       "answer": "cm",
       "marks": 1,
@@ -1160,9 +1160,9 @@
       ],
       "question": "A student records a shadow as 20 cm long. Which part of the record gives the unit?",
       "options": [
-        "cm",
         "20",
         "shadow",
+        "cm",
         "long"
       ],
       "answer": "cm",
@@ -1170,7 +1170,49 @@
       "feedback": "The unit is centimetres, written cm."
     },
     {
-      "id": "q55",
+      "id": "q121",
+      "type": "mcq",
+      "difficulty": "easy",
+      "curriculum": [
+        {
+          "id": "SCI-7.1.1",
+          "name": "Nature of science"
+        }
+      ],
+      "question": "Which activity best demonstrates how science builds knowledge?",
+      "options": [
+        "Repeating a claim without checking it",
+        "Testing an explanation against observations",
+        "Choosing an explanation because it is popular",
+        "Accepting a prediction as a measurement"
+      ],
+      "answer": "Testing an explanation against observations",
+      "marks": 1,
+      "feedback": "Science uses observations and investigations to test and refine explanations."
+    },
+    {
+      "id": "q122",
+      "type": "mcq",
+      "difficulty": "easy",
+      "curriculum": [
+        {
+          "id": "SCI-7.1.1",
+          "name": "Nature of science"
+        }
+      ],
+      "question": "Which branch of science mainly studies the motion of planets and forces acting on them?",
+      "options": [
+        "Organic chemistry",
+        "Botany",
+        "Physics",
+        "Ecology"
+      ],
+      "answer": "Physics",
+      "marks": 1,
+      "feedback": "Physics investigates motion, forces and energy; planetary science also draws on other disciplines."
+    },
+    {
+      "id": "q123",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
@@ -1179,19 +1221,19 @@
           "name": "Practice of science"
         }
       ],
-      "question": "A student records a shadow as 22 cm long. Which part of the record gives the unit?",
+      "question": "Which observation is quantitative?",
       "options": [
-        "cm",
-        "22",
-        "shadow",
-        "long"
+        "The sky looks cloudy",
+        "The shadow is 18 cm long",
+        "The surface appears rough",
+        "The Moon looks bright"
       ],
-      "answer": "cm",
+      "answer": "The shadow is 18 cm long",
       "marks": 1,
-      "feedback": "The unit is centimetres, written cm."
+      "feedback": "A quantitative observation contains a numerical measurement."
     },
     {
-      "id": "q56",
+      "id": "q124",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
@@ -1200,226 +1242,184 @@
           "name": "Practice of science"
         }
       ],
-      "question": "A student records a shadow as 24 cm long. Which part of the record gives the unit?",
+      "question": "A student wants to measure air temperature during an observation. Which instrument should they choose?",
       "options": [
-        "cm",
-        "24",
-        "shadow",
-        "long"
+        "Measuring cylinder",
+        "Thermometer",
+        "Stopwatch",
+        "Spring balance"
       ],
-      "answer": "cm",
+      "answer": "Thermometer",
       "marks": 1,
-      "feedback": "The unit is centimetres, written cm."
+      "feedback": "A thermometer measures temperature, while the other tools measure different quantities."
     },
     {
-      "id": "q57",
+      "id": "q125",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
-          "id": "SCI-7.1.2",
-          "name": "Practice of science"
+          "id": "SCI-7.1.3",
+          "name": "Space science"
         }
       ],
-      "question": "A student records a shadow as 26 cm long. Which part of the record gives the unit?",
+      "question": "What is the main source of light reflected by the Moon?",
       "options": [
-        "cm",
-        "26",
-        "shadow",
-        "long"
+        "The Moon's interior",
+        "Other moons",
+        "Earth's atmosphere",
+        "The Sun"
       ],
-      "answer": "cm",
+      "answer": "The Sun",
       "marks": 1,
-      "feedback": "The unit is centimetres, written cm."
+      "feedback": "The Moon is visible mainly because sunlight reflects from its surface."
     },
     {
-      "id": "q58",
+      "id": "q126",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
-          "id": "SCI-7.1.2",
-          "name": "Practice of science"
+          "id": "SCI-7.1.3",
+          "name": "Space science"
         }
       ],
-      "question": "A student records a shadow as 28 cm long. Which part of the record gives the unit?",
+      "question": "Which object is the closest star to Earth?",
       "options": [
-        "cm",
-        "28",
-        "shadow",
-        "long"
+        "The Sun",
+        "Venus",
+        "Sirius",
+        "The Moon"
       ],
-      "answer": "cm",
+      "answer": "The Sun",
       "marks": 1,
-      "feedback": "The unit is centimetres, written cm."
+      "feedback": "The Sun is our nearest star; the Moon and Venus are not stars."
     },
     {
-      "id": "q59",
+      "id": "q127",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
-          "id": "SCI-7.1.2",
-          "name": "Practice of science"
+          "id": "SCI-7.1.3",
+          "name": "Space science"
         }
       ],
-      "question": "A student records a shadow as 30 cm long. Which part of the record gives the unit?",
+      "question": "What is Earth's natural satellite?",
       "options": [
-        "cm",
-        "30",
-        "shadow",
-        "long"
+        "Mars",
+        "The Moon",
+        "Mercury",
+        "The Sun"
       ],
-      "answer": "cm",
+      "answer": "The Moon",
       "marks": 1,
-      "feedback": "The unit is centimetres, written cm."
+      "feedback": "A natural satellite orbits a larger body; the Moon orbits Earth."
     },
     {
-      "id": "q60",
+      "id": "q128",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
-          "id": "SCI-7.1.2",
-          "name": "Practice of science"
+          "id": "SCI-7.1.3",
+          "name": "Space science"
         }
       ],
-      "question": "A student records a shadow as 32 cm long. Which part of the record gives the unit?",
+      "question": "About how long does Earth take to rotate once relative to the Sun?",
       "options": [
-        "cm",
-        "32",
-        "shadow",
-        "long"
+        "365 days",
+        "7 days",
+        "24 hours",
+        "28 days"
       ],
-      "answer": "cm",
+      "answer": "24 hours",
       "marks": 1,
-      "feedback": "The unit is centimetres, written cm."
+      "feedback": "Earth's mean solar day lasts approximately 24 hours."
     },
     {
-      "id": "q61",
+      "id": "q129",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
-          "id": "SCI-7.1.2",
-          "name": "Practice of science"
+          "id": "SCI-7.1.3",
+          "name": "Space science"
         }
       ],
-      "question": "A student records a shadow as 34 cm long. Which part of the record gives the unit?",
+      "question": "Which planet is known for its prominent ring system?",
       "options": [
-        "cm",
-        "34",
-        "shadow",
-        "long"
+        "Earth",
+        "Saturn",
+        "Mars",
+        "Mercury"
       ],
-      "answer": "cm",
+      "answer": "Saturn",
       "marks": 1,
-      "feedback": "The unit is centimetres, written cm."
+      "feedback": "Saturn's rings are especially prominent, although other giant planets also have rings."
     },
     {
-      "id": "q62",
+      "id": "q130",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
-          "id": "SCI-7.1.2",
-          "name": "Practice of science"
+          "id": "SCI-7.1.4",
+          "name": "Aboriginal astronomy"
         }
       ],
-      "question": "A student records a shadow as 36 cm long. Which part of the record gives the unit?",
+      "question": "A class wants to learn about local Aboriginal and Torres Strait Islander Peoples' sky knowledges. Which is the most appropriate starting source?",
       "options": [
-        "cm",
-        "36",
-        "shadow",
-        "long"
+        "A fictional story written by the class",
+        "A source assumed to represent every community",
+        "An unattributed social-media post",
+        "Material approved by the relevant Traditional Custodians or knowledge holders"
       ],
-      "answer": "cm",
+      "answer": "Material approved by the relevant Traditional Custodians or knowledge holders",
       "marks": 1,
-      "feedback": "The unit is centimetres, written cm."
+      "feedback": "Knowledge is connected to specific communities; teachers should use appropriate approved sources."
     },
     {
-      "id": "q63",
+      "id": "q131",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
-          "id": "SCI-7.1.2",
-          "name": "Practice of science"
+          "id": "SCI-7.1.1",
+          "name": "Nature of science"
         }
       ],
-      "question": "A student records a shadow as 38 cm long. Which part of the record gives the unit?",
+      "question": "Why do scientists share their methods and results?",
       "options": [
-        "cm",
-        "38",
-        "shadow",
-        "long"
+        "So only the original researchers can interpret them",
+        "So every experiment must produce identical data",
+        "So others can evaluate and build on the work",
+        "So new findings no longer need checking"
       ],
-      "answer": "cm",
+      "answer": "So others can evaluate and build on the work",
       "marks": 1,
-      "feedback": "The unit is centimetres, written cm."
+      "feedback": "Open scientific communication allows others to evaluate evidence and extend investigations."
     },
     {
-      "id": "q64",
+      "id": "q132",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
-          "id": "SCI-7.1.2",
-          "name": "Practice of science"
+          "id": "SCI-7.1.5",
+          "name": "Observing the Universe in context"
         }
       ],
-      "question": "A student records a shadow as 40 cm long. Which part of the record gives the unit?",
+      "question": "Which technology provides observations of Earth from orbit?",
       "options": [
-        "cm",
-        "40",
-        "shadow",
-        "long"
+        "An Earth-observing satellite",
+        "A laboratory scale",
+        "A light microscope",
+        "A ground-based rain gauge"
       ],
-      "answer": "cm",
+      "answer": "An Earth-observing satellite",
       "marks": 1,
-      "feedback": "The unit is centimetres, written cm."
-    },
-    {
-      "id": "q65",
-      "type": "mcq",
-      "difficulty": "easy",
-      "curriculum": [
-        {
-          "id": "SCI-7.1.2",
-          "name": "Practice of science"
-        }
-      ],
-      "question": "A student records a shadow as 42 cm long. Which part of the record gives the unit?",
-      "options": [
-        "cm",
-        "42",
-        "shadow",
-        "long"
-      ],
-      "answer": "cm",
-      "marks": 1,
-      "feedback": "The unit is centimetres, written cm."
-    },
-    {
-      "id": "q66",
-      "type": "mcq",
-      "difficulty": "easy",
-      "curriculum": [
-        {
-          "id": "SCI-7.1.2",
-          "name": "Practice of science"
-        }
-      ],
-      "question": "A student records a shadow as 44 cm long. Which part of the record gives the unit?",
-      "options": [
-        "cm",
-        "44",
-        "shadow",
-        "long"
-      ],
-      "answer": "cm",
-      "marks": 1,
-      "feedback": "The unit is centimetres, written cm."
+      "feedback": "Satellite instruments gather observations across large areas of Earth's surface."
     },
     {
       "id": "q67",
@@ -1433,10 +1433,10 @@
       ],
       "question": "A student records a shadow as 46 cm long. Which part of the record gives the unit?",
       "options": [
+        "long",
         "cm",
         "46",
-        "shadow",
-        "long"
+        "shadow"
       ],
       "answer": "cm",
       "marks": 1,
@@ -1454,10 +1454,10 @@
       ],
       "question": "A student records a shadow as 48 cm long. Which part of the record gives the unit?",
       "options": [
-        "cm",
-        "48",
         "shadow",
-        "long"
+        "48",
+        "long",
+        "cm"
       ],
       "answer": "cm",
       "marks": 1,
@@ -1475,10 +1475,10 @@
       ],
       "question": "A student records a shadow as 50 cm long. Which part of the record gives the unit?",
       "options": [
-        "cm",
+        "long",
         "50",
         "shadow",
-        "long"
+        "cm"
       ],
       "answer": "cm",
       "marks": 1,
@@ -1497,9 +1497,9 @@
       "question": "A student records a shadow as 52 cm long. Which part of the record gives the unit?",
       "options": [
         "cm",
+        "long",
         "52",
-        "shadow",
-        "long"
+        "shadow"
       ],
       "answer": "cm",
       "marks": 1,
@@ -1517,10 +1517,10 @@
       ],
       "question": "A stick casts a 14 cm shadow in the morning and a 3 cm shadow at noon. How much shorter is the noon shadow?",
       "options": [
-        "11 cm",
-        "17 cm",
         "14 cm",
-        "3 cm"
+        "3 cm",
+        "11 cm",
+        "17 cm"
       ],
       "answer": "11 cm",
       "marks": 1,
@@ -1538,10 +1538,10 @@
       ],
       "question": "A stick casts a 16 cm shadow in the morning and a 4 cm shadow at noon. How much shorter is the noon shadow?",
       "options": [
-        "12 cm",
         "20 cm",
-        "16 cm",
-        "4 cm"
+        "4 cm",
+        "12 cm",
+        "16 cm"
       ],
       "answer": "12 cm",
       "marks": 1,
@@ -1559,10 +1559,10 @@
       ],
       "question": "A stick casts a 18 cm shadow in the morning and a 5 cm shadow at noon. How much shorter is the noon shadow?",
       "options": [
-        "13 cm",
         "23 cm",
+        "5 cm",
         "18 cm",
-        "5 cm"
+        "13 cm"
       ],
       "answer": "13 cm",
       "marks": 1,
@@ -1580,10 +1580,10 @@
       ],
       "question": "A stick casts a 20 cm shadow in the morning and a 6 cm shadow at noon. How much shorter is the noon shadow?",
       "options": [
-        "14 cm",
-        "26 cm",
+        "6 cm",
         "20 cm",
-        "6 cm"
+        "14 cm",
+        "26 cm"
       ],
       "answer": "14 cm",
       "marks": 1,
@@ -1601,9 +1601,9 @@
       ],
       "question": "A stick casts a 22 cm shadow in the morning and a 7 cm shadow at noon. How much shorter is the noon shadow?",
       "options": [
+        "22 cm",
         "15 cm",
         "29 cm",
-        "22 cm",
         "7 cm"
       ],
       "answer": "15 cm",
@@ -1623,58 +1623,58 @@
       "question": "A stick casts a 24 cm shadow in the morning and a 8 cm shadow at noon. How much shorter is the noon shadow?",
       "options": [
         "16 cm",
-        "32 cm",
         "24 cm",
-        "8 cm"
+        "8 cm",
+        "32 cm"
       ],
       "answer": "16 cm",
       "marks": 1,
       "feedback": "Subtract the noon measurement from the morning measurement. The difference is 16 cm."
     },
     {
-      "id": "q77",
+      "id": "q133",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
-          "id": "SCI-7.1.2",
-          "name": "Practice of science"
+          "id": "SCI-7.1.1",
+          "name": "Nature of science"
         }
       ],
-      "question": "A stick casts a 26 cm shadow in the morning and a 9 cm shadow at noon. How much shorter is the noon shadow?",
+      "question": "A biologist and an astronomer investigate whether a distant planet might support life. Why is collaboration valuable?",
       "options": [
-        "17 cm",
-        "35 cm",
-        "26 cm",
-        "9 cm"
+        "They can combine knowledge of living systems and planetary conditions",
+        "They must use identical methods for every question",
+        "One discipline can replace all the evidence from the other",
+        "Collaboration means predictions no longer need testing"
       ],
-      "answer": "17 cm",
+      "answer": "They can combine knowledge of living systems and planetary conditions",
       "marks": 1,
-      "feedback": "Subtract the noon measurement from the morning measurement. The difference is 17 cm."
+      "feedback": "Different disciplines bring useful methods and knowledge to a complex research question."
     },
     {
-      "id": "q78",
+      "id": "q134",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
-          "id": "SCI-7.1.2",
-          "name": "Practice of science"
+          "id": "SCI-7.1.1",
+          "name": "Nature of science"
         }
       ],
-      "question": "A stick casts a 28 cm shadow in the morning and a 3 cm shadow at noon. How much shorter is the noon shadow?",
+      "question": "A student says a scientific theory is just an untested guess. Which response is most accurate?",
       "options": [
-        "25 cm",
-        "31 cm",
-        "28 cm",
-        "3 cm"
+        "A scientific theory explains observations using substantial supporting evidence",
+        "A scientific theory becomes a law simply when enough people agree",
+        "A scientific theory is another name for a single measurement",
+        "A scientific theory is accepted only when no experiments can test it"
       ],
-      "answer": "25 cm",
+      "answer": "A scientific theory explains observations using substantial supporting evidence",
       "marks": 1,
-      "feedback": "Subtract the noon measurement from the morning measurement. The difference is 25 cm."
+      "feedback": "A scientific theory is a broad, evidence-supported explanation; theories and laws have different roles."
     },
     {
-      "id": "q79",
+      "id": "q135",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
@@ -1683,19 +1683,19 @@
           "name": "Practice of science"
         }
       ],
-      "question": "A stick casts a 30 cm shadow in the morning and a 4 cm shadow at noon. How much shorter is the noon shadow?",
+      "question": "A class compares shadow lengths from sticks of different heights. What should they keep the same?",
       "options": [
-        "26 cm",
-        "34 cm",
-        "30 cm",
-        "4 cm"
+        "The height of every stick",
+        "The final conclusion",
+        "The measured shadow lengths",
+        "Observation time and location"
       ],
-      "answer": "26 cm",
+      "answer": "Observation time and location",
       "marks": 1,
-      "feedback": "Subtract the noon measurement from the morning measurement. The difference is 26 cm."
+      "feedback": "Standardising time and location makes differences in shadow length more attributable to stick height."
     },
     {
-      "id": "q80",
+      "id": "q136",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
@@ -1704,19 +1704,19 @@
           "name": "Practice of science"
         }
       ],
-      "question": "A stick casts a 32 cm shadow in the morning and a 5 cm shadow at noon. How much shorter is the noon shadow?",
+      "question": "A student records a shadow length as 18 at midday. Which information is needed to interpret the value?",
       "options": [
-        "27 cm",
-        "37 cm",
-        "32 cm",
-        "5 cm"
+        "The measurement unit",
+        "The title of the lesson",
+        "The student's preferred colour",
+        "The number of group members"
       ],
-      "answer": "27 cm",
+      "answer": "The measurement unit",
       "marks": 1,
-      "feedback": "Subtract the noon measurement from the morning measurement. The difference is 27 cm."
+      "feedback": "A numerical measurement needs a unit to communicate its size."
     },
     {
-      "id": "q81",
+      "id": "q137",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
@@ -1725,163 +1725,163 @@
           "name": "Practice of science"
         }
       ],
-      "question": "A stick casts a 34 cm shadow in the morning and a 6 cm shadow at noon. How much shorter is the noon shadow?",
+      "question": "Two groups measure the same shadow as 24 cm and 32 cm. What should they compare first?",
       "options": [
-        "28 cm",
-        "40 cm",
-        "34 cm",
-        "6 cm"
+        "Which group has more members",
+        "How they defined and measured the shadow's endpoints",
+        "Which value looks closer to a prediction",
+        "Which group measured with more enthusiasm"
       ],
-      "answer": "28 cm",
+      "answer": "How they defined and measured the shadow's endpoints",
       "marks": 1,
-      "feedback": "Subtract the noon measurement from the morning measurement. The difference is 28 cm."
+      "feedback": "Differences in measurement technique may explain disagreement and should be checked before drawing conclusions."
     },
     {
-      "id": "q82",
+      "id": "q138",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
-          "id": "SCI-7.1.2",
-          "name": "Practice of science"
+          "id": "SCI-7.1.3",
+          "name": "Space science"
         }
       ],
-      "question": "A stick casts a 36 cm shadow in the morning and a 7 cm shadow at noon. How much shorter is the noon shadow?",
+      "question": "Why are lunar phases visible even when there is no eclipse?",
       "options": [
-        "29 cm",
-        "43 cm",
-        "36 cm",
-        "7 cm"
+        "The Moon gradually produces and loses its own light",
+        "As the Moon orbits Earth, we see varying portions of its illuminated half",
+        "The Sun changes its size each week",
+        "Earth's shadow covers a different part of the Moon every night"
       ],
-      "answer": "29 cm",
+      "answer": "As the Moon orbits Earth, we see varying portions of its illuminated half",
       "marks": 1,
-      "feedback": "Subtract the noon measurement from the morning measurement. The difference is 29 cm."
+      "feedback": "The changing geometry of the Sun, Earth and Moon determines the visible illuminated portion."
     },
     {
-      "id": "q83",
+      "id": "q139",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
-          "id": "SCI-7.1.2",
-          "name": "Practice of science"
+          "id": "SCI-7.1.3",
+          "name": "Space science"
         }
       ],
-      "question": "A stick casts a 38 cm shadow in the morning and a 8 cm shadow at noon. How much shorter is the noon shadow?",
+      "question": "Why are seasons opposite in the Northern and Southern Hemispheres?",
       "options": [
-        "30 cm",
-        "46 cm",
-        "38 cm",
-        "8 cm"
+        "Earth's tilted axis changes sunlight angle and day length differently in each hemisphere",
+        "The Sun moves between the hemispheres each year",
+        "Earth reverses its rotation every six months",
+        "Earth is much closer to the Sun during both hemispheres' summers"
       ],
-      "answer": "30 cm",
+      "answer": "Earth's tilted axis changes sunlight angle and day length differently in each hemisphere",
       "marks": 1,
-      "feedback": "Subtract the noon measurement from the morning measurement. The difference is 30 cm."
+      "feedback": "Axial tilt produces opposite seasonal patterns of solar heating in the hemispheres."
     },
     {
-      "id": "q84",
+      "id": "q140",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
-          "id": "SCI-7.1.2",
-          "name": "Practice of science"
+          "id": "SCI-7.1.3",
+          "name": "Space science"
         }
       ],
-      "question": "A stick casts a 40 cm shadow in the morning and a 9 cm shadow at noon. How much shorter is the noon shadow?",
+      "question": "Which observation would support the idea that Earth rotates?",
       "options": [
-        "31 cm",
-        "49 cm",
-        "40 cm",
-        "9 cm"
+        "The Moon has surface craters",
+        "The apparent position of stars changes across the sky during a night",
+        "Some stars have different colours",
+        "Jupiter has several moons"
       ],
-      "answer": "31 cm",
+      "answer": "The apparent position of stars changes across the sky during a night",
       "marks": 1,
-      "feedback": "Subtract the noon measurement from the morning measurement. The difference is 31 cm."
+      "feedback": "Earth's rotation changes the direction an observer faces relative to distant stars during the night."
     },
     {
-      "id": "q85",
+      "id": "q141",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
-          "id": "SCI-7.1.2",
-          "name": "Practice of science"
+          "id": "SCI-7.1.4",
+          "name": "Aboriginal astronomy"
         }
       ],
-      "question": "A stick casts a 42 cm shadow in the morning and a 3 cm shadow at noon. How much shorter is the noon shadow?",
+      "question": "A published, community-approved resource describes a particular sky indicator used on Country. Why should the class record which community the resource represents?",
       "options": [
-        "39 cm",
-        "45 cm",
-        "42 cm",
-        "3 cm"
+        "To show that sky observations never depend on location",
+        "To remove the need to consult the resource",
+        "To decide that only one community has accurate observations",
+        "To avoid treating local knowledge as if it applied identically to all communities"
       ],
-      "answer": "39 cm",
+      "answer": "To avoid treating local knowledge as if it applied identically to all communities",
       "marks": 1,
-      "feedback": "Subtract the noon measurement from the morning measurement. The difference is 39 cm."
+      "feedback": "Cultural knowledge has local context and attribution; respectful use preserves those distinctions."
     },
     {
-      "id": "q86",
+      "id": "q142",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
-          "id": "SCI-7.1.2",
-          "name": "Practice of science"
+          "id": "SCI-7.1.5",
+          "name": "Observing the Universe in context"
         }
       ],
-      "question": "A stick casts a 44 cm shadow in the morning and a 4 cm shadow at noon. How much shorter is the noon shadow?",
+      "question": "An astronomer wants to observe faint objects from the ground. Which location is most suitable, assuming otherwise similar conditions?",
       "options": [
-        "40 cm",
-        "48 cm",
-        "44 cm",
-        "4 cm"
+        "A dark site away from bright artificial lights",
+        "A site with persistent cloud cover",
+        "A city centre beside floodlights",
+        "A location with a brightly illuminated horizon"
       ],
-      "answer": "40 cm",
+      "answer": "A dark site away from bright artificial lights",
       "marks": 1,
-      "feedback": "Subtract the noon measurement from the morning measurement. The difference is 40 cm."
+      "feedback": "Dark skies reduce the interference from artificial light when observing faint objects."
     },
     {
-      "id": "q87",
+      "id": "q143",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
-          "id": "SCI-7.1.2",
-          "name": "Practice of science"
+          "id": "SCI-7.1.5",
+          "name": "Observing the Universe in context"
         }
       ],
-      "question": "A stick casts a 46 cm shadow in the morning and a 5 cm shadow at noon. How much shorter is the noon shadow?",
+      "question": "A spacecraft takes several images of the same region over time. Why are repeated images useful?",
       "options": [
-        "41 cm",
-        "51 cm",
-        "46 cm",
-        "5 cm"
+        "They guarantee that all interpretations are correct",
+        "They can reveal changes and movement that a single image cannot show",
+        "They always make every object appear larger",
+        "They remove the need to record when images were taken"
       ],
-      "answer": "41 cm",
+      "answer": "They can reveal changes and movement that a single image cannot show",
       "marks": 1,
-      "feedback": "Subtract the noon measurement from the morning measurement. The difference is 41 cm."
+      "feedback": "Comparing images taken at different times can reveal changes and support more robust interpretation."
     },
     {
-      "id": "q88",
+      "id": "q144",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
-          "id": "SCI-7.1.2",
-          "name": "Practice of science"
+          "id": "SCI-7.1.5",
+          "name": "Observing the Universe in context"
         }
       ],
-      "question": "A stick casts a 48 cm shadow in the morning and a 6 cm shadow at noon. How much shorter is the noon shadow?",
+      "question": "A classroom model uses a lamp to represent the Sun and a ball to represent Earth. What must the model demonstrate to explain day and night?",
       "options": [
-        "42 cm",
-        "54 cm",
-        "48 cm",
-        "6 cm"
+        "The lamp turning off every twelve hours",
+        "The lamp orbiting the ball every day",
+        "The ball changing its size once per day",
+        "Earth rotating so different sides face the lamp"
       ],
-      "answer": "42 cm",
+      "answer": "Earth rotating so different sides face the lamp",
       "marks": 1,
-      "feedback": "Subtract the noon measurement from the morning measurement. The difference is 42 cm."
+      "feedback": "Day and night result when Earth's rotation brings places into and out of direct sunlight."
     },
     {
       "id": "q89",
@@ -1895,10 +1895,10 @@
       ],
       "question": "A stick casts a 50 cm shadow in the morning and a 7 cm shadow at noon. How much shorter is the noon shadow?",
       "options": [
+        "7 cm",
         "43 cm",
         "57 cm",
-        "50 cm",
-        "7 cm"
+        "50 cm"
       ],
       "answer": "43 cm",
       "marks": 1,
@@ -1918,8 +1918,8 @@
       "options": [
         "44 cm",
         "60 cm",
-        "52 cm",
-        "8 cm"
+        "8 cm",
+        "52 cm"
       ],
       "answer": "44 cm",
       "marks": 1,
@@ -1937,10 +1937,10 @@
       ],
       "question": "A stick casts a 54 cm shadow in the morning and a 9 cm shadow at noon. How much shorter is the noon shadow?",
       "options": [
-        "45 cm",
+        "9 cm",
         "63 cm",
         "54 cm",
-        "9 cm"
+        "45 cm"
       ],
       "answer": "45 cm",
       "marks": 1,
@@ -1958,10 +1958,10 @@
       ],
       "question": "A stick casts a 56 cm shadow in the morning and a 3 cm shadow at noon. How much shorter is the noon shadow?",
       "options": [
-        "53 cm",
-        "59 cm",
         "56 cm",
-        "3 cm"
+        "53 cm",
+        "3 cm",
+        "59 cm"
       ],
       "answer": "53 cm",
       "marks": 1,
@@ -1980,9 +1980,9 @@
       "question": "In a scale model of a planetary system, 1 cm represents 2 million km. Two planets are shown 14 cm and 3 cm from the star on the same side. How far apart are they in the modelled system?",
       "options": [
         "22 million km",
-        "34 million km",
         "28 million km",
-        "11 million km"
+        "11 million km",
+        "34 million km"
       ],
       "answer": "22 million km",
       "marks": 1,
@@ -2000,10 +2000,10 @@
       ],
       "question": "In a scale model of a planetary system, 1 cm represents 3 million km. Two planets are shown 16 cm and 4 cm from the star on the same side. How far apart are they in the modelled system?",
       "options": [
+        "12 million km",
         "36 million km",
-        "60 million km",
         "48 million km",
-        "12 million km"
+        "60 million km"
       ],
       "answer": "36 million km",
       "marks": 1,
@@ -2021,10 +2021,10 @@
       ],
       "question": "In a scale model of a planetary system, 1 cm represents 4 million km. Two planets are shown 18 cm and 5 cm from the star on the same side. How far apart are they in the modelled system?",
       "options": [
-        "52 million km",
         "92 million km",
         "72 million km",
-        "13 million km"
+        "13 million km",
+        "52 million km"
       ],
       "answer": "52 million km",
       "marks": 1,
@@ -2043,9 +2043,9 @@
       "question": "In a scale model of a planetary system, 1 cm represents 5 million km. Two planets are shown 20 cm and 6 cm from the star on the same side. How far apart are they in the modelled system?",
       "options": [
         "70 million km",
-        "130 million km",
         "100 million km",
-        "14 million km"
+        "14 million km",
+        "130 million km"
       ],
       "answer": "70 million km",
       "marks": 1,
@@ -2063,10 +2063,10 @@
       ],
       "question": "In a scale model of a planetary system, 1 cm represents 6 million km. Two planets are shown 22 cm and 7 cm from the star on the same side. How far apart are they in the modelled system?",
       "options": [
-        "90 million km",
         "174 million km",
-        "132 million km",
-        "15 million km"
+        "15 million km",
+        "90 million km",
+        "132 million km"
       ],
       "answer": "90 million km",
       "marks": 1,
@@ -2084,9 +2084,9 @@
       ],
       "question": "In a scale model of a planetary system, 1 cm represents 2 million km. Two planets are shown 24 cm and 8 cm from the star on the same side. How far apart are they in the modelled system?",
       "options": [
-        "32 million km",
         "64 million km",
         "48 million km",
+        "32 million km",
         "16 million km"
       ],
       "answer": "32 million km",
@@ -2105,10 +2105,10 @@
       ],
       "question": "In a scale model of a planetary system, 1 cm represents 3 million km. Two planets are shown 26 cm and 9 cm from the star on the same side. How far apart are they in the modelled system?",
       "options": [
-        "51 million km",
-        "105 million km",
         "78 million km",
-        "17 million km"
+        "17 million km",
+        "51 million km",
+        "105 million km"
       ],
       "answer": "51 million km",
       "marks": 1,
@@ -2126,10 +2126,10 @@
       ],
       "question": "In a scale model of a planetary system, 1 cm represents 4 million km. Two planets are shown 28 cm and 3 cm from the star on the same side. How far apart are they in the modelled system?",
       "options": [
-        "100 million km",
-        "124 million km",
+        "25 million km",
         "112 million km",
-        "25 million km"
+        "100 million km",
+        "124 million km"
       ],
       "answer": "100 million km",
       "marks": 1,
@@ -2147,10 +2147,10 @@
       ],
       "question": "In a scale model of a planetary system, 1 cm represents 5 million km. Two planets are shown 30 cm and 4 cm from the star on the same side. How far apart are they in the modelled system?",
       "options": [
-        "130 million km",
         "170 million km",
         "150 million km",
-        "26 million km"
+        "26 million km",
+        "130 million km"
       ],
       "answer": "130 million km",
       "marks": 1,
@@ -2168,164 +2168,164 @@
       ],
       "question": "In a scale model of a planetary system, 1 cm represents 6 million km. Two planets are shown 32 cm and 5 cm from the star on the same side. How far apart are they in the modelled system?",
       "options": [
-        "162 million km",
         "222 million km",
+        "27 million km",
         "192 million km",
-        "27 million km"
+        "162 million km"
       ],
       "answer": "162 million km",
       "marks": 1,
       "feedback": "First find the difference of 27 cm, then multiply by the scale of 6 million km per centimetre."
     },
     {
-      "id": "q103",
+      "id": "q145",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
-          "id": "SCI-7.1.5",
-          "name": "Observing the Universe in context"
+          "id": "SCI-7.1.1",
+          "name": "Nature of science"
         }
       ],
-      "question": "In a scale model of a planetary system, 1 cm represents 2 million km. Two planets are shown 34 cm and 6 cm from the star on the same side. How far apart are they in the modelled system?",
+      "question": "Two scientific models explain the same observations. A new observation agrees with only one model. What should scientists do?",
       "options": [
-        "56 million km",
-        "80 million km",
-        "68 million km",
-        "28 million km"
+        "Keep both models unchanged because they explained earlier evidence",
+        "Remove the new observation from the dataset",
+        "Choose the older model regardless of the new evidence",
+        "Reassess both models using the new evidence and test further predictions"
       ],
-      "answer": "56 million km",
+      "answer": "Reassess both models using the new evidence and test further predictions",
       "marks": 1,
-      "feedback": "First find the difference of 28 cm, then multiply by the scale of 2 million km per centimetre."
+      "feedback": "New evidence can distinguish competing explanations; further testing can strengthen the conclusion."
     },
     {
-      "id": "q104",
+      "id": "q146",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
-          "id": "SCI-7.1.5",
-          "name": "Observing the Universe in context"
+          "id": "SCI-7.1.2",
+          "name": "Practice of science"
         }
       ],
-      "question": "In a scale model of a planetary system, 1 cm represents 3 million km. Two planets are shown 36 cm and 7 cm from the star on the same side. How far apart are they in the modelled system?",
+      "question": "A class tests whether a stick's height affects its shadow length. They compare a tall stick in the morning with a short stick at midday. Why is this investigation inconclusive?",
       "options": [
-        "87 million km",
-        "129 million km",
-        "108 million km",
-        "29 million km"
+        "Stick height and the Sun's apparent altitude both changed",
+        "The sticks did not contain the same number of markings",
+        "They used sticks instead of trees",
+        "They measured both shadows in centimetres"
       ],
-      "answer": "87 million km",
+      "answer": "Stick height and the Sun's apparent altitude both changed",
       "marks": 1,
-      "feedback": "First find the difference of 29 cm, then multiply by the scale of 3 million km per centimetre."
+      "feedback": "Changing both stick height and solar altitude prevents isolating the effect of height."
     },
     {
-      "id": "q105",
+      "id": "q147",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
-          "id": "SCI-7.1.5",
-          "name": "Observing the Universe in context"
+          "id": "SCI-7.1.2",
+          "name": "Practice of science"
         }
       ],
-      "question": "In a scale model of a planetary system, 1 cm represents 4 million km. Two planets are shown 38 cm and 8 cm from the star on the same side. How far apart are they in the modelled system?",
+      "question": "A student measures the shadow of the same stick at 9 am, noon and 3 pm as 40, 12 and 35 cm. Which conclusion is supported?",
       "options": [
-        "120 million km",
-        "184 million km",
-        "152 million km",
-        "30 million km"
+        "The Sun was definitely directly overhead at noon",
+        "The shadow was exactly 12 cm long for the entire day",
+        "The noon shadow was shortest among the measured times",
+        "The shadow changed at a constant rate throughout the day"
       ],
-      "answer": "120 million km",
+      "answer": "The noon shadow was shortest among the measured times",
       "marks": 1,
-      "feedback": "First find the difference of 30 cm, then multiply by the scale of 4 million km per centimetre."
+      "feedback": "The data support a comparison at the measured times, not an exact rate or solar altitude."
     },
     {
-      "id": "q106",
+      "id": "q148",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
-          "id": "SCI-7.1.5",
-          "name": "Observing the Universe in context"
+          "id": "SCI-7.1.3",
+          "name": "Space science"
         }
       ],
-      "question": "In a scale model of a planetary system, 1 cm represents 5 million km. Two planets are shown 40 cm and 9 cm from the star on the same side. How far apart are they in the modelled system?",
+      "question": "At a lunar eclipse, observers see Earth's curved shadow on the Moon. What alignment produces it?",
       "options": [
-        "155 million km",
-        "245 million km",
-        "200 million km",
-        "31 million km"
+        "Sun, Moon, Earth approximately in a line in that order",
+        "Moon, Earth, Sun forming a right angle",
+        "Earth, Sun, Moon approximately in a line in that order",
+        "Sun, Earth, Moon approximately in a line in that order"
       ],
-      "answer": "155 million km",
+      "answer": "Sun, Earth, Moon approximately in a line in that order",
       "marks": 1,
-      "feedback": "First find the difference of 31 cm, then multiply by the scale of 5 million km per centimetre."
+      "feedback": "A lunar eclipse occurs when the Moon passes into Earth's shadow."
     },
     {
-      "id": "q107",
+      "id": "q149",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
-          "id": "SCI-7.1.5",
-          "name": "Observing the Universe in context"
+          "id": "SCI-7.1.3",
+          "name": "Space science"
         }
       ],
-      "question": "In a scale model of a planetary system, 1 cm represents 6 million km. Two planets are shown 42 cm and 3 cm from the star on the same side. How far apart are they in the modelled system?",
+      "question": "Two stars look equally bright. One is much farther away than the other. What can be inferred if their apparent brightness is equal and light absorption is negligible?",
       "options": [
-        "234 million km",
-        "270 million km",
-        "252 million km",
-        "39 million km"
+        "Both emit the same amount of light",
+        "The farther star emits more light overall",
+        "The nearer star must be cooler",
+        "The farther star must have a smaller diameter"
       ],
-      "answer": "234 million km",
+      "answer": "The farther star emits more light overall",
       "marks": 1,
-      "feedback": "First find the difference of 39 cm, then multiply by the scale of 6 million km per centimetre."
+      "feedback": "Light spreads with distance, so the more distant star must have greater luminosity to look equally bright under the stated conditions."
     },
     {
-      "id": "q108",
+      "id": "q150",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
-          "id": "SCI-7.1.5",
-          "name": "Observing the Universe in context"
+          "id": "SCI-7.1.3",
+          "name": "Space science"
         }
       ],
-      "question": "In a scale model of a planetary system, 1 cm represents 2 million km. Two planets are shown 44 cm and 4 cm from the star on the same side. How far apart are they in the modelled system?",
+      "question": "A planet orbits its star in a nearly circular path. Why does a force act on it even if its speed is constant?",
       "options": [
-        "80 million km",
-        "96 million km",
-        "88 million km",
-        "40 million km"
+        "Its distance from the star must increase every second",
+        "Its mass continually decreases",
+        "Constant speed means it has no acceleration",
+        "Its direction of motion continually changes"
       ],
-      "answer": "80 million km",
+      "answer": "Its direction of motion continually changes",
       "marks": 1,
-      "feedback": "First find the difference of 40 cm, then multiply by the scale of 2 million km per centimetre."
+      "feedback": "Changing velocity direction requires acceleration and a net force toward the centre of the orbit."
     },
     {
-      "id": "q109",
+      "id": "q151",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
-          "id": "SCI-7.1.5",
-          "name": "Observing the Universe in context"
+          "id": "SCI-7.1.4",
+          "name": "Aboriginal astronomy"
         }
       ],
-      "question": "In a scale model of a planetary system, 1 cm represents 3 million km. Two planets are shown 46 cm and 5 cm from the star on the same side. How far apart are they in the modelled system?",
+      "question": "A community-approved seasonal calendar links a sky observation with an environmental change. Which approach would investigate that relationship respectfully?",
       "options": [
-        "123 million km",
-        "153 million km",
-        "138 million km",
-        "41 million km"
+        "Apply the calendar unchanged to all places in Australia",
+        "Assume the sky event directly causes every environmental change",
+        "Publish other community knowledge without permission to fill gaps",
+        "Use the approved information, record local observations and seek guidance before sharing interpretations"
       ],
-      "answer": "123 million km",
+      "answer": "Use the approved information, record local observations and seek guidance before sharing interpretations",
       "marks": 1,
-      "feedback": "First find the difference of 41 cm, then multiply by the scale of 3 million km per centimetre."
+      "feedback": "Investigation can examine local patterns while respecting cultural context and guidance; association alone does not establish causation."
     },
     {
-      "id": "q110",
+      "id": "q152",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -2334,19 +2334,19 @@
           "name": "Observing the Universe in context"
         }
       ],
-      "question": "In a scale model of a planetary system, 1 cm represents 4 million km. Two planets are shown 48 cm and 6 cm from the star on the same side. How far apart are they in the modelled system?",
+      "question": "A model uses 1 cm to represent 5 million km. A planet is 80 million km from its star. How far from the model star should it be placed?",
       "options": [
-        "168 million km",
-        "216 million km",
-        "192 million km",
-        "42 million km"
+        "40 cm",
+        "16 cm",
+        "75 cm",
+        "400 cm"
       ],
-      "answer": "168 million km",
+      "answer": "16 cm",
       "marks": 1,
-      "feedback": "First find the difference of 42 cm, then multiply by the scale of 4 million km per centimetre."
+      "feedback": "Divide the real distance by the scale: 80 ÷ 5 = 16 cm."
     },
     {
-      "id": "q111",
+      "id": "q153",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -2355,19 +2355,19 @@
           "name": "Observing the Universe in context"
         }
       ],
-      "question": "In a scale model of a planetary system, 1 cm represents 5 million km. Two planets are shown 50 cm and 7 cm from the star on the same side. How far apart are they in the modelled system?",
+      "question": "A model places two planets on opposite sides of a star, 4 cm and 7 cm away. Each centimetre represents 10 million km. What is the modelled distance between them?",
       "options": [
-        "215 million km",
-        "285 million km",
-        "250 million km",
-        "43 million km"
+        "30 million km",
+        "70 million km",
+        "110 million km",
+        "11 million km"
       ],
-      "answer": "215 million km",
+      "answer": "110 million km",
       "marks": 1,
-      "feedback": "First find the difference of 43 cm, then multiply by the scale of 5 million km per centimetre."
+      "feedback": "Because the planets are on opposite sides, add the distances and multiply by the scale: (4 + 7) × 10."
     },
     {
-      "id": "q112",
+      "id": "q154",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -2376,19 +2376,19 @@
           "name": "Observing the Universe in context"
         }
       ],
-      "question": "In a scale model of a planetary system, 1 cm represents 6 million km. Two planets are shown 52 cm and 8 cm from the star on the same side. How far apart are they in the modelled system?",
+      "question": "A telescope records an object at identical positions relative to reference stars on three images taken seconds apart. What conclusion is most justified?",
       "options": [
-        "264 million km",
-        "360 million km",
-        "312 million km",
-        "44 million km"
+        "The object can never move",
+        "No movement relative to those stars was detected over that interval",
+        "The telescope must have recorded a planet",
+        "The object must be outside the Solar System"
       ],
-      "answer": "264 million km",
+      "answer": "No movement relative to those stars was detected over that interval",
       "marks": 1,
-      "feedback": "First find the difference of 44 cm, then multiply by the scale of 6 million km per centimetre."
+      "feedback": "The evidence only concerns detectable movement during the observed interval."
     },
     {
-      "id": "q113",
+      "id": "q155",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -2397,19 +2397,19 @@
           "name": "Observing the Universe in context"
         }
       ],
-      "question": "In a scale model of a planetary system, 1 cm represents 2 million km. Two planets are shown 54 cm and 9 cm from the star on the same side. How far apart are they in the modelled system?",
+      "question": "A scale drawing of planets accurately represents their diameters but places them close together for readability. What should a viewer not infer?",
       "options": [
-        "90 million km",
-        "126 million km",
-        "108 million km",
-        "45 million km"
+        "The planets are distinct objects",
+        "The diagram uses a size scale",
+        "The drawn gaps accurately represent orbital distances",
+        "The drawn relative diameters can be compared"
       ],
-      "answer": "90 million km",
+      "answer": "The drawn gaps accurately represent orbital distances",
       "marks": 1,
-      "feedback": "First find the difference of 45 cm, then multiply by the scale of 2 million km per centimetre."
+      "feedback": "A model drawn to scale for size is not necessarily drawn to scale for distance."
     },
     {
-      "id": "q114",
+      "id": "q156",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -2418,16 +2418,16 @@
           "name": "Observing the Universe in context"
         }
       ],
-      "question": "In a scale model of a planetary system, 1 cm represents 3 million km. Two planets are shown 56 cm and 3 cm from the star on the same side. How far apart are they in the modelled system?",
+      "question": "A student predicts that a satellite observation will show a cyclone moving east. The next image shows it moved south. What is the scientific response?",
       "options": [
-        "159 million km",
-        "177 million km",
-        "168 million km",
-        "53 million km"
+        "Change the image to match the prediction",
+        "Conclude that all satellite observations are unreliable",
+        "Revise the prediction and examine the weather evidence",
+        "Ignore the second image because predictions must be correct"
       ],
-      "answer": "159 million km",
+      "answer": "Revise the prediction and examine the weather evidence",
       "marks": 1,
-      "feedback": "First find the difference of 53 cm, then multiply by the scale of 3 million km per centimetre."
+      "feedback": "Predictions should be checked against evidence and revised when observations disagree."
     },
     {
       "id": "q115",
@@ -2442,8 +2442,8 @@
       "question": "In a scale model of a planetary system, 1 cm represents 4 million km. Two planets are shown 58 cm and 4 cm from the star on the same side. How far apart are they in the modelled system?",
       "options": [
         "216 million km",
-        "248 million km",
         "232 million km",
+        "248 million km",
         "54 million km"
       ],
       "answer": "216 million km",
@@ -2463,9 +2463,9 @@
       "question": "In a scale model of a planetary system, 1 cm represents 5 million km. Two planets are shown 60 cm and 5 cm from the star on the same side. How far apart are they in the modelled system?",
       "options": [
         "275 million km",
+        "55 million km",
         "325 million km",
-        "300 million km",
-        "55 million km"
+        "300 million km"
       ],
       "answer": "275 million km",
       "marks": 1,
@@ -2483,10 +2483,10 @@
       ],
       "question": "In a scale model of a planetary system, 1 cm represents 6 million km. Two planets are shown 62 cm and 6 cm from the star on the same side. How far apart are they in the modelled system?",
       "options": [
-        "336 million km",
+        "56 million km",
         "408 million km",
         "372 million km",
-        "56 million km"
+        "336 million km"
       ],
       "answer": "336 million km",
       "marks": 1,
@@ -2504,10 +2504,10 @@
       ],
       "question": "In a scale model of a planetary system, 1 cm represents 2 million km. Two planets are shown 64 cm and 7 cm from the star on the same side. How far apart are they in the modelled system?",
       "options": [
-        "114 million km",
         "142 million km",
-        "128 million km",
-        "57 million km"
+        "57 million km",
+        "114 million km",
+        "128 million km"
       ],
       "answer": "114 million km",
       "marks": 1,
@@ -2525,9 +2525,9 @@
       ],
       "question": "In a scale model of a planetary system, 1 cm represents 3 million km. Two planets are shown 66 cm and 8 cm from the star on the same side. How far apart are they in the modelled system?",
       "options": [
+        "198 million km",
         "174 million km",
         "222 million km",
-        "198 million km",
         "58 million km"
       ],
       "answer": "174 million km",
@@ -2546,10 +2546,10 @@
       ],
       "question": "In a scale model of a planetary system, 1 cm represents 4 million km. Two planets are shown 68 cm and 9 cm from the star on the same side. How far apart are they in the modelled system?",
       "options": [
-        "236 million km",
-        "308 million km",
         "272 million km",
-        "59 million km"
+        "59 million km",
+        "236 million km",
+        "308 million km"
       ],
       "answer": "236 million km",
       "marks": 1,
