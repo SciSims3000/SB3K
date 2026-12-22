@@ -36,11 +36,12 @@ function validate(s){
  return s;
 }
 class SchoolAccess{
- #state; #sessions=new WeakMap(); #generation=new Map(); #verify; #today;
- constructor(state, {verify, today=()=> '2027-02-10'}){
+ #state; #sessions=new WeakMap(); #generation=new Map(); #verify; #today; #persist;
+ constructor(state, {verify, today=()=> '2027-02-10', persist=()=>{}}){
   if(typeof verify!=='function')invalid('Trusted server identity verifier required.');
-  this.#state=validate(clone(state));this.#verify=verify;this.#today=today;
+  this.#state=validate(clone(state));this.#verify=verify;this.#today=today;this.#persist=persist;
  }
+ #commit(next){validate(next);this.#persist(clone(next),clone(this.#state));this.#state=next;}
  #date(){const d=this.#today();if(!day(d))invalid('Invalid server date.');return d;}
  // Caller supplies opaque identity proof, not a trusted email, role or account ID.
  // verify is a trusted server dependency, NEVER populated from an HTTP request.
@@ -71,7 +72,7 @@ class SchoolAccess{
   const prev=this.#state.plans.find(p=>p.classId===classId),revision=prev?.revision||0;
   if(expected!==revision)invalid('Class plan changed; refresh.');
   const plan={classId,revision:revision+1,rows:[...(prev?.rows||[]).filter(r=>!(r.bankId===bankId&&r.section===section)),{bankId,version,section,date}]};
-  this.#state.plans=this.#state.plans.filter(p=>p.classId!==classId).concat(plan);return clone(plan);
+  const next=clone(this.#state);next.plans=next.plans.filter(p=>p.classId!==classId).concat(plan);this.#commit(next);return clone(plan);
  }
  studentReleases(session,classId){
   const l=this.#learner(this.#account(session));if(!this.#current(l).some(c=>c.id===classId))deny();
@@ -84,10 +85,32 @@ class SchoolAccess{
   if(!e||!day(date)||date>this.#date()||typeof id!=='string'||!id.startsWith('SYNTH-')||![questions,earned,available].every(Number.isSafeInteger)||questions<1||earned<0||available<1||earned>available)invalid('Invalid verified fixture receipt.');
   const c=this.#state.classes.find(c=>c.id===classId),r={id,learnerId,classId,subject:c.subject,date,questions,earned,available};
   const old=this.#state.results.find(x=>x.id===id);if(old){if(JSON.stringify(old)!==JSON.stringify(r))invalid('Receipt conflict.');return {retry:true};}
-  this.#state.results.push(r);return {retry:false};
+  const next=clone(this.#state);next.results.push(r);this.#commit(next);return {retry:false};
  }
  report(session,classId){this.#class(this.#account(session),classId);return clone(this.#state.results.filter(r=>r.classId===classId).map(({learnerId,...r})=>({...r,code:this.#state.learners.find(l=>l.id===learnerId).code})));}
  myHistory(session){const l=this.#learner(this.#account(session));return clone(this.#state.results.filter(r=>r.learnerId===l.id).map(({learnerId,...r})=>r));}
+ registry(session){
+  this.#admin(this.#account(session));
+  return clone({...this.staffRegister(session),classes:this.#state.classes,subjects,learners:this.#state.learners.map(({id,code,cohort})=>({id,code,cohort})),enrolments:this.#state.enrolments,audit:this.#state.audit.slice(-100).reverse(),date:this.#date()});
+ }
+ addClass(session,{id,subject,expected}){
+  const a=this.#account(session);this.#admin(a);
+  if(expected!==this.#state.revision)invalid('Registry changed; refresh.');
+  if(typeof id!=='string'||!/^SYNTH-[A-Za-z0-9-]{1,30}$/.test(id)||!subjects.includes(subject)||this.#state.classes.some(c=>c.id.toLowerCase()===id.toLowerCase()))invalid('Use a unique SYNTH- class code and a listed subject.');
+  const next=clone(this.#state);next.classes.push({id,subject,year:2027,cohort:'SYNTH-2027'});next.revision++;
+  next.audit.push({actor:a.id,target:id,action:'add-class',date:this.#date(),revision:next.revision});this.#commit(next);return {revision:next.revision};
+ }
+ transferStudent(session,{learnerId,fromClass,toClass,effective,expected}){
+  const a=this.#account(session);this.#admin(a);
+  if(expected!==this.#state.revision)invalid('Registry changed; refresh.');
+  const c=this.#state.classes.find(c=>c.id===fromClass),t=this.#state.classes.find(c=>c.id===toClass);
+  if(!c||!t||c.id===t.id||c.subject!==t.subject||c.year!==t.year||c.cohort!==t.cohort||!day(effective)||effective<=this.#date())invalid('Choose a future date and a different class in the same subject.');
+  const next=clone(this.#state),e=next.enrolments.find(x=>x.learnerId===learnerId&&x.classId===fromClass&&within(x,effective));
+  if(!e||effective<=e.from||next.results.some(r=>r.learnerId===learnerId&&r.classId===fromClass&&r.date>=effective))invalid('No transferable enrolment.');
+  const end=e.to;e.to=new Date(Date.parse(effective+'T00:00:00Z')-86400000).toISOString().slice(0,10);
+  next.enrolments.push({learnerId,classId:toClass,from:effective,to:end});next.revision++;
+  next.audit.push({actor:a.id,target:learnerId,action:'schedule-class-transfer',date:this.#date(),revision:next.revision});this.#commit(next);return {revision:next.revision};
+ }
  staffRegister(session){this.#admin(this.#account(session));return clone({revision:this.#state.revision,staff:this.#state.accounts.filter(a=>a.kind==='staff').map(({id,email,active})=>({id,email,active})),grants:this.#state.grants});}
  setStaffActive(session,{accountId,expected,active}){
   const a=this.#account(session);this.#admin(a);
@@ -95,21 +118,21 @@ class SchoolAccess{
   if(!target||a.id===accountId||this.#state.grants.some(g=>g.accountId===accountId&&g.role==='admin'))deny();
   if(expected!==this.#state.revision)invalid('Permissions changed; refresh.');
   if(typeof active!=='boolean')invalid('Invalid account status.');
-  target.active=active;this.#state.revision++;
-  this.#state.audit.push({actor:a.id,target:accountId,action:active?'restore-staff':'disable-staff',date:this.#date(),revision:this.#state.revision});
+  const next=clone(this.#state);next.accounts.find(x=>x.id===accountId).active=active;next.revision++;
+  next.audit.push({actor:a.id,target:accountId,action:active?'restore-staff':'disable-staff',date:this.#date(),revision:next.revision});this.#commit(next);
   // Invalidate previously issued sessions permanently on account deactivation
   // using a per-account generation counter, checked in #account.
   if(!active)this.#generation.set(accountId,(this.#generation.get(accountId)||0)+1);
   return {revision:this.#state.revision};
  }
  setTeachingGrants(session,{accountId,expected,grants}){
-  const a=this.#account(session);this.#admin(a);if(a.id===accountId||!this.#state.accounts.some(x=>x.id===accountId&&x.kind==='staff'))deny();
+  const a=this.#account(session);this.#admin(a);if(a.id===accountId||!this.#state.accounts.some(x=>x.id===accountId&&x.kind==='staff')||this.#state.grants.some(g=>g.accountId===accountId&&g.role==='admin'))deny();
   if(expected!==this.#state.revision)invalid('Permissions changed; refresh.');
   if(!Array.isArray(grants)||grants.some(g=>!['teacher','head'].includes(g.role)||Object.keys(g).some(k=>!['role','classId','subject','from','to'].includes(k))))invalid('Invalid teaching grants.');
   const next=clone(this.#state);
   // Preserve administrator grants; this interface cannot grant or remove admins.
   next.grants=next.grants.filter(g=>g.accountId!==accountId||g.role==='admin').concat(grants.map(g=>({...g,accountId})));
-  next.revision++;next.audit.push({actor:a.id,target:accountId,action:'replace-teaching-grants',date:this.#date(),revision:next.revision});this.#state=validate(next);return {revision:next.revision};
+  next.revision++;next.audit.push({actor:a.id,target:accountId,action:'replace-teaching-grants',date:this.#date(),revision:next.revision});this.#commit(next);return {revision:next.revision};
  }
 }
 module.exports={SchoolAccess,fixture,validate,issuer,domain};

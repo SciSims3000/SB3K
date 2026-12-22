@@ -6,7 +6,7 @@ This increment implements the 23/12/2026 multi-subject, shared-library and SSO d
 - The common subject bank is independent of each class's release schedule. The reference stores metadata and release rows, not full question bodies, and is not yet connected to the real scheduler or player.
 - Staff assignment checks are server-side. Teachers get assigned classes; head teachers get their authorised subject; a permissions administrator does not automatically get student data. Students see only their own history and released sections for enrolled classes. A five-digit code is a linkage key, never a credential.
 - Admin changes use a revision precondition and audit entries. Removing an assignment takes effect immediately; disabling staff invalidates previous sessions even after reactivation. Admin provisioning remains outside this interface.
-- Verified identity is bound to the issuer and stable subject ID, not an email entered by a browser. `google-identity.cjs` demonstrates the server adapter for Google's official `OAuth2Client.verifyIdToken` (inject a configured client). It checks audience, issuer, verified email, hosted domain, expiry, nonce and one-time consumption. The fake provider in tests is not an authentication service. No HTTP routes, login cookies, OAuth client credentials, browser login or persistent session ledger are supplied.
+- Verified identity is bound to the issuer and stable subject ID, not an email entered by a browser. `google-identity.cjs` demonstrates the server adapter for Google's official `OAuth2Client.verifyIdToken` (inject a configured client). It checks audience, issuer, verified email, hosted domain, expiry, nonce and one-time consumption. The fake provider in tests is not an authentication service. No real OAuth endpoints, OAuth client credentials or persistent production session ledger are supplied; the local demo uses separate fictional profile cookies.
 - `ingestVerified` is a trusted, in-process reference input for already verified fictional receipts, not an HTTP endpoint. It does not verify marking or cryptographic authenticity and must not receive untrusted payloads. Existing cohort processor remains subject-scoped; integration across subject partitions is future work.
 
 ## Real DoE integration gate
@@ -23,4 +23,18 @@ References:
 - https://developers.google.com/apps-script/reference/base/session
 - https://education.nsw.gov.au/policy-library/policies/pd-2024-0481-01
 
-This is an offline, in-memory access-policy reference, not a deployed authentication system or a replacement for the existing staging receiver.
+The access-policy reference is not a deployed authentication system or a replacement for the existing staging receiver.
+
+## Local administrator preview
+
+Requires Node.js 22.13+ with `node:sqlite`. From the repository root:
+
+```sh
+node teacher/school/server.cjs /tmp/sb3k-school-fictional.sqlite 8770
+```
+
+Open http://127.0.0.1:8770 and select the fictional administrator profile. Staff access, class creation, future same-subject transfers and recent audit history now use the access model and a transactional SQLite registry. Switch to a fictional teacher or student to see their scoped class list. No results or identity-provider APIs are exposed by this preview. The six subject categories and existing staff/student accounts are fixed fictional fixtures. Ordinary staff and students cannot retrieve the administrator register or mutate it, even through direct API requests. A disabled account must sign in again after restoration.
+
+The web server is loopback-only; its selectable identity profiles are intentionally not authentication. Never expose it remotely or use real identities. SQLite saves state and verifies a checksum; optimistic revision and disk comparison reject stale writers, and a server detecting an external change requires restart. This is a single-process reference, not a production concurrent identity/record system. Audit is part of the local registry, not an independently secured audit service. Production still requires approved institutional authentication, secure HTTPS session management, durable identity registry, independent audit, backup/recovery and the student/teacher workflow integration.
+
+Run both targeted suites with `node --test tests/school-{access,admin}.test.cjs` (13 tests).
