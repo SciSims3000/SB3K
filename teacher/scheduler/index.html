@@ -53,10 +53,33 @@
 <div id="preview"><div class="stats"><div class="stat"><span>Available questions</span><strong id="available">0</strong></div><div class="stat"><span>Continuous retrieval eligible</span><strong id="eligible">0</strong></div><div class="stat"><span>Released banks with questions</span><strong id="bankCount">0</strong></div></div>
 <div class="scroll"><table><thead><tr><th>Bank (version)</th><th>Available</th><th>Continuous retrieval</th></tr></thead><tbody id="bankPreview"></tbody></table></div></div>
 </section>
+<section class="card" id="retrievalCard">
+<h2>Continuous retrieval preview</h2>
+<p class="muted">Preview a mixed-bank revision set from the current class schedule. Choose content scope separately from difficulty and length. Personal targets below are fictional examples only.</p>
+<form id="retrievalForm">
+<div class="fields">
+<label>Content scope<select id="retrievalScope">
+<option value="continuous">Continuous retrieval</option><option value="week">This week</option><option value="fortnight">This and previous teaching week</option><option value="term">This term</option><option value="year">This year</option><option value="all">Everything released</option><option value="topic">Specific subsection</option></select></label>
+<label>Difficulty<select id="retrievalDifficulty"><option value="any">Mixed difficulty</option><option value="easy">Easy</option><option value="standard">Standard</option><option value="hard">Hard</option></select></label>
+<label>Questions<select id="retrievalCount"><option value="10">10</option><option value="20" selected>20</option><option value="all">All eligible</option></select></label>
+</div>
+<div class="fields" id="retrievalTopicFields" hidden style="margin-top:12px"><label>Question bank<select id="retrievalBank"></select></label><label>Subsection<select id="retrievalTopic"></select></label></div>
+<div id="retrievalWeights" style="margin-top:12px">
+<div class="fields"><label>Current week %<input id="weightCurrent" type="number" min="0" max="100" step="1" value="50" required></label><label>Earlier this term %<input id="weightEarlier" type="number" min="0" max="100" step="1" value="25" required></label><label>Older learning %<input id="weightPrevious" type="number" min="0" max="100" step="1" value="15" required></label><label>Personal target %<input id="weightPersonal" type="number" min="0" max="100" step="1" value="10" required></label></div>
+<div class="fields" style="margin-top:12px"><label>Fictional personal target (optional)<select id="retrievalTarget"></select></label></div>
+</div>
+<div class="actions" style="margin-top:12px"><button class="primary" type="submit">Generate preview</button></div>
+</form>
+<p id="retrievalStatus" role="status" style="margin-top:12px"></p>
+<div id="retrievalOutput" hidden>
+<div class="scroll"><table><thead><tr><th>Category</th><th>Target questions</th><th>Actual questions</th></tr></thead><tbody id="retrievalAllocation"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>#</th><th>Question bank</th><th>Release date</th><th>Allocation</th><th>Question</th></tr></thead><tbody id="retrievalQuestions"></tbody></table></div>
+</div>
+</section>
 </div>
 </section>
 <footer>Schedule preview is not access control and does not change the student player, receiver or production deployment.</footer>
 </main>
-<script src="scheduler.js"></script><script src="ui.js"></script>
+<script src="scheduler.js"></script><script src="retrieval.js"></script><script src="ui.js"></script>
 </body>
 </html>

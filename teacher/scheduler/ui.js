@@ -1,5 +1,5 @@
 'use strict';
-const S=ReleaseScheduler,$=id=>document.getElementById(id),KEY='sb3k.release-scheduler.v1';
+const S=ReleaseScheduler,R=ContinuousRetrieval,$=id=>document.getElementById(id),KEY='sb3k.release-scheduler.v1';
 let banks=[],index,plan=S.blank(),active='',dirty=false;
 const copy=x=>JSON.parse(JSON.stringify(x));
 function message(text,error=false){$('message').textContent=text;$('message').className=error?'error':''}
@@ -16,9 +16,11 @@ function render(){
     addOptions($('group'),plan.groups.map(g=>[g.code,g.code]),active);
     active=$('group').value;
     $('revision').textContent='Schedule revision '+plan.revision+(dirty?' · unsaved':'');
+    clearRetrievalPreview();
     const g=group();$('groupEditor').hidden=!g;
     $('weeks').replaceChildren();$('releases').replaceChildren();$('bankPreview').replaceChildren();
     if(!g)return;
+    refreshRetrievalControls(g);
     addOptions($('bank'),[...index].filter(([,e])=>e.bank.yearLevel===g.yearLevel).map(([id,e])=>[id,e.bank.title]),$('bank').value);
     refreshTopic($('topic').value);
     const asOf=$('asOf').value;
@@ -47,16 +49,67 @@ function render(){
     $('bankCount').textContent=counts.size;
     for(const [id,n] of counts){const e=index.get(id);row($('bankPreview'),[e.bank.title+' (v'+e.bank.version+')',...n])}
 }
+const categoryLabels={current:'Current week',earlier:'Earlier this term',previous:'Older released learning',personal:'Personal target'};
+function clearRetrievalPreview(){
+    $('retrievalOutput').hidden=true;$('retrievalStatus').textContent='';
+}
+function refreshRetrievalTopics(selected){
+    const e=index.get($('retrievalBank').value);
+    addOptions($('retrievalTopic'),e?[...e.topics].sort((a,b)=>a[1].localeCompare(b[1])):[],selected);
+}
+function refreshRetrievalControls(g){
+    const items=[...index].filter(([,e])=>e.bank.yearLevel===g.yearLevel);
+    addOptions($('retrievalBank'),items.map(([id,e])=>[id,e.bank.title]),$('retrievalBank').value);
+    refreshRetrievalTopics($('retrievalTopic').value);
+    const targets=[['','None — redistribute personal slots']];
+    for(const [bankId,e] of items)for(const [topicId,name] of e.topics)
+        targets.push([R.topicKey(bankId,e.bank.version,topicId),e.bank.title+' · '+name]);
+    addOptions($('retrievalTarget'),targets,$('retrievalTarget').value);
+    updateRetrievalVisibility();
+}
+function updateRetrievalVisibility(){
+    const scope=$('retrievalScope').value;
+    $('retrievalTopicFields').hidden=scope!=='topic';
+    $('retrievalWeights').hidden=scope!=='continuous';
+    for(const id of ['weightCurrent','weightEarlier','weightPrevious','weightPersonal'])$(id).disabled=scope!=='continuous';
+}
+$('retrievalScope').addEventListener('change',()=>{updateRetrievalVisibility();clearRetrievalPreview()});
+$('retrievalBank').addEventListener('change',()=>{refreshRetrievalTopics();clearRetrievalPreview()});
+for(const id of ['retrievalTopic','retrievalDifficulty','retrievalCount','retrievalTarget','weightCurrent','weightEarlier','weightPrevious','weightPersonal'])
+    $(id).addEventListener('change',clearRetrievalPreview);
+$('retrievalForm').addEventListener('submit',e=>{
+    e.preventDefault();clearRetrievalPreview();
+    try{
+        const scope=$('retrievalScope').value,e=index.get($('retrievalBank').value);
+        const target=$('retrievalTarget').value;
+        const targets=target?[JSON.parse(target)].map(([bankId,bankVersion,topicId])=>({bankId,bankVersion,topicId})):[];
+        const weights=scope==='continuous'?{current:Number($('weightCurrent').value),earlier:Number($('weightEarlier').value),
+            previous:Number($('weightPrevious').value),personal:Number($('weightPersonal').value)}:R.defaults;
+        const result=R.select(plan,banks,{group:active,asOf:$('asOf').value,scope,difficulty:$('retrievalDifficulty').value,
+            count:$('retrievalCount').value==='all'?'all':Number($('retrievalCount').value),weights,targets,
+            topic:e?{bankId:e.bank.activityId,bankVersion:e.bank.version,topicId:$('retrievalTopic').value}:null});
+        $('retrievalStatus').textContent=result.questions.length+' of '+result.requested+' requested questions, from '+result.eligible+
+          ' eligible questions · '+result.uniqueFamilies+' distinct question families.'+(result.shortfall?' Not enough eligible questions for the chosen scope, difficulty or non-zero weights.':'')+
+          (!result.calendarWeek&&['week','fortnight','term'].includes(scope)?' The preview date is outside configured teaching weeks.':'')+
+          (scope==='continuous'&&$('retrievalCount').value==='all'?' All eligible questions ignores sampling weights.':'');
+        $('retrievalStatus').className='';
+        $('retrievalAllocation').replaceChildren();$('retrievalQuestions').replaceChildren();
+        for(const c of R.categories)row($('retrievalAllocation'),[categoryLabels[c],result.intended?result.intended[c]:'—',result.actual[c]]);
+        result.questions.forEach((item,i)=>row($('retrievalQuestions'),[i+1,index.get(item.bankId).bank.title,displayDate(item.releaseDate),categoryLabels[item.category],item.question.question]));
+        $('retrievalOutput').hidden=false;
+    }catch(err){$('retrievalStatus').textContent=err.message;$('retrievalStatus').className='error'}
+});
 function sample(){
-    const weeks=[{year:2027,term:1,week:1,start:'2027-02-01',end:'2027-02-05'},{year:2027,term:1,week:2,start:'2027-02-08',end:'2027-02-12'},{year:2027,term:1,week:3,start:'2027-02-15',end:'2027-02-19'},{year:2027,term:2,week:1,start:'2027-05-03',end:'2027-05-07'}];
-    const universe=index.get('year7-universe-revision'),forces=index.get('year7-forces-revision');
-    if(!universe||!forces){message('Sample banks are unavailable.',true);return}
+    const weeks=[{year:2027,term:1,week:1,start:'2027-02-01',end:'2027-02-05'},{year:2027,term:1,week:2,start:'2027-02-08',end:'2027-02-12'},{year:2027,term:1,week:3,start:'2027-02-15',end:'2027-02-19'},{year:2027,term:2,week:1,start:'2027-05-03',end:'2027-05-07'},{year:2027,term:2,week:2,start:'2027-05-10',end:'2027-05-14'}];
+    const universe=index.get('year7-universe-revision'),forces=index.get('year7-forces-revision'),cells=index.get('year7-cells-revision');
+    if(!universe||!forces||!cells){message('Sample banks are unavailable.',true);return}
     const release=(e,id,date,status='scheduled')=>({bankId:e.bank.activityId,bankVersion:e.bank.version,topicId:id,date,status,continuous:true});
     const first=[...universe.topics.keys()].sort().slice(0,3);
     const releases=first.map((id,i)=>release(universe,id,weeks[i].start));
     releases.push(release(forces,[...forces.topics.keys()].sort()[0],weeks[3].start));
+    releases.push(release(cells,[...cells.topics.keys()].sort()[0],weeks[4].start));
     plan={schema:S.SCHEMA,revision:plan.revision,groups:[{code:'TEST-A',yearLevel:'Year 7',weeks:copy(weeks),releases:copy(releases)},{code:'TEST-B',yearLevel:'Year 7',weeks:copy(weeks),releases:releases.map(r=>({...r,date:r.bankId===universe.bank.activityId?'2027-02-15':r.date}))}]};
-    active='TEST-A';$('asOf').value='2027-02-10';dirty=true;render();message('Fictional example loaded. Save if you want to retain this draft.');
+    active='TEST-A';$('asOf').value='2027-05-10';dirty=true;render();$('retrievalTarget').value=R.topicKey(universe.bank.activityId,universe.bank.version,first[0]);message('Fictional example loaded. Save if you want to retain this draft.');
 }
 $('sample').addEventListener('click',()=>{if(!plan.groups.length||confirm('Replace the current local draft with the fictional example?'))sample()});
 $('group').addEventListener('change',()=>{active=$('group').value;render()});
