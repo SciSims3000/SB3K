@@ -41,6 +41,21 @@ Mapping decisions:
 
 Each new set contains 3 easy, 4 standard and 3 hard questions with explanatory feedback. Correct positions across the additions are A=13, B=12, C=13, D=12. The 556 question instances include earlier repeated questions; they are not 556 unique items. Teachers can select the five targeted framework IDs in the existing generator; ordinary revision selection may not include all topics in a short quiz. Quick checks and the manifest are unchanged.
 
+## Post-audit quality pilot — Solutions and Mixtures v1.3
+
+Following the [question-bank audit](QUESTION-BANK-AUDIT.md), 49 repetitive or weak entries were replaced with 49 new four-option MCQs in the same difficulty bands and curriculum categories. New contents use IDs q141–q189; the replaced IDs are retired and remain accessible in repository history. Three retained questions (q1, q2 and q121) were clarified without changing their underlying answer text, tags or learning intent. The remaining 88 retained questions have unchanged stems, answer texts, explanations, tags and difficulty; stored option order was rebalanced across the bank. No historical results were edited.
+
+| Quality screen | Before (v1.2) | After (v1.3) |
+|---|---:|---:|
+| Questions | 140 | 140 |
+| Distinct number-normalised stems | 53 (37.9%) | 98 (70.0%) |
+| Stored answer positions A/B/C/D | 125/5/5/5 | 35/35/35/35 |
+| Easy/standard/hard | 46/48/46 | 46/48/46 |
+
+New items target solution/suspension distinctions, mixtures and material properties, dilution, equilibrium, solubility data, concentration, separation reasoning, mass reconciliation and density. The new calculation and experimental-design items include explicit conditions and explanations. Existing fluency practice is retained. All curriculum-tag counts, question count and player settings are unchanged; this is a first diversity pilot, not a guarantee of complete syllabus coverage or calibrated difficulty. All questions remain four-option MCQs; family-aware selection, visual stimuli, and other response types are future work.
+
+Validation: 187 automated tests pass; seven activities validate. The source-only change does not deploy the receiver or production.
+
 ## Student player v0.5.4
 
 - Allow back navigation is implemented as read-only review of previously submitted answers, not answer editing. The active question and any ongoing timer are unchanged. Deferred feedback stays deferred.
