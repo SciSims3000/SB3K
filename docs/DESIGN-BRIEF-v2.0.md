@@ -92,6 +92,8 @@ A Year 10 student could encounter important foundational knowledge from Years 7â
 
 Longitudinal reporting is an important new development pillar. The present dashboard already provides descriptive progress over time, class intervention groups and topic-level evidence within code/class identities. Version 2.0 proposes an approved continuity model that enables evidence across class changes, terms and year levels.
 
+The agreed [cohort continuity and longitudinal evidence addendum](COHORT-CONTINUITY.md) defines annual rollover, the background spreadsheet architecture, stable verified ZipGrade identity with changing class membership, participation measures and delayed retrieval reporting.
+
 ### Evidence model and reporting requirements
 
 - Preserve existing per-attempt, question-response and curriculum-result reporting and receipt/queue integrity. Add versioned metadata for release snapshot, selection scope/style, actual category allocation, curriculum edition, bank/question identity, and date/context. Maintain backwards compatibility for legacy results; unknown metadata stays unknown.
