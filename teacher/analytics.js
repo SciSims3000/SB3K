@@ -105,6 +105,104 @@ function interventionGroups(students){
   }).sort((a,b)=>a.className.localeCompare(b.className)||b.revisit-a.revisit||b.flagged-a.flagged||a.id.localeCompare(b.id)||a.name.localeCompare(b.name));
   return {groups:result,flaggedStudents:flaggedStudents.size,withoutEvidence,memberCount:result.reduce((n,g)=>n+g.flagged,0)};
 }
+// Observed lag is scoped to one code/class + versioned source bank + concept.
+// Cross-bank concept equivalence and identity continuity are not yet authorised.
+const lagBands=Object.freeze(['same-day','1–7','8–30','31–90','91+']);
+const lagBand=days=>days===0?'same-day':days<=7?'1–7':days<=30?'8–30':days<=90?'31–90':'91+';
+const lagDateFormat=new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Sydney',year:'numeric',month:'2-digit',day:'2-digit'});
+function calendarDay(ms){
+  const p=Object.fromEntries(lagDateFormat.formatToParts(new Date(ms)).map(x=>[x.type,x.value]));
+  return Date.UTC(+p.year,+p.month-1,+p.day)/86400000;
+}
+function lagTime(v){
+  if(typeof v!=='string'||!/^20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(v))return null;
+  const ms=Date.parse(v);return Number.isFinite(ms)&&new Date(ms).toISOString()===v?ms:null;
+}
+function stemFamily(q){
+  const stem=q['Question Text'];
+  return typeof stem==='string'&&stem.trim()?stem.normalize('NFC').toLowerCase().replace(/\b\d+(?:\.\d+)?\b/g,'#').replace(/\s+/g,' ').trim():null;
+}
+const lagCache=new WeakMap();
+function lagFacts(model){
+  if(lagCache.has(model))return lagCache.get(model);
+  const timelines=new Map(),facts=[];
+  for(const r of model.accepted){
+    if(!isMixed(r))continue;
+    const tags=new Map((model.curriculum.get(session(r))||[]).filter(c=>validEvidence(c,r)).map(c=>[c['Curriculum ID'],c['Curriculum Name']]));
+    const start=lagTime(r['Lag Start']),received=lagTime(r['Lag Receipt']);
+    const clock=r['Lag Clock']==='receipt-proxy'&&start!==null&&received!==null&&start<=received;
+    const events=new Map();
+    for(const q of model.responses.get(session(r))||[]){
+      if(!isMixed(q)||q['Timed Out?']==='Yes'||q['Selected Answer']==='[Time expired]')continue;
+      // This increment is intentionally limited to the receiver-verified untimed MCQ path.
+      if(r['Timer Mode']||r.Mode!=='practice'||!['easy','standard','hard'].includes(q['Question Difficulty'])||
+         typeof q['Source Bank ID']!=='string'||!q['Source Bank ID']||typeof q['Source Bank Version']!=='string'||!q['Source Bank Version']||
+         typeof q['Source Question ID']!=='string'||!q['Source Question ID']||typeof q['Curriculum IDs']!=='string'||
+         !Number.isFinite(q['Marks Available'])||q['Marks Available']<=0||!Number.isFinite(q['Marks Awarded'])||q['Marks Awarded']<0||q['Marks Awarded']>q['Marks Available'])continue;
+      const ids=[...new Set(q['Curriculum IDs'].split(', '))];
+      for(const id of ids){
+        if(!tags.has(id))continue;
+        const key=JSON.stringify([identity(r),q['Source Bank ID'],q['Source Bank Version'],id,tags.get(id)]);
+        if(!events.has(key))events.set(key,{start,received,clock,items:[]});
+        const fact={sessionId:session(r),ordinal:q['Question Number'],studentKey:identity(r),bank:q['Source Bank ID'],version:q['Source Bank Version'],conceptId:id,conceptName:tags.get(id),
+          item:q['Source Question ID'],family:stemFamily(q),difficulty:q['Question Difficulty'],earned:q['Marks Awarded'],available:q['Marks Available'],
+          band:null,days:null,reason:null,familiarity:'unknown',context:'unknown'};
+        events.get(key).items.push(fact);facts.push(fact);
+      }
+    }
+    for(const [key,event] of events){if(!timelines.has(key))timelines.set(key,[]);timelines.get(key).push(event);}
+  }
+  for(const events of timelines.values()){
+    // Late or unverifiable encounters may have occurred between otherwise valid
+    // events. Do not silently skip them and invent a longer gap.
+    if(events.some(e=>!e.clock)){for(const e of events)for(const f of e.items)f.reason='uncertain-clock';continue;}
+    events.sort((a,b)=>a.received-b.received);
+    if(events.some((e,i)=>i>0&&e.start<=events[i-1].received)){
+      for(const e of events)for(const f of e.items)f.reason='overlap-or-tie';continue;
+    }
+    let previous=null;
+    const observedItems=new Set(),observedFamilies=new Set();
+    for(const e of events){
+      const previousDifficulties=new Set(previous?.items.map(f=>f.difficulty)||[]);
+      for(const f of e.items){
+        if(!previous){f.reason='first-recorded';continue;}
+        const days=calendarDay(e.received)-calendarDay(previous.received);
+        f.days=days;f.band=lagBand(days);
+        f.context=previousDifficulties.has(f.difficulty)?'same-difficulty':'different-difficulty';
+        f.familiarity=observedItems.has(f.item)||(f.family&&observedFamilies.has(f.family))?'seen-item-or-stem':f.family?'different-stem':'unknown';
+      }
+      // Advance only after all current-attempt questions have read the pre-attempt state.
+      for(const f of e.items){observedItems.add(f.item);if(f.family)observedFamilies.add(f.family);}
+      previous=e;
+    }
+  }
+  lagCache.set(model,facts);return facts;
+}
+function lagSummary(facts,rows,model){
+  const ids=new Set(rows.map(session)),included=facts.filter(f=>ids.has(f.sessionId));
+  const aggregate=g=>{
+    const earned=g.reduce((n,f)=>n+f.earned,0),available=g.reduce((n,f)=>n+f.available,0);
+    return {n:g.length,attempts:new Set(g.map(f=>f.sessionId)).size,earned,available,percent:pct(earned,available)};
+  };
+  const bands=lagBands.map(band=>{
+    const g=included.filter(f=>f.band===band);
+    return {band,...aggregate(g),sameDifficulty:aggregate(g.filter(f=>f.context==='same-difficulty')),
+      differentDifficulty:aggregate(g.filter(f=>f.context==='different-difficulty')),
+      seen:aggregate(g.filter(f=>f.familiarity==='seen-item-or-stem')),differentStem:aggregate(g.filter(f=>f.familiarity==='different-stem')),
+      unknownStem:aggregate(g.filter(f=>f.familiarity==='unknown'))};
+  });
+  const concepts=[...group(included,f=>JSON.stringify([f.bank,f.version,f.conceptId,f.conceptName])).values()].map(g=>({
+    bank:g[0].bank,version:g[0].version,id:g[0].conceptId,name:g[0].conceptName,
+    bands:lagBands.map(band=>({band,...aggregate(g.filter(f=>f.band===band))})),unknown:g.filter(f=>!f.band).length
+  })).sort((a,b)=>a.name.localeCompare(b.name)||a.bank.localeCompare(b.bank)||a.version.localeCompare(b.version));
+  const unique=g=>new Set(g.map(f=>JSON.stringify([f.sessionId,f.ordinal]))).size;
+  const unknown=included.filter(f=>!f.band),known=included.filter(f=>f.band);
+  // Counts of concept-linked responses can exceed unique question count; show both.
+  return {bands,concepts,known:known.length,knownQuestions:unique(known),first:unknown.filter(f=>f.reason==='first-recorded').length,
+    uncertainClock:unknown.filter(f=>f.reason==='uncertain-clock').length,overlap:unknown.filter(f=>f.reason==='overlap-or-tie').length,
+    unknown:unknown.length,taggedQuestions:unique(included),totalFacts:included.length,
+    legacyQuestions:rows.filter(r=>!isMixed(r)).reduce((n,r)=>n+(model.responses.get(session(r))||[]).length,0)};
+}
 // First and latest valid observations, not a claim of equivalent tests or causal improvement.
 function progressHistory(rows,model){
   const histories=new Map(),pairs=[],identities=new Set();
@@ -169,14 +267,15 @@ function select(model,filters){
     const g=q.filter(r=>difficulty(r)===level);return {level,n:g.length,...aggregate(g),...timedStats(g)};
   }).filter(d=>d.n);
   const historyByStudent=group(history,identity);
-  const students=[...group(rows,identity).entries()].map(([key,g])=>({key,name:g[0]['Student ID'],className:g[0].Class,id:g[0]['Student ID'],attempts:g.length,latest:g[0]['Received Timestamp'],rows:g,effort:retrievalSummary(historyByStudent.get(key)||[],model).total,retrieval:retrievalSummary(g,model),revision:revisionPlan(g,model),...aggregate(g,'Score','Total Marks')})).sort((a,b)=>a.name.localeCompare(b.name)||a.className.localeCompare(b.className));
-  return {rows,concepts,classes,questions,students,effort:retrievalSummary(history,model).total,retrieval:retrievalSummary(rows,model),interventions:interventionGroups(students),progress:progressHistory(history,model),timing:timedStats(q),timingByMode,difficulties,studentCount:students.length,attemptCount:rows.length,...aggregate(rows,'Score','Total Marks')};
+  const lag=lagFacts(model),lagByStudent=group(lag,f=>f.studentKey);
+  const students=[...group(rows,identity).entries()].map(([key,g])=>({key,name:g[0]['Student ID'],className:g[0].Class,id:g[0]['Student ID'],attempts:g.length,latest:g[0]['Received Timestamp'],rows:g,effort:retrievalSummary(historyByStudent.get(key)||[],model).total,lag:lagSummary(lagByStudent.get(key)||[],historyByStudent.get(key)||[],model),retrieval:retrievalSummary(g,model),revision:revisionPlan(g,model),...aggregate(g,'Score','Total Marks')})).sort((a,b)=>a.name.localeCompare(b.name)||a.className.localeCompare(b.className));
+  return {rows,concepts,classes,questions,students,lag:lagSummary(lag,history,model),effort:retrievalSummary(history,model).total,retrieval:retrievalSummary(rows,model),interventions:interventionGroups(students),progress:progressHistory(history,model),timing:timedStats(q),timingByMode,difficulties,studentCount:students.length,attemptCount:rows.length,...aggregate(rows,'Score','Total Marks')};
 }
 function csv(rows){
   const fields=['Session ID','Received Timestamp','Activity ID','Activity Title','Activity Version','Mode','Student ID','Class','Score','Total Marks','Percentage','Packet Schema','Content Scope','Publication ID','Schedule Revision','As Of Date','Requested Count','Selection Shortfall'];
   const cell=x=>{let v=String(x??'');if(/^[\s\u0000-\u001f]*[=+@-]/.test(v)||/^\d{5}$/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
   return [fields.map(cell).join(','),...rows.map(r=>fields.map(k=>cell(r[k])).join(','))].join('\r\n');
 }
-const api={completed,select,pct,identity,activityKey,session,csv,timing,retrievalSummary,scopeLabels,isMixed};
+const api={completed,select,pct,identity,activityKey,session,csv,timing,retrievalSummary,scopeLabels,isMixed,lagFacts,lagSummary};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SB3KAnalytics=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

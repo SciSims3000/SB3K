@@ -1006,7 +1006,7 @@ test('private teacher projection joins actual mixed and legacy receiver rows wit
   const t=stagedTeacher(r),out=t.read();
   assert.equal(out.meta.completed,2);assert.equal(out.meta.mixedCompleted,1);assert.equal(out.meta.rejected,0);
   assert.equal(out.responses.length,3+legacy.responses.length);
-  assert.ok(t.reads.every(([name,width])=>name!=='Mixed Attempt Snapshots'&&(name!=='Submission Queue'||width===3)));
+  assert.ok(t.reads.every(([name,width])=>name!=='Mixed Attempt Snapshots'&&(name!=='Submission Queue'||width===4)));
   assert.ok(!JSON.stringify(out).includes('Packet Digest'));assert.ok(out.submissions.every(s=>s['Student Name']===''));
   const A=require('../teacher/analytics.js'),v=A.select(A.completed(out),{attempts:'all'});
   assert.equal(v.effort,3+legacy.responses.length);assert.equal(v.students[0].effort,v.effort);
@@ -1073,4 +1073,51 @@ test('dashboard renders mixed category marks, effort, scope filter and source-aw
   assert.match(el('retrieval').innerHTML,/No verified mixed-bank/);
   el('retrievalScope').value='continuous';el('retrievalScope').events.change();
   assert.match(el('retrieval').innerHTML,/0 without release context/);
+});
+
+function laggedMixed(r,index,receipt,{delay=30000,length=90000,scope='continuous',badDuration=false,missing=false,receiptMismatch=false}={}){
+  const f=mixedFixture(index),ms=Date.parse(receipt),completed=ms-delay,start=completed-length;
+  f.p.selection.scope=f.snapshot.selection.scope=scope;
+  if(!missing)Object.assign(f.p.session,{startedAt:new Date(start).toISOString(),completedAt:new Date(completed).toISOString(),durationSeconds:Math.round(length/1000)+(badDuration?1:0)});
+  register(r,f.snapshot);assert.equal(r.enqueue(f.p).saved,true);
+  const queue=r.sheets.get('Submission Queue');queue.rows.at(-1)[3]=receipt;
+  assert.equal(r.process().processed,1);
+  if(receiptMismatch){const s=r.sheets.get('Mixed Submissions');s.rows.at(-1)[s.rows[0].indexOf('Received Timestamp')]=new Date(ms+1000).toISOString();}
+  return f.p;
+}
+test('receiver report clock validates bounded receipt proxy, strips raw times and produces all five lag bands',()=>{
+  const r=mockReceiver('staging'),dates=['2027-02-01T00:00:00.000Z','2027-02-01T01:00:00.000Z','2027-02-08T00:00:00.000Z','2027-02-22T00:00:00.000Z','2027-04-01T00:00:00.000Z','2027-07-20T00:00:00.000Z'];
+  dates.forEach((d,i)=>laggedMixed(r,900+i,d,{scope:i===0?'week':'continuous'}));
+  const stage=stagedTeacher(r),out=stage.read();assert.equal(out.meta.completed,6);assert.ok(out.submissions.every(s=>s['Lag Clock']==='receipt-proxy'&&s['Lag Receipt']&&s['Lag Start']));
+  assert.ok(stage.reads.every(([name,width])=>name!=='Mixed Attempt Snapshots'&&(name!=='Submission Queue'||width===4)));
+  assert.ok(out.submissions.every(s=>!('Session Started' in s)&&!('Session Completed' in s)&&!('Duration (Seconds)' in s)));
+  const A=require('../teacher/analytics.js'),model=A.completed(out),all=A.select(model,{attempts:'latest',scope:'continuous'});
+  assert.ok(all.lag.bands.every(b=>b.n>0));assert.equal(all.lag.knownQuestions,15);
+  assert.equal(all.lag.bands[0].attempts,1); assert.equal(all.lag.bands.reduce((n,b)=>n+b.attempts,0),5);
+  // Earlier week is outside the active scope but still a valid prior observation.
+  assert.equal(all.lag.first,0);assert.equal(all.lag.unknown,0);assert.ok(all.lag.bands.every(b=>b.sameDifficulty.n===b.n&&b.seen.n===b.n));
+  assert.equal(all.students[0].lag.knownQuestions,15);
+});
+for(const [label,opts,status] of [
+ ['late',{delay:360000},'delayed-receipt'],['invalid duration',{badDuration:true},'invalid-chronology'],
+ ['missing',{missing:true},'missing-client-time'],['mismatch',{receiptMismatch:true},'receipt-unverified'],
+ ['future completion',{delay:-1},'invalid-chronology'],['overlong',{length:5*3600000},'invalid-chronology']
+])test('uncertain '+label+' clock prevents invented chronology without excluding ordinary marks',()=>{
+  const r=mockReceiver('staging');laggedMixed(r,920,'2027-02-01T00:00:00.000Z');laggedMixed(r,921,'2027-02-10T00:00:00.000Z',opts);laggedMixed(r,922,'2027-02-20T00:00:00.000Z');
+  const out=stagedTeacher(r).read();assert.equal(out.meta.completed,3);assert.equal(out.submissions[1]['Lag Clock'],status);
+  assert.equal(out.submissions[1]['Lag Receipt'],undefined);
+  const A=require('../teacher/analytics.js'),v=A.select(A.completed(out),{attempts:'all'});
+  assert.equal(v.lag.known,0);assert.ok(v.lag.uncertainClock>0);assert.equal(v.lag.totalFacts,v.lag.uncertainClock);assert.equal(v.effort,9);
+});
+test('teacher interface shows reliable gap bands and student concept source drill-down',()=>{
+  const r=mockReceiver('staging');laggedMixed(r,930,'2027-02-01T00:00:00.000Z');laggedMixed(r,931,'2027-02-15T00:00:00.000Z');
+  const data=stagedTeacher(r).read(),els=new Map();
+  function el(id){if(!els.has(id))els.set(id,{id,value:id==='attempts'?'latest':'',innerHTML:'',textContent:'',events:{},replaceChildren(...children){this.children=children;this.value=children[0]?.value||'';},addEventListener(k,v){this.events[k]=v;},showModal(){this.open=true;},close(){this.open=false;}});return els.get(id);}
+  const ctx=vm.createContext({document:{getElementById:el},Option:function(text,value){this.text=text;this.value=value;},makeDemoData:()=>data,Intl,Date});
+  for(const name of ['analytics.js','dashboard.js'])vm.runInContext(readFileSync('teacher/'+name,'utf8'),ctx);
+  assert.match(el('delayedRetrieval').innerHTML,/8–30 days/);assert.match(el('delayedRetrieval').innerHTML,/3 distinct questions/);
+  assert.match(el('delayedRetrieval').innerHTML,/limited evidence/);
+  el('students').events.click({target:{closest:()=>({dataset:{student:'0'}})}});
+  assert.match(el('detailBody').innerHTML,/Delayed retrieval evidence/);assert.match(el('detailBody').innerHTML,/Concept and source-bank breakdown/);
+  assert.match(el('detailBody').innerHTML,/year7-universe-revision/);
 });

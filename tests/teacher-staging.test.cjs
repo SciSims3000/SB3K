@@ -17,7 +17,7 @@ function setup(d=makeRaw(),opts={}){
  },Values:{get:(id,range,args)=>{
  assert.equal(id,'fixed-stage');assert.equal(args.valueRenderOption,'UNFORMATTED_VALUE');
  const [,name,col]=range.match(/^'([^']+)'!A1:([A-Z]+)\d+$/),key=names[name],w=[...col].reduce((a,c)=>a*26+c.charCodeAt(0)-64,0);
- const rows=d[key],headers=key==='queue'?['Session ID','Packet Digest','State','Private payload']:Object.keys(rows[0]||{});
+ const rows=d[key],headers=key==='queue'?['Session ID','Packet Digest','State','Received Timestamp','Private payload']:Object.keys(rows[0]||{});
  read.push({key,w});return {values:[headers.slice(0,w),...rows.map(x=>headers.slice(0,w).map(h=>x[h]??''))]};
  }}}}});
  vm.runInContext(code,ctx);
@@ -30,7 +30,7 @@ test('only authorised owner, matching effective user and staging configuration m
  const t=setup(makeRaw(),{title:'Production'});assert.throws(t.run,/synthetic staging/);
 });
 test('matching DONE receipt yields one report; queue payload is never read; digest not returned',()=>{
- const t=setup(),out=t.run();assert.equal(out.meta.completed,1);assert.equal(A.completed(out).accepted.length,1);assert.ok(t.read.filter(r=>r.key==='queue').every(r=>r.w===3));assert.equal(t.read[0].key,'queue');assert.ok(!JSON.stringify(out).includes(digest));
+ const t=setup(),out=t.run();assert.equal(out.meta.completed,1);assert.equal(A.completed(out).accepted.length,1);assert.ok(t.read.filter(r=>r.key==='queue').every(r=>r.w===4));assert.equal(t.read[0].key,'queue');assert.ok(!JSON.stringify(out).includes(digest));
 });
 test('pending, legacy, duplicate, tampered digest, non-synthetic and inconsistent rows are excluded',()=>{
  for(const mutate of [d=>d.queue[0].State='PENDING',d=>d.queue[0]['Packet Digest']='cd'.repeat(32),d=>d.queue.push(d.queue[0]),d=>d.submissions[0]['Student Name']='Actual Person',d=>d.responses[0].Class='OTHER',d=>d.responses[0]['Marks Awarded']=99,d=>d.submissions.push(d.submissions[0])]){

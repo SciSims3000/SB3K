@@ -1,5 +1,5 @@
 # Longitudinal Analytics Specification — v2.0
-**22/12/2026 · Proposed**
+**23/12/2026 · Synthetic implementation increment; cross-year design proposed**
 
 The existing private prototype reports descriptive progress within code/class; the future system tracks authorised learner continuity, curriculum concepts, participation and retrieval across changing classes and academic years. [Cohort continuity](../COHORT-CONTINUITY.md) describes the agreed educational purpose.
 
@@ -39,3 +39,16 @@ Synthetic cases: same code in two cohorts remains separate; verified identity ch
 ## Implementation checkpoint (23/12/2026)
 
 Private dashboard v0.2 now counts verified question responses across matching history for each code/class identity, and displays retrieval-category marks separately from participation. Mixed attempt source keys and selection scope are preserved. Legacy release context is unknown; mixed release categories indicate age of teacher-released content, not the gap since the student last retrieved the concept. Do not treat the current breakdown as a forgetting curve or a delayed retrieval metric. Actual personal lag, verified continuity across classes and years, annual deltas/opening profiles and authorised class-history comparisons remain to be built.
+
+
+## Delayed retrieval prototype v0.3 (23/12/2026)
+
+The private dashboard now computes an observed gap using receiver-verified mixed-bank, untimed MCQ practice only. It deliberately scopes concept identity to (class at attempt, five-digit code, source bank ID, bank version, curriculum ID and label). This prevents merging unapproved cross-bank concepts, editions, class changes or reused codes. Single-bank questions have no eligible mixed provenance for this increment and are excluded from lag (their normal scores and participation remain). Only answered responses contribute; timeouts are not encounters.
+
+The owner-only projector reads queue columns A:D (session, digest, state, receipt timestamp) and the summary's optional client start, completion and duration. It checks exact queue/report receipt agreement, canonical ISO timestamps, start ≤ completion ≤ receipt, duration rounded to seconds consistent with those client times, at most four hours elapsed, and receipt within five minutes of claimed completion. These conservative prototype bounds are engineering assumptions, not educational thresholds. The raw client times/duration and digest are stripped; only the derived clock status and, for eligible records, start and server-receipt ISO timestamps reach the browser. Serial receipt conversions retain milliseconds. No new authorisation scope is added. Claims are not authenticated completion times.
+
+Group each attempt's responses for a source-version/identity/concept; evaluate all against the previous completed encounter before advancing state. Sydney calendar dates of server receipt define same day, 1–7, 8–30, 31–90 and 91+ days. A first encounter is explicitly unknown. Any unverified/delayed clock, overlapping attempt or tied receipt makes that affected concept timeline conservatively unorderable, rather than silently skipping evidence; unrelated histories remain usable. Late-loaded promptly received records are re-sorted and recalculated on refresh. No inference about study outside SB3K is possible.
+
+Compute lag against all authorised matching-identity history, even if a prior practice scope is not selected; report only current observations within the active activity/class/mode/scope filters, irrespective of Latest/All. For each band, show weighted marks, count of concept-linked responses, distinct attempts, same/different difficulty (relative to the immediately prior concept attempt) and seen item/normalised stem versus different stem or unknown stem. The stem heuristic normalises whitespace and numeric quantities; it is not semantic similarity or proof of transfer. A question tagged to two concepts contributes once to each relevant concept, but unique question counts are deduplicated by session and ordinal. Student details include per-concept/source-bank bands; empty results are not zero scores, small denominators are labelled limited. This is not an individual forgetting curve, mastery estimate or causal comparison.
+
+The model is read-only and tested on synthetic receipts, including same-session questions, Sydney date boundaries and daylight saving, scope-hidden priors, cross-class/source/version isolation, same/different stems, missing/late/overlapping clocks, timeouts and replay of late-loaded records. 288 tests pass. Persisted last qualifying dates, approved concept/identity continuity, year rollover, authenticated publication and live school verification are outstanding.

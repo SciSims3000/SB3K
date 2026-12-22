@@ -20,6 +20,7 @@ main{max-width:1370px;padding:28px 25px;margin:auto}.intro{display:flex;justify-
 <p id="scope" class="scope" role="status"></p>
 <div id="metrics" class="metrics"></div>
 <section class="panel"><div class="panel-title"><div><h2>Retrieval performance</h2><p>Marks and question counts by release category, for the selected attempts.</p></div></div><div id="retrieval"></div><p class="note">Release categories describe when learning was scheduled, not the time since a student's last recall. Single-bank attempts have no verified release category. Differences in question difficulty and content may affect scores.</p></section>
+<section class="panel"><div class="panel-title"><div><h2>Delayed retrieval evidence</h2><p>Performance by observed gap since a prior recorded concept encounter.</p></div></div><div id="delayedRetrieval"></div></section>
 <div class="panels"><section class="panel concepts"><div class="panel-title"><h2>Curriculum understanding</h2><span>Lowest first</span></div><div id="concepts"></div><p class="note">Marks earned ÷ marks available for each tag. Questions with multiple tags contribute to each relevant concept.</p></section>
 <section class="panel"><div class="panel-title"><h2>Class comparison</h2><span>Selected filters</span></div><div id="classes"></div><div class="callout" id="focus"></div></section></div>
 <div class="panels"><section class="panel"><div class="panel-title"><h2>Response timing</h2></div><div id="timing"></div><p class="note">Timeout rates use only validated timed responses. Median times exclude timeouts. Untimed, older or inconsistent records are not included in timing statistics.</p></section>
@@ -48,7 +49,7 @@ main{max-width:1370px;padding:28px 25px;margin:auto}.intro{display:flex;justify-
 <div class="roster-table"><table><thead><tr><th>Five-digit code</th><th>Status</th><th>Verified attempts</th><th>Latest score</th></tr></thead><tbody id="roster-rows"></tbody></table></div>
 <div class="roster-actions"><button id="roster-copy">Copy outstanding codes</button><span id="roster-copy-status" role="status" class="roster-note"></span></div>
 <p class="roster-note">No verified completion does not prove a student has not started. Pending, excluded, unmatched and other-version reports do not count. Dates refer to receipt time in Sydney, not an enforced deadline.</p></div></div></section>
-<footer>SB3K private staging dashboard v0.2 · Owner-only synthetic reporting. Code-only roster is in memory; not authorised for production.</footer>
+<footer>SB3K private staging dashboard v0.3 · Owner-only synthetic reporting. Code-only roster is in memory; not authorised for production.</footer>
 </main><dialog id="detail"><div class="dialog-head"><h2 id="detailTitle"></h2><button id="close" class="outline">Close</button></div><div id="detailBody"></div></dialog>
 <script>
 /* Independent, read-only analytics for verified receiver report rows. */
@@ -158,6 +159,104 @@ function interventionGroups(students){
   }).sort((a,b)=>a.className.localeCompare(b.className)||b.revisit-a.revisit||b.flagged-a.flagged||a.id.localeCompare(b.id)||a.name.localeCompare(b.name));
   return {groups:result,flaggedStudents:flaggedStudents.size,withoutEvidence,memberCount:result.reduce((n,g)=>n+g.flagged,0)};
 }
+// Observed lag is scoped to one code/class + versioned source bank + concept.
+// Cross-bank concept equivalence and identity continuity are not yet authorised.
+const lagBands=Object.freeze(['same-day','1–7','8–30','31–90','91+']);
+const lagBand=days=>days===0?'same-day':days<=7?'1–7':days<=30?'8–30':days<=90?'31–90':'91+';
+const lagDateFormat=new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Sydney',year:'numeric',month:'2-digit',day:'2-digit'});
+function calendarDay(ms){
+  const p=Object.fromEntries(lagDateFormat.formatToParts(new Date(ms)).map(x=>[x.type,x.value]));
+  return Date.UTC(+p.year,+p.month-1,+p.day)/86400000;
+}
+function lagTime(v){
+  if(typeof v!=='string'||!/^20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(v))return null;
+  const ms=Date.parse(v);return Number.isFinite(ms)&&new Date(ms).toISOString()===v?ms:null;
+}
+function stemFamily(q){
+  const stem=q['Question Text'];
+  return typeof stem==='string'&&stem.trim()?stem.normalize('NFC').toLowerCase().replace(/\b\d+(?:\.\d+)?\b/g,'#').replace(/\s+/g,' ').trim():null;
+}
+const lagCache=new WeakMap();
+function lagFacts(model){
+  if(lagCache.has(model))return lagCache.get(model);
+  const timelines=new Map(),facts=[];
+  for(const r of model.accepted){
+    if(!isMixed(r))continue;
+    const tags=new Map((model.curriculum.get(session(r))||[]).filter(c=>validEvidence(c,r)).map(c=>[c['Curriculum ID'],c['Curriculum Name']]));
+    const start=lagTime(r['Lag Start']),received=lagTime(r['Lag Receipt']);
+    const clock=r['Lag Clock']==='receipt-proxy'&&start!==null&&received!==null&&start<=received;
+    const events=new Map();
+    for(const q of model.responses.get(session(r))||[]){
+      if(!isMixed(q)||q['Timed Out?']==='Yes'||q['Selected Answer']==='[Time expired]')continue;
+      // This increment is intentionally limited to the receiver-verified untimed MCQ path.
+      if(r['Timer Mode']||r.Mode!=='practice'||!['easy','standard','hard'].includes(q['Question Difficulty'])||
+         typeof q['Source Bank ID']!=='string'||!q['Source Bank ID']||typeof q['Source Bank Version']!=='string'||!q['Source Bank Version']||
+         typeof q['Source Question ID']!=='string'||!q['Source Question ID']||typeof q['Curriculum IDs']!=='string'||
+         !Number.isFinite(q['Marks Available'])||q['Marks Available']<=0||!Number.isFinite(q['Marks Awarded'])||q['Marks Awarded']<0||q['Marks Awarded']>q['Marks Available'])continue;
+      const ids=[...new Set(q['Curriculum IDs'].split(', '))];
+      for(const id of ids){
+        if(!tags.has(id))continue;
+        const key=JSON.stringify([identity(r),q['Source Bank ID'],q['Source Bank Version'],id,tags.get(id)]);
+        if(!events.has(key))events.set(key,{start,received,clock,items:[]});
+        const fact={sessionId:session(r),ordinal:q['Question Number'],studentKey:identity(r),bank:q['Source Bank ID'],version:q['Source Bank Version'],conceptId:id,conceptName:tags.get(id),
+          item:q['Source Question ID'],family:stemFamily(q),difficulty:q['Question Difficulty'],earned:q['Marks Awarded'],available:q['Marks Available'],
+          band:null,days:null,reason:null,familiarity:'unknown',context:'unknown'};
+        events.get(key).items.push(fact);facts.push(fact);
+      }
+    }
+    for(const [key,event] of events){if(!timelines.has(key))timelines.set(key,[]);timelines.get(key).push(event);}
+  }
+  for(const events of timelines.values()){
+    // Late or unverifiable encounters may have occurred between otherwise valid
+    // events. Do not silently skip them and invent a longer gap.
+    if(events.some(e=>!e.clock)){for(const e of events)for(const f of e.items)f.reason='uncertain-clock';continue;}
+    events.sort((a,b)=>a.received-b.received);
+    if(events.some((e,i)=>i>0&&e.start<=events[i-1].received)){
+      for(const e of events)for(const f of e.items)f.reason='overlap-or-tie';continue;
+    }
+    let previous=null;
+    const observedItems=new Set(),observedFamilies=new Set();
+    for(const e of events){
+      const previousDifficulties=new Set(previous?.items.map(f=>f.difficulty)||[]);
+      for(const f of e.items){
+        if(!previous){f.reason='first-recorded';continue;}
+        const days=calendarDay(e.received)-calendarDay(previous.received);
+        f.days=days;f.band=lagBand(days);
+        f.context=previousDifficulties.has(f.difficulty)?'same-difficulty':'different-difficulty';
+        f.familiarity=observedItems.has(f.item)||(f.family&&observedFamilies.has(f.family))?'seen-item-or-stem':f.family?'different-stem':'unknown';
+      }
+      // Advance only after all current-attempt questions have read the pre-attempt state.
+      for(const f of e.items){observedItems.add(f.item);if(f.family)observedFamilies.add(f.family);}
+      previous=e;
+    }
+  }
+  lagCache.set(model,facts);return facts;
+}
+function lagSummary(facts,rows,model){
+  const ids=new Set(rows.map(session)),included=facts.filter(f=>ids.has(f.sessionId));
+  const aggregate=g=>{
+    const earned=g.reduce((n,f)=>n+f.earned,0),available=g.reduce((n,f)=>n+f.available,0);
+    return {n:g.length,attempts:new Set(g.map(f=>f.sessionId)).size,earned,available,percent:pct(earned,available)};
+  };
+  const bands=lagBands.map(band=>{
+    const g=included.filter(f=>f.band===band);
+    return {band,...aggregate(g),sameDifficulty:aggregate(g.filter(f=>f.context==='same-difficulty')),
+      differentDifficulty:aggregate(g.filter(f=>f.context==='different-difficulty')),
+      seen:aggregate(g.filter(f=>f.familiarity==='seen-item-or-stem')),differentStem:aggregate(g.filter(f=>f.familiarity==='different-stem')),
+      unknownStem:aggregate(g.filter(f=>f.familiarity==='unknown'))};
+  });
+  const concepts=[...group(included,f=>JSON.stringify([f.bank,f.version,f.conceptId,f.conceptName])).values()].map(g=>({
+    bank:g[0].bank,version:g[0].version,id:g[0].conceptId,name:g[0].conceptName,
+    bands:lagBands.map(band=>({band,...aggregate(g.filter(f=>f.band===band))})),unknown:g.filter(f=>!f.band).length
+  })).sort((a,b)=>a.name.localeCompare(b.name)||a.bank.localeCompare(b.bank)||a.version.localeCompare(b.version));
+  const unique=g=>new Set(g.map(f=>JSON.stringify([f.sessionId,f.ordinal]))).size;
+  const unknown=included.filter(f=>!f.band),known=included.filter(f=>f.band);
+  // Counts of concept-linked responses can exceed unique question count; show both.
+  return {bands,concepts,known:known.length,knownQuestions:unique(known),first:unknown.filter(f=>f.reason==='first-recorded').length,
+    uncertainClock:unknown.filter(f=>f.reason==='uncertain-clock').length,overlap:unknown.filter(f=>f.reason==='overlap-or-tie').length,
+    unknown:unknown.length,taggedQuestions:unique(included),totalFacts:included.length,
+    legacyQuestions:rows.filter(r=>!isMixed(r)).reduce((n,r)=>n+(model.responses.get(session(r))||[]).length,0)};
+}
 // First and latest valid observations, not a claim of equivalent tests or causal improvement.
 function progressHistory(rows,model){
   const histories=new Map(),pairs=[],identities=new Set();
@@ -222,15 +321,16 @@ function select(model,filters){
     const g=q.filter(r=>difficulty(r)===level);return {level,n:g.length,...aggregate(g),...timedStats(g)};
   }).filter(d=>d.n);
   const historyByStudent=group(history,identity);
-  const students=[...group(rows,identity).entries()].map(([key,g])=>({key,name:g[0]['Student ID'],className:g[0].Class,id:g[0]['Student ID'],attempts:g.length,latest:g[0]['Received Timestamp'],rows:g,effort:retrievalSummary(historyByStudent.get(key)||[],model).total,retrieval:retrievalSummary(g,model),revision:revisionPlan(g,model),...aggregate(g,'Score','Total Marks')})).sort((a,b)=>a.name.localeCompare(b.name)||a.className.localeCompare(b.className));
-  return {rows,concepts,classes,questions,students,effort:retrievalSummary(history,model).total,retrieval:retrievalSummary(rows,model),interventions:interventionGroups(students),progress:progressHistory(history,model),timing:timedStats(q),timingByMode,difficulties,studentCount:students.length,attemptCount:rows.length,...aggregate(rows,'Score','Total Marks')};
+  const lag=lagFacts(model),lagByStudent=group(lag,f=>f.studentKey);
+  const students=[...group(rows,identity).entries()].map(([key,g])=>({key,name:g[0]['Student ID'],className:g[0].Class,id:g[0]['Student ID'],attempts:g.length,latest:g[0]['Received Timestamp'],rows:g,effort:retrievalSummary(historyByStudent.get(key)||[],model).total,lag:lagSummary(lagByStudent.get(key)||[],historyByStudent.get(key)||[],model),retrieval:retrievalSummary(g,model),revision:revisionPlan(g,model),...aggregate(g,'Score','Total Marks')})).sort((a,b)=>a.name.localeCompare(b.name)||a.className.localeCompare(b.className));
+  return {rows,concepts,classes,questions,students,lag:lagSummary(lag,history,model),effort:retrievalSummary(history,model).total,retrieval:retrievalSummary(rows,model),interventions:interventionGroups(students),progress:progressHistory(history,model),timing:timedStats(q),timingByMode,difficulties,studentCount:students.length,attemptCount:rows.length,...aggregate(rows,'Score','Total Marks')};
 }
 function csv(rows){
   const fields=['Session ID','Received Timestamp','Activity ID','Activity Title','Activity Version','Mode','Student ID','Class','Score','Total Marks','Percentage','Packet Schema','Content Scope','Publication ID','Schedule Revision','As Of Date','Requested Count','Selection Shortfall'];
   const cell=x=>{let v=String(x??'');if(/^[\s\u0000-\u001f]*[=+@-]/.test(v)||/^\d{5}$/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
   return [fields.map(cell).join(','),...rows.map(r=>fields.map(k=>cell(r[k])).join(','))].join('\r\n');
 }
-const api={completed,select,pct,identity,activityKey,session,csv,timing,retrievalSummary,scopeLabels,isMixed};
+const api={completed,select,pct,identity,activityKey,session,csv,timing,retrievalSummary,scopeLabels,isMixed,lagFacts,lagSummary};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SB3KAnalytics=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
 
@@ -338,6 +438,7 @@ function render(){
  const metric=(l,v,s)=>'<div class="metric"><span>'+esc(l)+'</span><strong>'+esc(v)+'</strong><small>'+esc(s)+'</small></div>';
  $('metrics').innerHTML=metric('Students with results',view.studentCount,'Unique student + class; no enrolment roster')+metric('Completed attempts',view.attemptCount,'In the selected filters')+metric('Questions practised',view.effort,'All matching completed history')+metric('Marks earned',percentage(view.percent),view.earned+' / '+view.available+' available marks')+metric('Concepts below 50%',view.concepts.filter(c=>c.percent!==null&&c.percent<50).length,'Suggested review signal, not a mastery grade');
  $('retrieval').innerHTML=retrievalHtml(view.retrieval);
+ $('delayedRetrieval').innerHTML=lagHtml(view.lag);
  $('concepts').innerHTML=view.concepts.length?view.concepts.map(c=>bar(c.name,c.percent,c.id+' · '+c.earned+'/'+c.available+' marks · '+c.attempts+' attempts')).join(''):empty('No curriculum results in this selection.');
  $('classes').innerHTML=view.classes.length?view.classes.map(c=>bar(c.name,c.percent,c.students+' students · '+c.attempts+' attempts')).join(''):empty('No completed class results.');
  const least=view.concepts[0];$('focus').innerHTML=least?'<b>Start with '+esc(least.name)+'</b>'+percentage(least.percent)+' of available marks earned. Check incorrect answers and timeouts below before planning further teaching; time pressure can affect marks.':'<b>No review signal yet</b>Change the filters to see completed results.';
@@ -351,6 +452,15 @@ const retrievalLabels={current:'This week',earlier:'Earlier this term',previous:
 function retrievalHtml(r){
  const coverage='<p><b>'+r.known+'</b> questions with verified release categories · '+r.unknown+' without release context · '+r.attempts+' mixed attempts</p>';
  return coverage+(r.known?r.categories.map(c=>bar(retrievalLabels[c.category],c.percent,c.n?c.n+' questions · '+c.correct+' correct · '+c.earned+'/'+c.available+' marks':'No questions in this category')).join(''):empty('No verified mixed-bank release evidence in this selection.'));
+}
+const lagLabels={'same-day':'Same day','1–7':'1–7 days','8–30':'8–30 days','31–90':'31–90 days','91+':'91+ days'};
+function lagCell(a){return a.n?'<b>'+percentage(a.percent)+'</b><small>'+a.earned+'/'+a.available+' marks · '+a.n+' tagged responses'+(a.attempts<2||a.available<3?' · limited evidence':'')+'</small>':'—';}
+function lagHtml(lag,showConcepts=false){
+ const coverage='<p><b>'+lag.known+'</b> tagged responses with an observed gap ('+lag.knownQuestions+' distinct questions) · '+lag.first+' first observations · '+(lag.uncertainClock+lag.overlap)+' uncertain chronology · '+lag.legacyQuestions+' single-bank questions outside this measure</p>';
+ const rows=lag.bands.map(b=>'<tr><td>'+esc(lagLabels[b.band])+'</td><td>'+lagCell(b)+'</td><td>'+b.attempts+'</td><td>'+lagCell(b.sameDifficulty)+'</td><td>'+lagCell(b.differentDifficulty)+'</td><td>'+lagCell(b.seen)+'</td><td>'+lagCell(b.differentStem)+'</td><td>'+lagCell(b.unknownStem)+'</td></tr>').join('');
+ const table=lag.known?'<div class="scroll"><table><thead><tr><th>Observed gap</th><th>All marks</th><th>Attempts</th><th>Same<br>difficulty</th><th>Different<br>difficulty</th><th>Seen item /<br>stem</th><th>Different<br>stem</th><th>Unknown<br>stem</th></tr></thead><tbody>'+rows+'</tbody></table></div>':empty('No reliable repeat-concept gap in the matching mixed-bank history yet.');
+ const concepts=showConcepts&&lag.concepts.length?'<details><summary>Concept and source-bank breakdown</summary>'+lag.concepts.map(c=>'<div class="detail-item"><h3>'+esc(c.name)+'</h3><p>'+esc(c.bank)+' · v'+esc(c.version)+' · '+c.unknown+' without a known gap</p>'+c.bands.filter(b=>b.n).map(b=>bar(lagLabels[b.band],b.percent,b.earned+'/'+b.available+' marks · '+b.n+' tagged responses')).join('')+'</div>').join('')+'</details>':'';
+ return coverage+table+concepts+'<p class="note">All matching verified history, regardless of Attempts setting. Gaps use Sydney calendar dates at promptly received submissions, within the same class, code, source-bank version and tag. First, late or ambiguous encounters are not scored as delayed retrieval; a question may count for several tags. Same difficulty means that level occurred in the immediately prior concept attempt. Seen stem is a simple text heuristic, not proof of memory or transfer. Small samples are limited evidence. Scores across bands are descriptive and can involve different questions or learning conditions; they are not a forgetting curve.</p>';
 }
 function studentRetrieval(s){
  return '<section><h3>Participation and retrieval</h3><p><strong>'+s.effort+' questions practised</strong> across all matching completed attempts, including repeats. Category marks below use the selected attempts only.</p>'+retrievalHtml(s.retrieval)+'<p class="note">Release category is not elapsed time since a previous personal retrieval. These scores are descriptive; no inference of memory decay is made.</p></section>';
@@ -412,7 +522,7 @@ function show(title,html){$('detailTitle').textContent=title;$('detailBody').inn
 $('progress').addEventListener('click',ev=>{const b=ev.target.closest('[data-progress]');if(!b)return;const g=view.progress.groups[Number(b.dataset.progress)];if(g)show(g.className+' · '+g.name,progressHtml(g));});
 $('interventions').addEventListener('click',ev=>{const b=ev.target.closest('[data-intervention]');if(!b)return;const g=view.interventions.groups[Number(b.dataset.intervention)];if(g)show(g.className+' · '+g.name,interventionHtml(g));});
 $('questions').addEventListener('click',ev=>{const b=ev.target.closest('[data-question]');if(!b)return;const q=view.questions[Number(b.dataset.question)];show(q.question,'<p>'+esc(q.activity)+' · '+q.n+' responses · '+percentage(q.percent)+' marks earned</p><div class="detail-item"><h3>Correct answer</h3><p>'+esc(q.correctAnswer)+'</p></div><p>'+q.timeouts+' recorded timeouts · '+q.unrecorded+' without validated timing · median '+seconds(q.medianMs)+' (submitted timed answers, mixed limits possible)</p><h3>Other incorrect responses</h3>'+(q.answers.length?q.answers.map(a=>bar(a.answer,100*a.count/q.n,a.count+' of '+q.n+' responses')).join(''):empty('No other incorrect responses.')));});
-$('students').addEventListener('click',ev=>{const b=ev.target.closest('[data-student]');if(!b)return;const s=view.students[Number(b.dataset.student)];show(s.name+' · '+s.className,studentRetrieval(s)+revisionHtml(s.revision,studentProgress(s))+s.rows.map(r=>'<div class="detail-item"><h3>'+esc(r['Activity Title'])+' · '+percentage(A.pct(r.Score,r['Total Marks']))+'</h3><p>'+esc(when(r['Received Timestamp']))+' · '+esc(r.Mode)+(A.isMixed(r)?' · '+esc(A.scopeLabels[r['Content Scope']]||'unknown scope')+' · '+esc(r['As Of Date']):'')+' · '+r.Score+'/'+r['Total Marks']+' marks</p><details><summary>Curriculum breakdown and incorrect responses</summary>'+ (model.curriculum.get(A.session(r))||[]).map(c=>bar(c['Curriculum Name'],A.pct(c['Marks Awarded'],c['Marks Available']),c['Marks Awarded']+'/'+c['Marks Available']+' marks')).join('')+ (model.responses.get(A.session(r))||[]).filter(q=>q['Correct?']==='No').map(q=>'<div class="detail-item"><b>'+esc(q['Question Text'])+'</b>'+(A.isMixed(q)?'<small>'+esc(q['Source Bank ID'])+' · v'+esc(q['Source Bank Version'])+' · '+esc(retrievalLabels[q['Allocation Category']])+'</small>':'')+'<p>'+(A.timing(q,r['Timer Mode'])?.timeout?'Timed out':'Selected: '+esc(q['Selected Answer']))+'<br>Correct: '+esc(q['Correct Answer'])+'</p></div>').join('')+'</details></div>').join(''));});
+$('students').addEventListener('click',ev=>{const b=ev.target.closest('[data-student]');if(!b)return;const s=view.students[Number(b.dataset.student)];show(s.name+' · '+s.className,studentRetrieval(s)+'<section><h3>Delayed retrieval evidence</h3>'+lagHtml(s.lag,true)+'</section>'+revisionHtml(s.revision,studentProgress(s))+s.rows.map(r=>'<div class="detail-item"><h3>'+esc(r['Activity Title'])+' · '+percentage(A.pct(r.Score,r['Total Marks']))+'</h3><p>'+esc(when(r['Received Timestamp']))+' · '+esc(r.Mode)+(A.isMixed(r)?' · '+esc(A.scopeLabels[r['Content Scope']]||'unknown scope')+' · '+esc(r['As Of Date']):'')+' · '+r.Score+'/'+r['Total Marks']+' marks</p><details><summary>Curriculum breakdown and incorrect responses</summary>'+ (model.curriculum.get(A.session(r))||[]).map(c=>bar(c['Curriculum Name'],A.pct(c['Marks Awarded'],c['Marks Available']),c['Marks Awarded']+'/'+c['Marks Available']+' marks')).join('')+ (model.responses.get(A.session(r))||[]).filter(q=>q['Correct?']==='No').map(q=>'<div class="detail-item"><b>'+esc(q['Question Text'])+'</b>'+(A.isMixed(q)?'<small>'+esc(q['Source Bank ID'])+' · v'+esc(q['Source Bank Version'])+' · '+esc(retrievalLabels[q['Allocation Category']])+'</small>':'')+'<p>'+(A.timing(q,r['Timer Mode'])?.timeout?'Timed out':'Selected: '+esc(q['Selected Answer']))+'<br>Correct: '+esc(q['Correct Answer'])+'</p></div>').join('')+'</details></div>').join(''));});
 $('close').addEventListener('click',()=>$('detail').close());
 for(const id of ['activity','class','mode','retrievalScope','attempts'])$(id).addEventListener('change',render);
 $('search').addEventListener('input',renderStudents);

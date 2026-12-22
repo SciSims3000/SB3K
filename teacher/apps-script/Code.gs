@@ -1,20 +1,20 @@
 /**
- * SB3K private teacher reporting service, v0.2.
+ * SB3K private teacher reporting service, v0.3.
  * Install as a SEPARATE Apps Script project, never in the intake receiver.
  * No write operations, no public API, no user-supplied spreadsheet ID.
  */
 const REPORT_LIMITS = {submissions:5000,curriculum:25000,responses:50000,receipts:5000,queue:5000,mixedSubmissions:5000,mixedCurriculum:25000,mixedResponses:50000};
 const STAGING_TITLE = 'SB3K STAGING — synthetic only';
 const REPORT_SPECS = {
-  submissions:{name:'Submissions',fields:['Received Timestamp','Session ID','Activity ID','Activity Title','Activity Version','Mode','Student ID','Student Name','Class','Score','Total Marks','Percentage','Questions Correct','Questions Incorrect','Questions Attempted','Curriculum Outcomes','Submitted Successfully'],optional:['Timer Mode']},
+  submissions:{name:'Submissions',fields:['Received Timestamp','Session ID','Activity ID','Activity Title','Activity Version','Mode','Student ID','Student Name','Class','Score','Total Marks','Percentage','Questions Correct','Questions Incorrect','Questions Attempted','Curriculum Outcomes','Submitted Successfully'],optional:['Timer Mode','Session Started','Session Completed','Duration (Seconds)']},
   curriculum:{name:'Curriculum Results',fields:['Session ID','Activity ID','Activity Version','Mode','Student ID','Student Name','Class','Curriculum ID','Curriculum Name','Marks Awarded','Marks Available']},
   responses:{name:'Question Responses',fields:['Session ID','Activity ID','Activity Title','Activity Version','Mode','Student ID','Student Name','Class','Question Number','Question ID','Question Text','Selected Answer','Correct Answer','Correct?','Marks Awarded','Marks Available'],optional:['Question Difficulty','Time Limit (Seconds)','Response Time (Milliseconds)','Timed Out?']},
   receipts:{name:'Submission Receipts',fields:['Session ID','Packet Digest']},
-  queue:{name:'Submission Queue',fields:['Session ID','Packet Digest','State']}
+  queue:{name:'Submission Queue',fields:['Session ID','Packet Digest','State'],optional:['Received Timestamp']}
 };
 // These are separate report families sharing the queue and receipts. Never read
 // the snapshot registry or queue payload; the receiver owns snapshot verification.
-REPORT_SPECS.mixedSubmissions={name:'Mixed Submissions',fields:[...REPORT_SPECS.submissions.fields,'Timer Mode','Packet Schema','Session Kind','Snapshot ID','Publication ID','Schedule Revision','As Of Date','Content Scope','Requested Weights','Actual Allocation','Requested Count','Selection Shortfall','Revision Difficulty']};
+REPORT_SPECS.mixedSubmissions={name:'Mixed Submissions',fields:[...REPORT_SPECS.submissions.fields,'Timer Mode','Packet Schema','Session Kind','Snapshot ID','Publication ID','Schedule Revision','As Of Date','Content Scope','Requested Weights','Actual Allocation','Requested Count','Selection Shortfall','Revision Difficulty'],optional:['Session Started','Session Completed','Duration (Seconds)']};
 REPORT_SPECS.mixedCurriculum={name:'Mixed Curriculum Results',fields:[...REPORT_SPECS.curriculum.fields,'Packet Schema','Snapshot ID','Questions Correct','Questions Attempted','Percentage']};
 REPORT_SPECS.mixedResponses={name:'Mixed Question Responses',fields:[...REPORT_SPECS.responses.fields,'Question Difficulty','Time Limit (Seconds)','Response Time (Milliseconds)','Timed Out?','Curriculum IDs','Packet Schema','Snapshot ID','Source Bank ID','Source Bank Version','Source Question ID','Release Date','Allocation Category']};
 const MIXED_CATEGORIES_=['current','earlier','previous','personal'];
@@ -40,7 +40,7 @@ function readProjected_(id,metadata,key){
   const spec=REPORT_SPECS[key], sheet=metadata.sheets.find(s=>s.properties.title===spec.name);
   if(!sheet){if(key==='queue'||key==='receipts')throw Error('Required report tab is missing.');return [];}
   const grid=sheet.properties.gridProperties;
-  const width=key==='queue'?3:key==='receipts'?2:grid.columnCount;
+  const width=key==='queue'?4:key==='receipts'?2:grid.columnCount;
   // Refuse oversized grids rather than silently truncating records.
   if(width<1||width>100||grid.rowCount<1||grid.rowCount>REPORT_LIMITS[key]+1)throw Error('Report exceeds private staging read limits.');
   const range="'"+spec.name+"'!A1:"+columnName_(width)+grid.rowCount;
@@ -53,8 +53,8 @@ function readProjected_(id,metadata,key){
     let v=row[indices[i]]??'';
     // Date serials represent local wall time in the spreadsheet timezone.
     if(f==='Received Timestamp'&&typeof v==='number'){
-      const wall=new Date(Math.round((v-25569)*86400000)).toISOString().slice(0,19);
-      v=Utilities.parseDate(wall,metadata.properties.timeZone,"yyyy-MM-dd'T'HH:mm:ss").toISOString();
+      try{const wall=new Date(Math.round((v-25569)*86400000)).toISOString().slice(0,23);
+      v=Utilities.parseDate(wall,metadata.properties.timeZone,"yyyy-MM-dd'T'HH:mm:ss.SSS").toISOString();}catch(e){v='';}
     }
     return [f,v];
   })));
@@ -116,6 +116,22 @@ function mixedConsistent_(s,c,p){
       r['Questions Correct']===t.correct&&r['Questions Attempted']===t.count&&r.Percentage===Math.round(100*t.earned/t.available);
   });
 }
+// A bounded receipt proxy, not authenticated client time or a measurement of recall.
+// Missing/uncertain clock data never invalidates ordinary formative marks.
+function isoTime_(v){
+  if(typeof v!=='string'||!/^20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(v))return null;
+  const n=Date.parse(v);return Number.isFinite(n)&&new Date(n).toISOString()===(v.includes('.')?v:v.replace(/Z$/,'.000Z'))?n:null;
+}
+function lagClock_(summary,queue){
+  const received=isoTime_(queue['Received Timestamp']),reported=isoTime_(summary['Received Timestamp']);
+  const start=isoTime_(summary['Session Started']),completed=isoTime_(summary['Session Completed']),duration=summary['Duration (Seconds)'];
+  if(received===null||reported===null||received!==reported)return {'Lag Clock':'receipt-unverified'};
+  if(start===null||completed===null||!Number.isSafeInteger(duration)||duration<0)return {'Lag Clock':'missing-client-time'};
+  if(start>completed||completed>received||duration!==Math.round((completed-start)/1000)||completed-start>4*60*60*1000)
+    return {'Lag Clock':'invalid-chronology'};
+  if(received-completed>5*60*1000)return {'Lag Clock':'delayed-receipt'};
+  return {'Lag Clock':'receipt-proxy','Lag Start':new Date(start).toISOString(),'Lag Receipt':new Date(received).toISOString()};
+}
 function projectCompleted_(raw){
   const indexes=Object.fromEntries(Object.keys(REPORT_SPECS).map(k=>[k,grouped_(raw[k]||[])]));
   const duplicateSnapshots=new Set(),snapshots=new Set();
@@ -147,7 +163,11 @@ function projectCompleted_(raw){
     }
     if(mixed)mixedCompleted++;
     const codeOnly=r=>({...r,'Student Name':''});
-    result.submissions.push(codeOnly(summary));result.curriculum.push(...c.map(codeOnly));result.responses.push(...p.map(codeOnly));
+    const projected=codeOnly(summary);
+    if(mixed)Object.assign(projected,lagClock_(summary,q));
+    // Do not expose raw claimed timestamps or the duration just used for clock validation.
+    for(const field of ['Session Started','Session Completed','Duration (Seconds)'])delete projected[field];
+    result.submissions.push(projected);result.curriculum.push(...c.map(codeOnly));result.responses.push(...p.map(codeOnly));
     // Do not send digests, raw packets, device identifiers or spreadsheet ID to browser.
     result.receipts.push({'Session ID':id});result.queue.push({'Session ID':id,State:'DONE'});
   }
