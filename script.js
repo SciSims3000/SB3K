@@ -1,6 +1,6 @@
 // Stabilisation branch: no production receiver or credential is bundled.
 const RESULTS_ENDPOINT = window.SB3K_STAGING_CONFIG?.resultsEndpoint || "";
-const PLATFORM_VERSION = "0.5.7";
+const PLATFORM_VERSION = "0.5.8";
 const IDENTITY_PROTOCOL = "five-digit-v1";
 const validCode = value => typeof value === "string" && /^[0-9]{5}$/.test(value);
 const validClass = value => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9 ._&+\/-]{0,39}$/.test(value) && /[A-Za-z]/.test(value) && value === value.trim();
@@ -149,8 +149,12 @@ const MAX_AUTOMATIC_RETRIES = 5;
 const LEGACY_SESSION_KEY = "sb3k-code-session-v2";
 const DEFAULT_ACTIVITY_ID = "demo-science-7-1";
 const activityParams = new URLSearchParams(location.search);
-let selectedActivityId = activityParams.get("activity");
-const assignedClass = selectedActivityId && activityParams.get("mode") === "homework"
+const mixedPreview = activityParams.get("preview") === "continuous";
+const invalidPreviewLink = mixedPreview && ["activity","mode","class"].some(key=>activityParams.has(key));
+let mixedPreviewBanks = null;
+let mixedSnapshot = null;
+let selectedActivityId = mixedPreview ? "mixed-bank-practice" : activityParams.get("activity");
+const assignedClass = !mixedPreview && selectedActivityId && activityParams.get("mode") === "homework"
     ? (activityParams.get("class") ?? "").trim()
     : "";
 let sessionStorageKey;
@@ -195,10 +199,17 @@ function updateVisiblePlatformVersion() {
 
 /* ===== ACTIVITY LOADING ===== */
 
-loadActivity();
-
 async function loadActivity() {
     try {
+        if (mixedPreview) {
+            if(invalidPreviewLink) throw Error("Invalid preview link.");
+            sessionStorageKey = getSessionStorageKey() + ":synthetic-preview";
+            if (restoreSession()) return;
+            await loadMixedPreviewBanks();
+            activity = emptyMixedPreviewActivity();
+            renderActivityHeading();
+            return;
+        }
         const manifest = await fetchJson("activities/manifest.json");
         const entries = manifest.activities;
         const entry = selectedActivityId === null
@@ -223,7 +234,7 @@ async function loadActivity() {
     } catch (error) {
         selectedActivityId ??= DEFAULT_ACTIVITY_ID;
         sessionStorageKey ??= getSessionStorageKey();
-        if (!activity && restoreSession()) return;
+        if (!invalidPreviewLink && !activity && restoreSession()) return;
 
         document.getElementById("activityTitle").textContent = "Activity unavailable";
         document.getElementById("activityInfo").textContent =
@@ -232,6 +243,67 @@ async function loadActivity() {
     }
 }
 
+async function loadMixedPreviewBanks(){
+    if(mixedPreviewBanks)return mixedPreviewBanks;
+    const model=globalThis.SB3KMixedPreview;
+    if(!model)throw Error("Preview model unavailable.");
+    const banks=await Promise.all(model.sources.map(s=>fetchJson("activities/"+s.id+".json")));
+    model.plan(banks); // fail closed if a pinned bank changed
+    mixedPreviewBanks=banks;
+    return banks;
+}
+function emptyMixedPreviewActivity(){
+    return {activityId:"mixed-bank-practice",title:"Continuous Retrieval",subject:"Science",yearLevel:"Year 7",topic:"Fictional release schedule",mode:"practice",version:"2.0",settings:{fixedQuestionSet:true},questions:[]};
+}
+async function startMixedPreview(code,group,errorBox){
+    if(invalidPreviewLink || group!=="TEST" || !/^000[0-9]{2}$/.test(code))return;
+    identifyingStudent=true;
+    try{
+        const banks=await loadMixedPreviewBanks(), model=globalThis.SB3KMixedPreview;
+        const options={scope:document.getElementById("mixedScope").value||"continuous",
+            difficulty:document.getElementById("mixedDifficulty").value||"any",
+            count:Number(document.getElementById("mixedCount").value||20)};
+        const chosen=model.select(banks,options);
+        const nextActivity=model.activity(chosen,banks);
+        checkQuestionTypes(nextActivity);
+        resetQuizState();
+        Object.assign(student,{studentId:code,name:"",className:"TEST",identificationMethod:"studentId"});
+        activity=nextActivity;
+        homeworkKey=null;rememberRevision=false;revisionMode="custom";revisionTimerMode=null;
+        createNewSession();
+        mixedSnapshot=model.snapshot(chosen,sessionId,code);
+        activityQuestions=cloneData(activity.questions);
+        saveSession();
+        errorBox.textContent="";
+        document.getElementById("studentEntry").classList.add("hidden");
+        document.getElementById("resultsArea").classList.add("hidden");
+        document.getElementById("questionArea").classList.remove("hidden");
+        showQuestion(0);
+    }catch(error){errorBox.textContent=error.message||"The fictional publication is unavailable.";}
+    finally{identifyingStudent=false;}
+}
+function renderMixedPreviewSummary(){
+    const section=document.getElementById("mixedPreviewSummary");
+    section.classList.toggle("hidden",!mixedPreview);
+    if(!mixedPreview||!mixedSnapshot)return;
+    const selection=mixedSnapshot.selection,model=globalThis.SB3KMixedPreview;
+    const shortfall=selection.requested-activityQuestions.length;
+    document.getElementById("mixedSummaryContext").textContent=model.scopeLabels[selection.scope]+" • "+activityQuestions.length+" questions"+(shortfall?" ("+shortfall+" fewer than requested)":"")+" • Fictional schedule, 12/05/2027";
+    const list=document.getElementById("mixedAllocation");list.replaceChildren();
+    for(const category of Object.keys(model.labels)){
+        const responses=studentResponses.filter(r=>r.source.category===category);
+        const li=document.createElement("li"),label=document.createElement("span"),value=document.createElement("strong");
+        label.textContent=model.labels[category];value.textContent=responses.length?responses.filter(r=>r.isCorrect).length+" / "+responses.length+" correct":"No questions";
+        li.appendChild(label);li.appendChild(value);list.appendChild(li);
+    }
+}
+function showPreviewCompleted(){
+    cancelSubmissionRetry();
+    document.getElementById("tryAgainButton").disabled=false;
+    document.getElementById("returnStartButton").disabled=false;
+    document.getElementById("retrySubmissionButton").classList.add("hidden");
+    setSubmissionStatus("success","Preview complete","This fictional attempt has not been sent to Google Sheets or a teacher. Choose new revision to practise again.");
+}
 async function fetchJson(path) {
     const response = await fetch(path);
     if (!response.ok) throw new Error("Activity request failed: " + response.status);
@@ -279,6 +351,14 @@ function renderActivityPicker(entries, entry) {
 }
 
 function renderActivityHeading() {
+    document.getElementById("mixedPreviewOptions").classList.toggle("hidden",!mixedPreview);
+    if(mixedPreview){
+        document.getElementById("activityPicker").classList.add("hidden");
+        document.getElementById("homeworkLinkBuilder").classList.add("hidden");
+        document.getElementById("studentClass").value="TEST";
+        document.getElementById("studentClass").readOnly=true;
+        document.getElementById("tryAgainButton").textContent="Choose new revision";
+    }
     document.getElementById("revisionOptions").classList.toggle("hidden", !supportsDifficulty());
     document.getElementById("revisionDifficulty").value = revisionDifficulty;
     document.getElementById("revisionLength").value = revisionLength;
@@ -287,7 +367,7 @@ function renderActivityHeading() {
     idInput.required = true;
     const classInput = document.getElementById("studentClass");
     classInput.required = true;
-    classInput.readOnly = Boolean(assignedClass);
+    classInput.readOnly = mixedPreview || Boolean(assignedClass);
     if (assignedClass) classInput.value = assignedClass;
     document.getElementById("entryHelp").textContent = "Enter your five-digit code and class. Staging accepts only fictional TEST codes 00000–00099. Use the same code and class to resume.";
 
@@ -367,6 +447,8 @@ async function startActivity() {
         errorBox.textContent = "Staging accepts only fictional TEST codes 00000–00099.";
         return;
     }
+
+    if(mixedPreview) return startMixedPreview(studentIdInput,classInput,errorBox);
 
     identifyingStudent = true;
     try {
@@ -494,6 +576,7 @@ function saveSession() {
         const snapshot = JSON.stringify({
             activity,
             activityQuestions,
+            ...(mixedPreview?{mixedSnapshot}:{}),
             currentQuestionIndex,
             selectedAnswer,
             questionDeadline,
@@ -549,6 +632,9 @@ function restoreSession(persistentKey) {
         return;
     }
 
+    if(mixedPreview && (!saved.mixedSnapshot || saved.mixedSnapshot.sessionId!==saved.sessionId || saved.mixedSnapshot.studentCode!==saved.student.studentId || !Array.isArray(saved.activityQuestions) || saved.activityQuestions.length!==saved.mixedSnapshot.items?.length))return;
+    if(!mixedPreview && saved.finalResultPacket?.schemaVersion==="2.0")return;
+    mixedSnapshot=mixedPreview?saved.mixedSnapshot:null;
     // Keep the original activity and shuffle order across content updates.
     ({
         activity, activityQuestions, currentQuestionIndex, selectedAnswer,
@@ -557,7 +643,7 @@ function restoreSession(persistentKey) {
     } = saved);
     questionDeadline = Number.isFinite(saved.questionDeadline) ? saved.questionDeadline : null;
     submissionReportingPending = saved.submissionReportingPending === true;
-    homeworkKey = saved.homeworkKey ?? persistentKey;
+    homeworkKey = mixedPreview?null:saved.homeworkKey ?? persistentKey;
     revisionDifficulty = saved.revisionDifficulty ?? "standard";
     revisionLength = saved.revisionLength ?? "10";
     revisionMode = studentRevisionEnabled() && REVISION_MODES.includes(saved.revisionMode) ? saved.revisionMode : "custom";
@@ -1026,6 +1112,10 @@ function showQuestion(index,resuming=false) {
 
     const question =
         activityQuestions[index];
+    if(mixedPreview && question?.source){
+        planStatus.classList.remove("hidden");
+        planStatus.textContent=question.sourceTitle+" • "+globalThis.SB3KMixedPreview.labels[question.source.category];
+    }
 
     const current =
         index + 1;
@@ -1276,6 +1366,7 @@ function submitAnswer() {
             currentQuestionIndex + 1,
 
         difficulty: question.difficulty,
+        ...(mixedPreview?{source:cloneData(question.source)}:{}),
         ...(isTyped(question) ? {questionType:question.type} : {}),
         ...(limit ? {timeLimitSeconds:limit,responseTimeMs,timedOut} : {}),
 
@@ -1491,6 +1582,7 @@ function renderAnswerReview(listId, responses, showFeedback, showMarks = true) {
             p.textContent = value;
             item.appendChild(p);
         };
+        if(mixedPreview && question.sourceTitle)line(question.sourceTitle+" • "+globalThis.SB3KMixedPreview.labels[question.source.category]);
         let submitted = response.selectedAnswer;
         if (!response.timedOut && (isTyped(question) || isMulti(question))) {
             try { submitted = JSON.parse(submitted).join("; "); } catch (_) {}
@@ -1674,6 +1766,13 @@ function showResults() {
                 curriculumResults
         });
 
+    if(mixedPreview){
+        renderMixedPreviewSummary();
+        submissionConfirmed=true; // local completion only; never a receiver acknowledgement
+        saveSession();
+        showPreviewCompleted();
+        return;
+    }
     saveSession();
 
     if (submissionConfirmed) {
@@ -1733,7 +1832,7 @@ function showSubmissionConfirmed() {
 }
 
 async function submitResultPacket(packet) {
-    if (submissionInProgress || submissionConfirmed || !packet) return;
+    if (mixedPreview || packet?.schemaVersion==="2.0" || submissionInProgress || submissionConfirmed || !packet) return;
 
     cancelSubmissionRetry();
     submissionInProgress = true;
@@ -1866,12 +1965,14 @@ function buildResultPacket({
 }) {
     return {
         schemaVersion:
-            "1.1",
+            mixedPreview ? "2.0" : "1.1",
+        ...(mixedPreview?{selection:cloneData(mixedSnapshot.selection)}:{}),
 
         platformVersion:
             PLATFORM_VERSION,
 
         session: {
+            ...(mixedPreview?{kind:"mixed-bank-practice"}:{}),
             id:
                 sessionId,
 
@@ -1923,7 +2024,7 @@ function buildResultPacket({
                 student.identificationMethod
         },
 
-        revision: supportsDifficulty() ? {
+        revision: !mixedPreview && supportsDifficulty() ? {
             difficulty: revisionDifficulty,
             length: revisionLength,
             questionsShown: activityQuestions.length
@@ -2388,6 +2489,7 @@ function getPerformanceMessage(
 
 function tryAgain() {
     if (!submissionConfirmed) return;
+    if(mixedPreview){returnToStart();return;}
     resetQuizState();
     createNewSession();
     prepareActivityQuestions();
@@ -2420,6 +2522,7 @@ function returnToStart() {
         // Storage can be disabled by the browser.
     }
     resetQuizState();
+    if(mixedPreview){activity=emptyMixedPreviewActivity();mixedSnapshot=null;}
 
     sessionId = "";
     sessionStartedAt = "";
@@ -2441,7 +2544,7 @@ function returnToStart() {
 
     document.getElementById(
         "studentClass"
-    ).value = "";
+    ).value = mixedPreview?"TEST":"";
 
     document.getElementById(
         "entryError"
@@ -2484,3 +2587,6 @@ function escapeHtml(value) {
     return element.innerHTML;
 }
 
+
+// Start only after all player helpers and state have been initialised.
+loadActivity();

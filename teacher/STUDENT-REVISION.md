@@ -1,4 +1,4 @@
-# Student revision menu — player v0.5.7
+# Student revision menu — player v0.5.8
 
 For independent, formative practice, choose a revision bank, enter the five-digit student code and class, and select the revision style:
 
@@ -36,3 +36,7 @@ On a personal device, tick **Remember this attempt for future revision** before 
 Choose **Spaced revision** with 10 or 20 questions at your next visit. When topics are due, the three most overdue topics are prioritised for about 60% of eligible questions; the remainder offer variety. Where there are too few suitable questions or none are due, mixed practice remains available. All questions uses the full eligible pool. Remember each completed attempt to update the schedule; the result screen gives a next-review hint.
 
 The schedule extends independently of the five-attempt recommendation window, but expires 30 days after a topic's last qualifying scheduled review or reset. The browser can reconstruct a starting schedule from recent opted-in v0.5.6 history. Clearing remembered revision removes both the local schedule and topic aggregates; no submitted results are affected. The intervals and threshold are simple formative defaults, not validated mastery estimates. No emails, reminders, student accounts or cross-device synchronisation are required or added.
+
+## Continuous retrieval student preview
+
+Open the [fictional continuous retrieval preview](../index.html?preview=continuous) from the teacher workspace. It is distinct from the existing single-bank revision modes: choose continuous, week, fortnight, term, year or all released learning; choose difficulty and 10 or 20 questions. Use fictional class TEST and code 00000–00099 only. Results are local to the current tab, and no mixed attempt is transmitted. See [release scheduler documentation](scheduler/README.md) for the pinned example and limitations.

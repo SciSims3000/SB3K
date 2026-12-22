@@ -29,6 +29,9 @@
     .answer-review li{margin:0.85rem 0;overflow-wrap:anywhere}
     .answer-review li p{margin:0.3rem 0}
     .answer-review.hidden,.result-item.hidden{display:none}
+    .preview-notice{padding:.8rem 1rem;border-left:4px solid #126253;background:#eaf6f2;color:#174b40;border-radius:5px;margin:1rem 0}
+    #mixedPreviewOptions.hidden,#mixedPreviewSummary.hidden{display:none}
+    #mixedAllocation{list-style:none;padding:0} #mixedAllocation li{display:flex;justify-content:space-between;gap:.8rem;padding:.5rem 0;border-bottom:1px solid #dce5e4}
     </style>
 </head>
 
@@ -82,6 +85,29 @@
             <input id="studentClass" type="text" maxlength="40" required autocomplete="off" placeholder="TEST">
         </div>
         <p id="entryHelp" class="entry-help">Enter your five-digit code and class. Staging accepts only fictional TEST codes 00000–00099.</p>
+        <div id="mixedPreviewOptions" class="identification-option hidden">
+            <p class="preview-notice">Fictional class preview · 12/05/2027. Use code 00000–00099 and class TEST. Results stay in this tab; nothing is sent to Google Sheets.</p>
+            <label for="mixedScope">What would you like to revise?</label>
+            <select id="mixedScope">
+                <option value="continuous">Continuous retrieval — mix current and older learning</option>
+                <option value="week">This week</option>
+                <option value="fortnight">This fortnight</option>
+                <option value="term">This term</option>
+                <option value="year">This year</option>
+                <option value="all">All released learning</option>
+            </select>
+            <label for="mixedDifficulty">Difficulty</label>
+            <select id="mixedDifficulty">
+                <option value="any">Any difficulty</option>
+                <option value="easy">Easy</option>
+                <option value="standard">Standard</option>
+                <option value="hard">Hard</option>
+            </select>
+            <label for="mixedCount">Questions</label>
+            <select id="mixedCount"><option value="10">10 questions</option><option value="20" selected>20 questions</option></select>
+            <p id="mixedScopeHelp" class="entry-help">Practise released Cells, Forces and Observing the Universe. The held classification subsection is excluded. No personal history is used in this preview.</p>
+            <a href="index.html">Return to single-bank activities</a>
+        </div>
         <div id="revisionOptions" class="identification-option hidden">
             <div id="studentRevisionMenu" class="hidden">
                 <label for="revisionMode">How would you like to revise?</label>
@@ -246,6 +272,11 @@
 
         </div>
 
+        <section id="mixedPreviewSummary" class="curriculum-results-section hidden">
+            <h3>Retrieval breakdown</h3>
+            <p id="mixedSummaryContext" class="entry-help"></p>
+            <ul id="mixedAllocation"></ul>
+        </section>
         <section id="curriculumResultsSection" class="curriculum-results-section">
             <h3>Curriculum Breakdown</h3>
 
@@ -298,7 +329,7 @@
 
     <div class="footer-text">
         <strong>
-            StudyBuddy 3000 Prototype v0.5.7
+            StudyBuddy 3000 Prototype v0.5.8
         </strong>
 
         <span>
@@ -307,8 +338,11 @@
     </div>
 </footer>
 
-<script src="staging-config.js?v=0.5.7"></script>
-<script src="script.js?v=0.5.7"></script>
+<script src="staging-config.js?v=0.5.8"></script>
+<script src="teacher/scheduler/scheduler.js?v=1"></script>
+<script src="teacher/scheduler/retrieval.js?v=1"></script>
+<script src="teacher/scheduler/student-preview.js?v=1"></script>
+<script src="script.js?v=0.5.8"></script>
 
 </body>
 </html>

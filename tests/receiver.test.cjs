@@ -113,8 +113,8 @@ test('schema expansion preserves a blank column and existing data',()=>{
 
 // Exercise the unmodified production client in a minimal browser double. No HTTP
 // request can reach the live endpoint: all fetches are intercepted here.
-function clientHarness(receiver, activity, {homework=false, ackLoss=false, stored, local, difficulty='progressive', length='10', studentCode='00012', assignmentURL,revisionMode='custom',revisionTopic='',revisionTimer='normal',rememberRevision=false,clock={now:Date.now()}}={}) {
-  const elements=new Map(), listeners=new Map(), sent=[];
+function clientHarness(receiver, activity, {homework=false, ackLoss=false, stored, local, difficulty='progressive', length='10', studentCode='00012', assignmentURL,revisionMode='custom',revisionTopic='',revisionTimer='normal',rememberRevision=false,previewURL,scope='continuous',mixedDifficulty='any',mixedCount='20',clock={now:Date.now()}}={}) {
+  const elements=new Map(), listeners=new Map(), sent=[], requested=[];
   const storage=map=>({getItem:key=>map.get(key)??null,setItem:(key,value)=>map.set(key,value),removeItem:key=>map.delete(key)});
   const tab=stored??new Map(), browser=local??new Map();
   function element(){
@@ -130,13 +130,13 @@ function clientHarness(receiver, activity, {homework=false, ackLoss=false, store
   const timers=new Map();let timerId=0;
   class FakeDate extends Date{constructor(...args){super(...(args.length?args:[clock.now]))}static now(){return clock.now}}
   const context=vm.createContext({Date:FakeDate,document:doc,window:{SB3K_STAGING_CONFIG:{resultsEndpoint:'https://script.google.com/macros/s/synthetic/exec'},screen:{width:1280,height:800},addEventListener:(n,fn)=>listeners.set(n,fn),setTimeout:(fn,ms)=>{const id=++timerId;timers.set(id,{fn,ms,due:clock.now+ms});return id},clearTimeout:id=>timers.delete(id)},
-    location:{search:assignmentURL?new URL(assignmentURL).search:'?activity='+activity.activityId+(homework?'&mode=homework&class=TEST':''),href:assignmentURL||'https://example.invalid/'},
+    location:{search:previewURL?new URL(previewURL).search:assignmentURL?new URL(assignmentURL).search:'?activity='+activity.activityId+(homework?'&mode=homework&class=TEST':''),href:previewURL||assignmentURL||'https://example.invalid/'},
     navigator:{userAgent:'Chrome/Test',platform:'Synthetic'},crypto:crypto.webcrypto,TextEncoder,URLSearchParams,URL,AbortSignal,structuredClone,
     sessionStorage:storage(tab),localStorage:storage(browser),console:{log(){},error(){}},
     fetch:async (url,options)=>{
-      let body;
+      requested.push(url);let body;
       if(url==='activities/manifest.json')body=manifest;
-      else if(url.startsWith('activities/'))body=activity;
+      else if(url.startsWith('activities/'))body=previewURL?structuredClone(activities.find(a=>'activities/'+a.activityId+'.json'===url)):activity;
       else if(options?.method==='POST'){
         const p=JSON.parse(options.body);sent.push(p);body=receiver.post(p);
         if(state.ackLoss){state.ackLoss=false;throw Error('synthetic lost acknowledgement')}
@@ -144,10 +144,11 @@ function clientHarness(receiver, activity, {homework=false, ackLoss=false, store
       else throw Error('Unexpected fetch '+url);
       return {ok:true,json:async()=>structuredClone(body)};
     }});
+  if(previewURL)for(const file of ['scheduler.js','retrieval.js','student-preview.js'])vm.runInContext(readFileSync('teacher/scheduler/'+file,'utf8'),context);
   vm.runInContext(readFileSync('script.js','utf8'),context);
   const run=code=>vm.runInContext(code,context);
-  return {state,tab,browser,run,get,sent,timers,clock,advance(ms){clock.now+=ms;for(const [id,t] of [...timers])if(t.due<=clock.now&&timers.delete(id))t.fn()},async settle(){await new Promise(resolve=>setImmediate(resolve))},async begin(){
-    await this.settle();get('studentId').value=studentCode;get('studentClass').value='TEST';get('revisionDifficulty').value=difficulty;get('revisionLength').value=length;get('revisionMode').value=revisionMode;get('revisionTopic').value=revisionTopic;get('revisionTimer').value=revisionTimer;get('rememberRevision').checked=rememberRevision;
+  return {state,tab,browser,run,get,sent,requested,timers,clock,advance(ms){clock.now+=ms;for(const [id,t] of [...timers])if(t.due<=clock.now&&timers.delete(id))t.fn()},async settle(){await new Promise(resolve=>setImmediate(resolve))},async begin(){
+    await this.settle();get('studentId').value=studentCode;get('studentClass').value='TEST';get('revisionDifficulty').value=difficulty;get('revisionLength').value=length;get('revisionMode').value=revisionMode;get('revisionTopic').value=revisionTopic;get('revisionTimer').value=revisionTimer;get('rememberRevision').checked=rememberRevision;get('mixedScope').value=scope;get('mixedDifficulty').value=mixedDifficulty;get('mixedCount').value=mixedCount;
     await run('startActivity()');
   },async finish(){
     const n=run('activityQuestions.length');assert.ok(n>0);
@@ -930,4 +931,53 @@ test('actual retrieval engine output can be approved and queued with release pro
   const snap={schema:1,sessionId:p.session.id,group,studentCode:p.student.studentId,selection:p.selection,items};
   const r=mockReceiver('staging');register(r,snap);assert.equal(r.enqueue(p).saved,true);
   assert.equal(r.process().processed,1);assert.equal(r.count('Mixed Question Responses'),20);
+});
+
+const previewURL='https://example.invalid/?preview=continuous';
+test('student preview selects released mixed questions, produces a matching schema 2.0 packet, and never calls a receiver',async()=>{
+  const r=mockReceiver('staging'),c=clientHarness(r,activities[0],{previewURL});
+  await c.begin();
+  const snapshot=JSON.parse(c.run('JSON.stringify(mixedSnapshot)'));
+  assert.equal(snapshot.items.length,20);
+  assert.equal(new Set(snapshot.items.map(q=>q.source.bankId)).size,3);
+  assert.equal(snapshot.selection.actual.personal,0);
+  assert.equal(snapshot.selection.actual.current+snapshot.selection.actual.earlier+snapshot.selection.actual.previous,20);
+  assert.ok(snapshot.items.every(q=>q.curriculum.every(t=>t.id!=='year7-cells-revision-classification')));
+  assert.equal(c.get('studentClass').readOnly,true);
+  await c.finish();
+  assert.equal(c.sent.length,0);assert.ok(c.requested.every(url=>url.startsWith('activities/')));
+  assert.equal(c.run('submissionConfirmed'),true);
+  assert.equal(c.get('submissionStatusTitle').textContent,'Preview complete');
+  assert.equal(c.get('mixedAllocation').children.length,4);
+  const p=JSON.parse(c.run('JSON.stringify(finalResultPacket)'));
+  assert.equal(p.schemaVersion,'2.0');assert.equal(p.revision,undefined);assert.equal(p.session.id,snapshot.sessionId);
+  assert.equal(c.browser.size,0);
+  // Explicit test-only owner provisioning validates the exact real player packet;
+  // the browser does not know or call the provisioner.
+  register(r,snapshot);assert.equal(r.enqueue(p).saved,true);assert.equal(r.process().processed,1);
+  assert.equal(r.count('Mixed Question Responses'),20);assert.equal(r.count('Submissions'),0);
+  await c.run('submitResultPacket(finalResultPacket)');assert.equal(c.sent.length,0);
+});
+test('preview scope filters and same-tab recovery preserve the exact session and selected order',async()=>{
+  const r=mockReceiver('staging'),c=clientHarness(r,activities[0],{previewURL,scope:'week',mixedCount:'10'});
+  await c.begin();const original=c.run('JSON.stringify(mixedSnapshot)');
+  assert.ok(c.run('activityQuestions.every(q=>q.source.bankId==="year7-cells-revision")'));
+  c.run('selectedAnswer=activityQuestions[0].answer;submitAnswer();nextQuestion()');
+  const resumed=clientHarness(r,activities[0],{previewURL,stored:c.tab,local:c.browser});await resumed.settle();
+  assert.equal(resumed.run('JSON.stringify(mixedSnapshot)'),original);assert.equal(resumed.run('currentQuestionIndex'),1);
+  for(let i=1;i<10;i++)resumed.run('selectedAnswer=activityQuestions[currentQuestionIndex].answer;submitAnswer();nextQuestion()');
+  await resumed.settle();assert.equal(resumed.get('resultPercentage').textContent,'100%');
+  assert.equal(resumed.sent.length,0);assert.equal(resumed.requested.length,0);
+  const done=clientHarness(r,activities[0],{previewURL,stored:c.tab,local:c.browser});await done.settle();
+  assert.equal(done.get('submissionStatusTitle').textContent,'Preview complete');
+  done.run('tryAgain()');assert.equal(done.run('mixedSnapshot'),null);assert.equal(done.get('studentClass').value,'TEST');
+  done.get('studentId').value='00012';done.get('mixedScope').value='term';done.get('mixedDifficulty').value='any';done.get('mixedCount').value='10';
+  await done.run('startActivity()');assert.notEqual(done.run('JSON.stringify(mixedSnapshot)'),original);
+  assert.ok(done.run('activityQuestions.every(q=>q.source.category!=="previous")'));
+});
+test('preview rejects a real-looking code and mixed homework links before selecting questions',async()=>{
+  const r=mockReceiver('staging'),c=clientHarness(r,activities[0],{previewURL,studentCode:'12345'});
+  await c.begin();assert.equal(c.run('mixedSnapshot'),null);assert.match(c.get('entryError').textContent,/fictional TEST/);
+  const link=clientHarness(r,activities[0],{previewURL:previewURL+'&activity=year7-cells-revision&mode=homework&class=TEST'});
+  await link.begin();assert.equal(link.run('mixedSnapshot'),null);assert.equal(link.sent.length,0);assert.equal(link.get('activityTitle').textContent,'Activity unavailable');
 });
