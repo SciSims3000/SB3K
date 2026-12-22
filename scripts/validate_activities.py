@@ -2,6 +2,7 @@
 
 import json
 import sys
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,25 +40,35 @@ def validate_question(question, seen_ids):
         raise ValueError(f"duplicate question ID {question_id}")
     seen_ids.add(question_id)
     required_text(question, "question")
-    if question.get("type") not in ("mcq", "multi_select"):
-        raise ValueError("type must be mcq or multi_select")
+    if question.get("type") not in ("mcq", "multi_select", "short_answer"):
+        raise ValueError("type must be mcq, multi_select or short_answer")
 
-    options = question.get("options")
-    if (
-        not isinstance(options, list)
-        or not 2 <= len(options) <= 6
-        or any(not isinstance(option, str) or not option.strip() for option in options)
-        or len(set(options)) != len(options)
-    ):
-        raise ValueError("options must contain at least two distinct non-empty strings")
-    if question["type"] == "multi_select":
+    if question["type"] == "short_answer":
         answers = question.get("answers")
-        if ("answer" in question or not isinstance(answers, list) or len(answers) < 2
-                or any(not isinstance(a, str) or a not in options for a in answers)
-                or len(set(answers)) != len(answers)):
-            raise ValueError("answers must contain at least two distinct options")
-    elif "answers" in question or required_text(question, "answer") not in options:
-        raise ValueError("answer must match an option exactly")
+        def normal(value):
+            return unicodedata.normalize("NFC", " ".join(unicodedata.normalize("NFC", value).split()).lower())
+        if ("answer" in question or "options" in question or not isinstance(answers, list)
+                or not 1 <= len(answers) <= 10
+                or any(not isinstance(a, str) or len(a.encode("utf-16-le")) // 2 > 200 or not normal(a) or len(normal(a).encode("utf-16-le")) // 2 > 200 for a in answers)
+                or len({normal(a) for a in answers}) != len(answers)):
+            raise ValueError("short answer requires 1–10 distinct accepted answers")
+    else:
+        options = question.get("options")
+        if (
+            not isinstance(options, list)
+            or not 2 <= len(options) <= 6
+            or any(not isinstance(option, str) or not option.strip() for option in options)
+            or len(set(options)) != len(options)
+        ):
+            raise ValueError("options must contain at least two distinct non-empty strings")
+        if question["type"] == "multi_select":
+            answers = question.get("answers")
+            if ("answer" in question or not isinstance(answers, list) or len(answers) < 2
+                    or any(not isinstance(a, str) or a not in options for a in answers)
+                    or len(set(answers)) != len(answers)):
+                raise ValueError("answers must contain at least two distinct options")
+        elif "answers" in question or required_text(question, "answer") not in options:
+            raise ValueError("answer must match an option exactly")
 
     marks = question.get("marks")
     if type(marks) not in (int, float) or not 0 < marks < float("inf"):
