@@ -23,3 +23,5 @@ The updated Code.gs projects optional timer mode, difficulty, time limit, elapse
 ## Individual revision plans
 
 The regenerated Dashboard.html adds a read-only, code-and-class scoped revision plan derived entirely from the filtered, verified reports. No Code.gs change, storage, additional scopes or network requests are needed for this feature. Review prompts use descriptive thresholds and flag limited evidence; the teacher remains responsible for choosing activities. Do not share the dashboard or use real data before governance approval.
+
+The dashboard now displays a copyable curriculum tag list for the student's revision priorities. The list contains only curriculum IDs; the teacher manually pastes it into the separate authoring tool. There is no linking, messaging, authentication sharing or storage between origins. The owner-only dashboard remains read-only, and the updated generated HTML can be deployed separately after verification.

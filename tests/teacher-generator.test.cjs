@@ -41,3 +41,48 @@ test('generator dialog previews safely, saves separate new library entry and blo
  assert.equal(vm.runInContext('JSON.stringify(activity)',c),before);assert.equal(vm.runInContext('readLibrary().entries.length',c),1);
  el('generate-preview-button').onclick();el('generate-save').onclick();assert.match(el('generate-status').textContent,/already exists/);
 });
+
+test('revision target matches exact existing tags, proposes a bounded count, rejects missing and ambiguous tags',()=>{
+ const a=fixture(),tags=B.reviewBank(a).coverage.slice(0,3).map(t=>t.id),raw=JSON.stringify(tags),target=B.revisionTarget(a,raw);
+ assert.deepEqual(plain(target.tags),plain(tags));assert.equal(target.count,Math.min(10,target.eligible));assert.ok(target.eligible>0);
+ const result=B.generateQuiz(a,config({tags:target.tags,count:target.count,requireAllTags:true,difficulty:'any',timerMode:'untimed',feedbackMode:'immediate'}),()=>0.3);
+ assert.ok(result.report.tags.every(t=>t.selected>0));assert.ok(result.activity.questions.every(q=>q.curriculum.some(t=>tags.includes(t.id))));
+ assert.equal(result.activity.settings.timerMode,'untimed');assert.equal(result.activity.settings.feedback.afterEachQuestion,true);assert.ok(!('requireAllTags' in result.activity));
+ for(const raw of ['','{}','[]','["missing"]','["a","a"]','[1]','[" a"]','["a","b","c","d"]',JSON.stringify({tags,studentId:'00001'})])assert.throws(()=>B.revisionTarget(a,raw));
+ const duplicateName=JSON.parse(JSON.stringify(a)),tag=tags[0],q=duplicateName.questions.find(q=>q.curriculum.some(t=>t.id===tag));
+ q.curriculum.find(t=>t.id===tag).name='Different name';
+ assert.throws(()=>B.revisionTarget(duplicateName,JSON.stringify([tag])),/inconsistent/);
+});
+test('targeted generation rejects incomplete target coverage without falling back to the whole bank',()=>{
+ const a=fixture(),tags=B.reviewBank(a).coverage.slice(0,3).map(t=>t.id);
+ assert.throws(()=>B.generateQuiz(a,config({tags:[],requireAllTags:true,count:1})),/requires curriculum tags/);
+ const disjoint=a.questions.filter(q=>q.curriculum.length===1);
+ const first=disjoint[0],second=disjoint.find(q=>q.curriculum[0].id!==first.curriculum[0].id);
+ const bank={...a,questions:[first,second]};
+ const target=bank.questions.map(q=>q.curriculum[0].id);
+ assert.throws(()=>B.generateQuiz(bank,config({tags:target,count:1,requireAllTags:true,difficulty:'any'})),/cover every requested tag/);
+ const ok=B.generateQuiz(bank,config({tags:target,count:2,requireAllTags:true,difficulty:'any'}));assert.equal(ok.report.tags.length,2);assert.ok(ok.report.tags.every(t=>t.selected===1));
+});
+test('revision handoff UI previews, invalidates changed or missing tags, saves only reviewed quiz content',()=>{
+ const els=new Map(),stored=new Map();
+ function el(id){if(!els.has(id)){
+  const e={id,value:'',textContent:'',innerHTML:'',options:[],events:{},addEventListener(k,v){this.events[k]=v},querySelectorAll(){return[]},showModal(){},close(){}};
+  Object.defineProperty(e,'selectedOptions',{get(){return this.options.filter(o=>o.selected)}});els.set(id,e);
+ }return els.get(id)}
+ const a=fixture(),c=vm.createContext({document:{getElementById:el},localStorage:{getItem:k=>stored.get(k)??null,setItem:(k,v)=>stored.set(k,v)},confirm:()=>true});
+ for(const id of ['builder-model','library-model','builder-ui'])vm.runInContext(extract(id),c);
+ vm.runInContext('replace('+JSON.stringify(a)+')',c);el('generate-quiz').onclick();
+ const tags=B.reviewBank(a).coverage.slice(0,2).map(t=>t.id);
+ el('generate-tags').options=B.reviewBank(a).coverage.map(t=>({value:t.id,selected:false}));
+ const input=el('generate-revision-target');input.value=JSON.stringify(tags);input.events.input();el('generate-preview-button').onclick();assert.match(el('generate-status').textContent,/Apply the current revision targets/);
+ el('generate-apply-target').onclick();assert.equal(el('generate-timer').value,'untimed');assert.equal(el('generate-feedback').value,'immediate');assert.match(el('generate-target-status').textContent,/matching questions/);
+ assert.deepEqual(plain(el('generate-tags').selectedOptions.map(o=>o.value)),plain(tags));
+ el('generate-preview-button').onclick();assert.equal(el('generate-save').disabled,false);assert.match(el('generate-preview').innerHTML,/Untimed/);
+ el('generate-tags').options.find(o=>o.selected).selected=false;el('generate-tags').events.input();el('generate-preview-button').onclick();assert.match(el('generate-status').textContent,/differ from revision targets/);
+ el('generate-apply-target').onclick();el('generate-preview-button').onclick();el('generate-save').onclick();assert.match(el('generate-status').textContent,/Saved as a new library activity/);
+ const saved=plain(vm.runInContext('readLibrary().entries[0].revisions[0].activity',c));
+ assert.ok(saved.questions.every(q=>q.curriculum.some(t=>tags.includes(t.id))));assert.ok(tags.every(t=>saved.questions.some(q=>q.curriculum.some(c=>c.id===t))));
+ assert.ok(!('revisionTarget' in saved));assert.equal(vm.runInContext('JSON.stringify(activity)',c),JSON.stringify(a));
+ input.value='["missing"]';input.events.input();el('generate-apply-target').onclick();assert.match(el('generate-target-status').textContent,/missing/);el('generate-preview-button').onclick();assert.equal(el('generate-save').disabled,true);
+ el('generate-clear-target').onclick();assert.equal(input.value,'');assert.equal(el('generate-tags').selectedOptions.length,0);
+});

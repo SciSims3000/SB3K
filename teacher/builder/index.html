@@ -28,7 +28,7 @@ dialog{border:1px solid var(--line);border-radius:14px;color:var(--ink);width:mi
 <dialog id="library-dialog" aria-labelledby="library-title"><div class="stack"><div class="row between"><h2 id="library-title">Activity library</h2><button id="close-library">Close</button></div><p class="muted">Saved revisions are stored on this browser only. Export a backup before changing devices or clearing browser data.</p><div class="toolbar"><button id="backup-library">Export library backup</button><button id="restore-library">Import backup</button><input id="library-file" type="file" accept=".json,application/json" hidden></div><input id="library-search" type="search" aria-label="Search activities" placeholder="Search by title, ID, topic or subject"><label class="check"><input id="include-archived" type="checkbox"> Show archived activities</label><p id="library-message" role="status"></p><div id="library-list" class="stack"></div></div></dialog>
 <dialog id="review-dialog" aria-labelledby="review-title"><div class="stack"><div class="row between"><h2 id="review-title">Question bank review</h2><button id="close-review">Close</button></div><p class="muted">Review evidence before publishing. These suggestions do not change questions or replace teacher judgement.</p><div id="review-content" class="stack"></div></div></dialog>
 <dialog id="bulk-dialog" aria-labelledby="bulk-title"><div class="stack"><div class="row between"><h2 id="bulk-title">Import question bank</h2><button id="bulk-close">Close</button></div><p class="muted">Paste cells copied from a spreadsheet or open a CSV / TSV file. Check every row before appending to your working draft.</p><div class="row"><button id="bulk-template">Download CSV template</button><button id="bulk-open-file">Open CSV / TSV</button><input id="bulk-file" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" hidden></div><div class="bulk-help"><strong>Required columns:</strong> Question, Option A, Option B, Correct. Add Option C–F as needed (leave unused options blank). Correct accepts A–F or 1–6. Optional: Marks (default 1), Difficulty (easy / standard / hard), Feedback, Curriculum IDs and Curriculum Names (paired with | separators).</div><label for="bulk-text">Question rows, including column headings</label><textarea id="bulk-text" spellcheck="false" placeholder="Question,Option A,Option B,Option C,Option D,Correct"></textarea><div class="row"><button id="bulk-check" class="primary">Preview import</button><button id="bulk-apply" disabled>Append questions</button><span id="bulk-status" role="status" class="muted"></span></div><div id="bulk-preview" class="stack"></div></div></dialog>
-<dialog id="generate-dialog" aria-labelledby="generate-title"><div class="stack"><div class="row between"><h2 id="generate-title">Generate quiz from bank</h2><button id="generate-close">Close</button></div><p class="muted">Select a fixed quiz from the current working bank. The source bank stays unchanged.</p><label>Classroom preset<select id="generate-preset"><option value="custom">Custom assessment</option><option value="quick-check">Quick check (10 questions)</option><option value="lesson-review">Lesson review (20 questions)</option><option value="topic-revision">Topic revision (30 questions)</option><option value="extended-revision">Extended revision (50 questions)</option></select><small id="generate-preset-note">Choose a preset or configure a custom quiz below.</small></label><div class="fields"><label>New activity ID<input id="generate-id" placeholder="my-quiz"></label><label>New quiz title<input id="generate-name"></label><label>Number of questions<input type="number" min="1" max="500" step="1" id="generate-count"></label><label>Difficulty<select id="generate-difficulty"><option value="any">Any difficulty</option><option value="mixed">Mixed labelled levels (balance where possible)</option><option value="easy">Easy only</option><option value="standard">Standard only</option><option value="hard">Hard only</option><option value="unspecified">Not specified only</option></select></label><label>Selection strategy<select id="generate-strategy"><option value="coverage">Prioritise curriculum coverage</option><option value="random">Random selection</option></select></label><label>Time per question<select id="generate-timer"><option value="inherit">Use bank settings</option><option value="untimed">Untimed</option><option value="normal">Normal (30 s)</option><option value="turbo">Turbo (15 s)</option><option value="insane">Insane (5 s)</option></select></label><label>Question feedback<select id="generate-feedback"><option value="inherit">Use bank settings</option><option value="immediate">Immediate answers and explanations</option><option value="withhold">Withhold per-question feedback</option></select></label><label>Curriculum tags (optional; choose multiple)<select id="generate-tags" multiple size="5"></select><small>None selected = all questions. Selected tags match any of those tags.</small></label></div><button id="generate-preview-button" class="primary">Generate preview / reroll</button><div id="generate-status" class="muted" role="status"></div><div id="generate-preview" class="stack"></div><div class="row"><button id="generate-save" class="primary" disabled>Save as new library activity</button><button id="generate-download" disabled>Download generated JSON</button></div><small>Review the selected questions and marks. A saved generated quiz is a new editable library activity, not a published assignment.</small></div></dialog>
+<dialog id="generate-dialog" aria-labelledby="generate-title"><div class="stack"><div class="row between"><h2 id="generate-title">Generate quiz from bank</h2><button id="generate-close">Close</button></div><p class="muted">Select a fixed quiz from the current working bank. The source bank stays unchanged.</p><div class="status"><label for="generate-revision-target">Revision targets (optional)</label><textarea id="generate-revision-target" rows="2" maxlength="2000" placeholder='["SCI-7.1.1","SCI-7.1.3"]' spellcheck="false"></textarea><div class="row"><button type="button" id="generate-apply-target">Apply revision targets</button><button type="button" id="generate-clear-target">Clear revision targets</button></div><p class="muted">Paste the curriculum tag list only from the revision plan. Do not include student codes, class names, scores or other personal details.</p><p id="generate-target-status" role="status" class="muted"></p></div><label>Classroom preset<select id="generate-preset"><option value="custom">Custom assessment</option><option value="quick-check">Quick check (10 questions)</option><option value="lesson-review">Lesson review (20 questions)</option><option value="topic-revision">Topic revision (30 questions)</option><option value="extended-revision">Extended revision (50 questions)</option></select><small id="generate-preset-note">Choose a preset or configure a custom quiz below.</small></label><div class="fields"><label>New activity ID<input id="generate-id" placeholder="my-quiz"></label><label>New quiz title<input id="generate-name"></label><label>Number of questions<input type="number" min="1" max="500" step="1" id="generate-count"></label><label>Difficulty<select id="generate-difficulty"><option value="any">Any difficulty</option><option value="mixed">Mixed labelled levels (balance where possible)</option><option value="easy">Easy only</option><option value="standard">Standard only</option><option value="hard">Hard only</option><option value="unspecified">Not specified only</option></select></label><label>Selection strategy<select id="generate-strategy"><option value="coverage">Prioritise curriculum coverage</option><option value="random">Random selection</option></select></label><label>Time per question<select id="generate-timer"><option value="inherit">Use bank settings</option><option value="untimed">Untimed</option><option value="normal">Normal (30 s)</option><option value="turbo">Turbo (15 s)</option><option value="insane">Insane (5 s)</option></select></label><label>Question feedback<select id="generate-feedback"><option value="inherit">Use bank settings</option><option value="immediate">Immediate answers and explanations</option><option value="withhold">Withhold per-question feedback</option></select></label><label>Curriculum tags (optional; choose multiple)<select id="generate-tags" multiple size="5"></select><small>None selected = all questions. Selected tags match any of those tags.</small></label></div><button id="generate-preview-button" class="primary">Generate preview / reroll</button><div id="generate-status" class="muted" role="status"></div><div id="generate-preview" class="stack"></div><div class="row"><button id="generate-save" class="primary" disabled>Save as new library activity</button><button id="generate-download" disabled>Download generated JSON</button></div><small>Review the selected questions and marks. A saved generated quiz is a new editable library activity, not a published assignment.</small></div></dialog>
 <script id="builder-model">
 const Builder=(()=>{
 const clone=x=>JSON.parse(JSON.stringify(x)), object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x), nonempty=x=>typeof x==='string'&&x.trim()!=='';
@@ -224,9 +224,22 @@ function quizPreset(key){
  if(!Object.prototype.hasOwnProperty.call(presetDefinitions,key))throw Error('Unknown quiz preset.');
  return {...presetDefinitions[key],difficulty:'any',strategy:'coverage',timerMode:'untimed',feedbackMode:'immediate'};
 }
+function revisionTarget(source,raw){
+ if(typeof raw!=='string'||raw.length>2000)throw Error('Paste only a short JSON list of 1–3 curriculum tag IDs.');
+ let tags;try{tags=JSON.parse(raw)}catch{throw Error('Paste the curriculum tag list exactly as shown in the revision plan.')}
+ if(!Array.isArray(tags)||tags.length<1||tags.length>3||tags.some(t=>typeof t!=='string'||!t.trim()||t!==t.trim()||t.length>200)||new Set(tags).size!==tags.length)throw Error('Expected 1–3 distinct curriculum tag IDs, not a student report.');
+ const issues=validate(source);if(issues.length)throw Error('Resolve source bank issues first: '+issues[0].message);
+ const coverage=reviewBank(source).coverage,missing=tags.filter(t=>!source.questions.some(q=>q.curriculum.some(c=>c.id===t)));
+ if(missing.length)throw Error('Bank is missing '+missing.length+' requested tag(s): '+missing.join(', ')+'. Choose another bank or add matching questions.');
+ const ambiguous=coverage.filter(c=>tags.includes(c.id)&&(c.names.length!==1||source.questions.some(q=>q.curriculum.some(t=>t.id.trim()===c.id&&t.id!==c.id))));
+ if(ambiguous.length)throw Error('Resolve inconsistent tag IDs or names in the bank: '+ambiguous.map(c=>c.id).join(', '));
+ const eligible=source.questions.filter(q=>q.curriculum.some(t=>tags.includes(t.id))).length;
+ return {tags,eligible,count:Math.min(10,eligible),coverage:tags.map(t=>coverage.find(c=>c.id===t))};
+}
 function generateQuiz(source,config,rng=Math.random){
  const issues=validate(source);if(issues.length)throw Error('Resolve source bank issues first: '+issues[0].message);
- const {id,title,count,difficulty='any',tags=[],strategy='coverage',timerMode='inherit',feedbackMode='inherit'}=config;
+ const {id,title,count,difficulty='any',tags=[],strategy='coverage',timerMode='inherit',feedbackMode='inherit',requireAllTags=false}=config;
+ if(typeof requireAllTags!=='boolean'||(requireAllTags&&(!Array.isArray(tags)||!tags.length)))throw Error('Targeted revision requires curriculum tags.');
  if(!['inherit','untimed','normal','turbo','insane'].includes(timerMode)||!['inherit','immediate','withhold'].includes(feedbackMode))throw Error('Choose valid timing and feedback settings.');
  if(typeof id!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(id)||id.toLowerCase()===source.activityId.toLowerCase())throw Error('Enter a new activity ID distinct from the source.');
  if(!nonempty(title))throw Error('Enter a quiz title.');
@@ -248,6 +261,7 @@ function generateQuiz(source,config,rng=Math.random){
   let best=0,score=rank(remaining[0]);for(let i=1;i<remaining.length;i++){const r=rank(remaining[i]);if(greater(r,score)){best=i;score=r}}
   const [q]=remaining.splice(best,1);selected.push(q);levelCounts[level(q)]++;for(const t of tagIDs(q))if(wanted.has(t))tagCounts.set(t,tagCounts.get(t)+1)
  }
+ if(requireAllTags&&[...tagCounts.values()].some(n=>n===0))throw Error('Targeted revision must cover every requested tag. Increase the count, adjust difficulty or reroll.');
  // Shuffle the selected set irrespective of its greedy selection order. The player may also shuffle presentation.
  for(let i=selected.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[selected[i],selected[j]]=[selected[j],selected[i]]}
  const activity=clone(source);activity.activityId=id;activity.title=title.trim();activity.version='1.0';activity.settings.fixedQuestionSet=true;activity.questions=selected.map(clone);
@@ -260,7 +274,7 @@ function generateQuiz(source,config,rng=Math.random){
    unmapped:selected.filter(q=>!q.curriculum.length).length};
  return {activity,report};
 }
-return {clone,normaliseIdentity,newActivity,newQuestion,nextId,duplicate,move,setOption,removeOption,setType,correctOptions,normalShort,validShort,validNumber,parseNumberAnswer,decimalWithin,validate,parse,serialise,reviewBank,bulkTemplate,bulkPreview,bulkApply,bulkTextLimit,quizPreset,generateQuiz};
+return {clone,normaliseIdentity,newActivity,newQuestion,nextId,duplicate,move,setOption,removeOption,setType,correctOptions,normalShort,validShort,validNumber,parseNumberAnswer,decimalWithin,validate,parse,serialise,reviewBank,bulkTemplate,bulkPreview,bulkApply,bulkTextLimit,quizPreset,generateQuiz,revisionTarget};
 })();
 </script>
 <script id="library-model">
@@ -359,14 +373,39 @@ $('bulk-apply').onclick=()=>{
  if(!bulkSnapshot||bulkSnapshot.raw!==$('bulk-text').value||bulkSnapshot.draft!==JSON.stringify(activity.questions)){resetBulk();$('bulk-status').textContent='The import or working bank changed. Preview again.';return}
  try{const before=activity.questions.length,pristine=Builder.bulkPreview(bulkSnapshot.raw,activity).removePlaceholder;activity=Builder.bulkApply(bulkSnapshot.raw,activity);const count=activity.questions.length-before+(pristine?1:0);selected=activity.questions.length-count;previewChoice=null;previewSubmitted=false;$('search').value='';$('bulk-text').value='';resetBulk();$('bulk-dialog').close();renderAll();save();message('Appended '+count+' question'+(count===1?'':'s')+' to the working draft. Review the bank before publishing.')}catch(err){resetBulk();$('bulk-status').textContent=err.message}
 };
-let generated=null;
+let generated=null,appliedTarget=null;
 function resetGenerator(){generated=null;$('generate-save').disabled=true;$('generate-download').disabled=true;$('generate-preview').innerHTML='';$('generate-status').textContent=''}
-function generatorConfig(){return {id:$('generate-id').value.trim(),title:$('generate-name').value.trim(),count:Number($('generate-count').value),difficulty:$('generate-difficulty').value,strategy:$('generate-strategy').value,timerMode:$('generate-timer').value,feedbackMode:$('generate-feedback').value,tags:[...$('generate-tags').selectedOptions].map(o=>o.value)}}
+function generatorConfig(){
+ const raw=$('generate-revision-target').value;
+ const selected=[...$('generate-tags').selectedOptions].map(o=>o.value);
+ if(raw||appliedTarget){
+  if(!appliedTarget||raw!==appliedTarget.raw)throw Error('Apply the current revision targets or clear them before generating.');
+  const target=Builder.revisionTarget(activity,raw);
+  if(selected.length!==target.tags.length||target.tags.some(t=>!selected.includes(t)))throw Error('Selected tags differ from revision targets. Reapply or clear targets.');
+ }
+ return {id:$('generate-id').value.trim(),title:$('generate-name').value.trim(),count:Number($('generate-count').value),difficulty:$('generate-difficulty').value,strategy:$('generate-strategy').value,timerMode:$('generate-timer').value,feedbackMode:$('generate-feedback').value,tags:selected,requireAllTags:Boolean(appliedTarget)}}
 $('generate-quiz').onclick=()=>{
- resetGenerator();$('generate-id').value=(activity.activityId||'quiz')+'-generated';$('generate-name').value=(activity.title||'Quiz')+' – generated quiz';$('generate-count').value=String(Math.min(30,activity.questions.length));$('generate-difficulty').value='any';$('generate-strategy').value='coverage';
+ resetGenerator();appliedTarget=null;$('generate-revision-target').value='';$('generate-target-status').textContent='';$('generate-id').value=(activity.activityId||'quiz')+'-generated';$('generate-name').value=(activity.title||'Quiz')+' – generated quiz';$('generate-count').value=String(Math.min(30,activity.questions.length));$('generate-difficulty').value='any';$('generate-strategy').value='coverage';
  const tags=Builder.reviewBank(activity).coverage;$('generate-tags').innerHTML=tags.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.id+' · '+t.names.join(' / '))+'</option>').join('');
  $('generate-preset').value='custom';$('generate-timer').value='inherit';$('generate-feedback').value='inherit';$('generate-preset-note').textContent='Choose a preset or configure a custom quiz below.';
  $('generate-dialog').showModal();
+};
+$('generate-revision-target').addEventListener('input',()=>{resetGenerator();$('generate-target-status').textContent='Apply the edited targets before generating, or clear them.'});
+$('generate-clear-target').onclick=()=>{
+ resetGenerator();appliedTarget=null;$('generate-revision-target').value='';$('generate-target-status').textContent='Revision targets cleared. Choose curriculum tags manually.';
+ for(const o of $('generate-tags').options)o.selected=false;
+};
+$('generate-apply-target').onclick=()=>{
+ resetGenerator();appliedTarget=null;
+ try{
+  const raw=$('generate-revision-target').value,t=Builder.revisionTarget(activity,raw);
+  for(const o of $('generate-tags').options)o.selected=t.tags.includes(o.value);
+  appliedTarget={raw};
+  $('generate-id').value=(activity.activityId||'quiz')+'-targeted-revision';$('generate-name').value=(activity.title||'Quiz')+' – targeted revision';
+  $('generate-count').value=String(t.count);$('generate-difficulty').value='any';$('generate-strategy').value='coverage';$('generate-timer').value='untimed';$('generate-feedback').value='immediate';$('generate-preset').value='custom';
+  $('generate-preset-note').textContent='Targeted revision defaults: untimed, immediate feedback and full requested tag coverage. Adjust settings and preview.';
+  $('generate-target-status').textContent=t.coverage.map(c=>c.id+' · '+c.names[0]).join(' | ')+' — '+t.eligible+' matching questions; proposed '+t.count+'. Verify these tag names before preview.';
+ }catch(e){$('generate-target-status').textContent=e.message;}
 };
 $('generate-preset').addEventListener('change',()=>{
  resetGenerator();const key=$('generate-preset').value;
@@ -380,6 +419,7 @@ $('generate-preset').addEventListener('change',()=>{
 for(const id of ['generate-id','generate-name','generate-count','generate-difficulty','generate-strategy','generate-tags','generate-timer','generate-feedback'])$(id).addEventListener('input',()=>{
  resetGenerator();$('generate-preset').value='custom';$('generate-preset-note').textContent='Customised settings; generate a fresh preview.';
 });
+$('generate-dialog').addEventListener('close',()=>{resetGenerator();appliedTarget=null;$('generate-revision-target').value='';$('generate-target-status').textContent=''});
 $('generate-close').onclick=()=>{$('generate-dialog').close();resetGenerator()};
 $('generate-preview-button').onclick=()=>{
  resetGenerator();try{

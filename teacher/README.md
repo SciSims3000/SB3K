@@ -31,3 +31,7 @@ Keep the public student app and teacher data separate. Add an authenticated, aut
 Run automated checks from repository root: `node --test tests/teacher-dashboard.test.cjs tests/receiver.test.cjs`.
 
 Workspace verification: `node --test tests/teacher-workspace.test.cjs`. The tests cover local status, direct navigation, URL validation, no automatic requests and private/public separation.
+
+## Targeted revision quiz handoff
+
+For a student with flagged areas, the revision plan offers a read-only curriculum-tag list (up to three distinct IDs). Copy only that list to **Revision targets** in the quiz generator after opening a suitable bank. The teacher checks the matched tag names, previews an untimed practice quiz with immediate feedback, and saves it separately if appropriate. The generator requires every requested tag to be covered. No report, student code, class, marks or attempt identifiers are transferred, and no URL, cross-origin request or automatic publication is used.

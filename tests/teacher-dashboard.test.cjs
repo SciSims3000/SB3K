@@ -117,3 +117,16 @@ test('excluded pending and incomplete attempts never feed individual revision ev
  const p=A.select(A.completed(d),{className:'A',mode:'practice',attempts:'latest'}).students.find(s=>s.id==='00001').revision;
  assert.equal(p.attemptCount,1);assert.equal(p.concepts.find(c=>c.id==='X').percent,75);assert.equal(p.flagged,1);
 });
+
+test('revision handoff contains only requested curriculum IDs and no student identity fields',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),els=new Map();
+ function el(id){if(!els.has(id))els.set(id,{value:id==='attempts'?'latest':'',innerHTML:'',textContent:'',addEventListener(){},replaceChildren(...children){this.value=children[0]?.value||''}});return els.get(id)}
+ const c=vm.createContext({document:{getElementById:el},Option:function(text,value){this.text=text;this.value=value;},Intl,Date});
+ for(const file of ['analytics.js','demo-fixtures.js','dashboard.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../teacher',file),'utf8'),c);
+ const plan={focus:[{id:'SCI-7.1.1',name:'Nature of science',priority:'review',percent:25,earned:1,available:4,attempts:1,limited:true},{id:'SCI-7.1.3',name:'Space science',priority:'consolidate',percent:50,earned:1,available:2,attempts:1,limited:true}],concepts:[],flagged:2,coveredAttempts:1,attemptCount:1,invalidRows:0,timeouts:0,timedCount:0,studentId:'00001',className:'TEST',session:'private'};
+ const rendered=vm.runInContext('revisionHtml('+JSON.stringify(plan)+')',c);
+ const target=rendered.match(/<textarea id="revision-tags"[^>]*>([^<]+)<\/textarea>/)[1].replaceAll('&quot;','"');
+ assert.deepEqual(JSON.parse(target),['SCI-7.1.1','SCI-7.1.3']);
+ assert.ok(!target.includes('00001')&&!target.includes('TEST')&&!target.includes('private'));
+ const empty=vm.runInContext('revisionHtml({focus:[],concepts:[],flagged:0,coveredAttempts:0,attemptCount:1,invalidRows:0,timeouts:0,timedCount:0})',c);assert.doesNotMatch(empty,/id="revision-tags"/);
+});

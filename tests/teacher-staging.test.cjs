@@ -58,5 +58,5 @@ test('private staged revision plans use the projected report and remain code-onl
  const out=setup().run(),v=A.select(A.completed(out),{attempts:'all'}),p=v.students[0].revision;
  assert.equal(p.coveredAttempts,1);assert.ok(p.concepts.length>0);assert.equal(p.invalidRows,0);
  assert.ok(p.focus.length<=3);assert.ok(p.focus.every(c=>c.limited));assert.ok(!JSON.stringify(p).includes('Synthetic Student'));
- const html=fs.readFileSync('teacher/apps-script/Dashboard.html','utf8');assert.match(html,/Suggested revision plan/);assert.match(html,/revisionPlan/);
+ const html=fs.readFileSync('teacher/apps-script/Dashboard.html','utf8');assert.match(html,/Suggested revision plan/);assert.match(html,/revisionPlan/);assert.match(html,/id="revision-tags" readonly/);
 });
