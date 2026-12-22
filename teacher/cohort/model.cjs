@@ -40,7 +40,8 @@ function resolve(index,event,date){
  return match[0].learnerId;
 }
 function validateEvent(e){
- if(!allowed(e,['schema','sessionId','schoolId','cohortId','subject','year','code','classCode','received','clock','start','responses'])||e.schema!==1||!synthetic(e.sessionId)||!synthetic(e.schoolId)||!synthetic(e.cohortId)||!synthetic(e.subject)||!Number.isInteger(e.year)||!/^9[0-9]{4}$/.test(e.code)||typeof e.code!=='string'||!synthetic(e.classCode)||instant(e.received)===null||+localDate(instant(e.received)).slice(0,4)!==e.year||!Array.isArray(e.responses)||e.responses.length<1||e.responses.length>500)fail('Invalid synthetic verified event.');
+ if(!allowed(e,['schema','sessionId','sourceReceiptDigest','schoolId','cohortId','subject','year','code','classCode','received','clock','start','responses'])||e.schema!==1||!synthetic(e.sessionId)||!synthetic(e.schoolId)||!synthetic(e.cohortId)||!synthetic(e.subject)||!Number.isInteger(e.year)||!/^9[0-9]{4}$/.test(e.code)||typeof e.code!=='string'||!synthetic(e.classCode)||instant(e.received)===null||+localDate(instant(e.received)).slice(0,4)!==e.year||!Array.isArray(e.responses)||e.responses.length<1||e.responses.length>500)fail('Invalid synthetic verified event.');
+ if(e.sourceReceiptDigest!==undefined&&(typeof e.sourceReceiptDigest!=='string'||!/^[a-f0-9]{64}$/.test(e.sourceReceiptDigest)))fail('Invalid source receipt digest.');
  if(!['receipt-proxy','unknown'].includes(e.clock)||e.clock==='receipt-proxy'&&(instant(e.start)===null||instant(e.start)>instant(e.received)||instant(e.received)-instant(e.start)>4*3600000+300000))fail('Invalid retrieval chronology.');
  const seen=new Set();
  for(const [i,q] of e.responses.entries()){

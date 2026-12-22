@@ -1121,3 +1121,26 @@ test('teacher interface shows reliable gap bands and student concept source dril
   assert.match(el('detailBody').innerHTML,/Delayed retrieval evidence/);assert.match(el('detailBody').innerHTML,/Concept and source-bank breakdown/);
   assert.match(el('detailBody').innerHTML,/year7-universe-revision/);
 });
+
+test('verified receiver rows import across dated fictional class enrolments and feed a bounded longitudinal profile',()=>{
+ const {fixture}=require('../teacher/cohort/fixtures.cjs'),{importMixedReports}=require('../teacher/cohort/report-adapter.cjs'),{createDashboardService}=require('../teacher/cohort/dashboard-service.cjs');
+ const f=fixture({count:2}),store=f.store(),r=mockReceiver('staging');
+ for(const [i,d] of ['2027-02-01','2027-08-01','2028-02-01'].entries())laggedMixed(r,970+i,d+'T00:00:00.000Z');
+ const raw={};
+ for(const [key,name] of Object.entries({submissions:'Submissions',curriculum:'Curriculum Results',responses:'Question Responses',receipts:'Submission Receipts',queue:'Submission Queue',mixedSubmissions:'Mixed Submissions',mixedCurriculum:'Mixed Curriculum Results',mixedResponses:'Mixed Question Responses'})){
+  const sheet=r.sheets.get(name);raw[key]=sheet?sheet.rows.slice(1).map(row=>Object.fromEntries(sheet.rows[0].map((h,i)=>[h,row[i] instanceof Date?row[i].toISOString():row[i]??'']))):[];
+ }
+ const mappings=f.roster.enrolments.filter(e=>e.code==='90000').map(e=>({...e,sourceClass:'TEST',sourceCode:'00012'}));
+ const first=importMixedReports(raw,store,mappings);assert.equal(first.accepted,3,JSON.stringify(first));assert.equal(first.retries,0);
+ assert.equal(importMixedReports(raw,store,mappings).retries,3);
+ const tampered=structuredClone(raw);tampered.mixedResponses[0]['Marks Awarded']=999;
+ assert.equal(importMixedReports(tampered,f.store(),mappings).sourceRejected,1);
+ const badDigest=structuredClone(raw);badDigest.receipts[0]['Packet Digest']='f'.repeat(64);badDigest.queue[0]['Packet Digest']='f'.repeat(64);
+ assert.equal(importMixedReports(badDigest,store,mappings).excluded,1);
+ assert.equal(importMixedReports(raw,f.store(),[]).excluded,3);
+ for(const y of [2027,2028]){for(const p of store.yearPartitions(y))store.reconcile(p.id);store.commit(store.prepare(y));}
+ const service=createDashboardService(store,{...store.scope,role:'synthetic-reader',years:store.years,classes:[...new Set(f.roster.enrolments.map(e=>e.classCode))]});
+ const v=service.profile('90000',2028);assert.equal(v.cumulative.attempts,3);assert.equal(v.cumulative.questions,9);assert.equal(v.history[0].classes.length,2);
+ assert.equal(v.history[1].questions,3);assert.ok(v.concepts.some(c=>c.lag.some(b=>b.questions>0)));
+ assert.doesNotMatch(JSON.stringify(v),/Packet Digest|sourceReceiptDigest|Session ID|Question Text|00012|SYNTH-R-/);
+});
