@@ -8,7 +8,7 @@ function createDashboardService(store,grant){
  const permission=JSON.parse(JSON.stringify(grant));
  const requireScope=()=>{if(permission.role!=='synthetic-reader'||['schoolId','cohortId','subject'].some(k=>permission[k]!==scope[k])||!Array.isArray(permission.years)||!Array.isArray(permission.classes))throw Error('Unavailable');};
  function catalogue(){requireScope();return {fictionalOnly:true,years:years.filter(y=>permission.years.includes(y)).map(y=>({year:y,level:7+y-years[0]}))};}
- function profile(code,year){
+ function readProfile(code,year){
   requireScope();if(typeof code!=='string'||!/^9\d{4}$/.test(code)||!years.includes(year)||!permission.years.includes(year))throw Error('Unavailable');
   // Resolve in selected year only; reused/ambiguous codes never merge.
   const matches=(store.rosterIndex.byCode.get(code)||[]).filter(e=>e.year===year);
@@ -32,6 +32,7 @@ function createDashboardService(store,grant){
   if(concepts.length>500)throw Error('Unavailable'); // Provider pagination is a later gate.
   return {fictionalOnly:true,code,year,history,status:r?'verified':'no-evidence',cumulative:totals(r),concepts,snapshot:snapshot.slice(0,12)};
  }
+ const profile=(code,year)=>typeof store.withReadSnapshot==='function'?store.withReadSnapshot(()=>readProfile(code,year)):readProfile(code,year);
  return {catalogue,profile};
 }
 module.exports={createDashboardService};

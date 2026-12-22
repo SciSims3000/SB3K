@@ -1122,7 +1122,7 @@ test('teacher interface shows reliable gap bands and student concept source dril
   assert.match(el('detailBody').innerHTML,/year7-universe-revision/);
 });
 
-test('verified receiver rows import across dated fictional class enrolments and feed a bounded longitudinal profile',()=>{
+test('verified receiver rows import across dated fictional class enrolments and feed a bounded longitudinal profile',t=>{
  const {fixture}=require('../teacher/cohort/fixtures.cjs'),{importMixedReports}=require('../teacher/cohort/report-adapter.cjs'),{createDashboardService}=require('../teacher/cohort/dashboard-service.cjs');
  const f=fixture({count:2}),store=f.store(),r=mockReceiver('staging');
  for(const [i,d] of ['2027-02-01','2027-08-01','2028-02-01'].entries())laggedMixed(r,970+i,d+'T00:00:00.000Z');
@@ -1143,4 +1143,17 @@ test('verified receiver rows import across dated fictional class enrolments and 
  const v=service.profile('90000',2028);assert.equal(v.cumulative.attempts,3);assert.equal(v.cumulative.questions,9);assert.equal(v.history[0].classes.length,2);
  assert.equal(v.history[1].questions,3);assert.ok(v.concepts.some(c=>c.lag.some(b=>b.questions>0)));
  assert.doesNotMatch(JSON.stringify(v),/Packet Digest|sourceReceiptDigest|Session ID|Question Text|00012|SYNTH-R-/);
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{SqliteCohortStore}=require('../teacher/cohort/sqlite-store.cjs');
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sb3k-receiver-persist-')),file=path.join(dir,'cohort.sqlite');
+ const durable=SqliteCohortStore.create(file,f.roster,f.partitions);
+ try{
+  assert.equal(importMixedReports(raw,durable,mappings).accepted,3);
+  assert.equal(importMixedReports(raw,durable,mappings).retries,3);
+  for(const y of [2027,2028]){for(const p of durable.yearPartitions(y))durable.reconcile(p.id);durable.commit(durable.prepare(y));}
+ }finally{durable.close();}
+ const reader=new SqliteCohortStore(file,{readOnly:true});
+ try{
+  const persisted=createDashboardService(reader,{...reader.scope,role:'synthetic-reader',years:reader.years,classes:[...new Set(f.roster.enrolments.map(e=>e.classCode))]}).profile('90000',2028);
+  assert.deepEqual(persisted,v);
+ }finally{reader.close();fs.rmSync(dir,{recursive:true,force:true});}
 });

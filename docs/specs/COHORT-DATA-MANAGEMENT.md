@@ -1,5 +1,5 @@
 # Cohort Data Management Specification — v2.0
-**23/12/2026 · Offline reference implementation; live storage proposed**
+**23/12/2026 · Durable offline reference implementation; live storage proposed**
 
 The [cohort continuity addendum](../COHORT-CONTINUITY.md) establishes the logical six linked annual workbooks, compact cumulative opening profile and classroom-facing dashboard. This specification sets operational requirements; no new sheets or real student data are created by these notes.
 
@@ -27,3 +27,9 @@ Simulate 240 fictional students (offline generated fixture, no real IDs) and six
 ## Implementation checkpoint — 23/12/2026
 
 The [offline cohort reference model](../../teacher/cohort/README.md) implements synthetic source partitions, scoped effective enrolments, stable receipt routes within one scope, source manifests, annual delta/weighted closing profiles, version pointers, a simulated checkpoint/restart and explicit downstream regeneration after late evidence. It tests 240 fictional students across six annual records and twelve partitions. The command-line simulator includes illustrative question-row counts at 1, 2 and 5 weekly sessions over 40 weeks. Neither the simulator nor the checkpoint demonstrates actual workbook capacity, concurrent intake, persistent durability or provider query latency. Global cross-scope receipt routing, existing receipt corrections, validated receiver-to-fact adaptation, actual persistent storage, permissions and retention remain implementation gates.
+
+## Persistent provider checkpoint — 23/12/2026
+
+The [SQLite reference provider](../../teacher/cohort/README.md#durable-local-storage--v02-23122026) implements the storage state transitions in a local single-scope database (six logical years, twelve logical partitions), with independent receipt/event tables and indexed per-version learner profiles. Writer transactions cover accepted route and raw event, entire prepared version, committed pointer and journal, and downstream invalidation respectively. A read-only dashboard connection uses a consistent transaction per multi-year query and does not scan responses. A persistent offline run retained and reopened 57,600 attempts / 1,152,000 question responses, approximately 278 MiB, with one indexed profile query about 1.7 ms; this is not a Sheets benchmark. Tests include rollback injection, independent process restart and concurrent identical retries. No actual Google Sheets documents were created.
+
+The Google Sheets provider remains the intended initial school deployment. It needs a restricted central route/receipt index and per-workbook shard manifests; atomic database transactions cannot simply be assumed across workbooks. The provider must implement durable PREPARED/COMMITTED state and retryable reconciliation across files before acknowledging acceptance or publishing a summary. A central pointer publication must be version/lineage checked and historical reads must be authenticated and access scoped. The SQL reference is used to test invariants, not to substitute for those provider-specific guarantees. Real retention, source availability reporting, school governance and the DoE browser/network gate remain outstanding.
