@@ -1,6 +1,8 @@
 """Validate the SB3K catalogue and the question activities it lists."""
 
 import json
+import math
+import re
 import sys
 import unicodedata
 from pathlib import Path
@@ -40,10 +42,26 @@ def validate_question(question, seen_ids):
         raise ValueError(f"duplicate question ID {question_id}")
     seen_ids.add(question_id)
     required_text(question, "question")
-    if question.get("type") not in ("mcq", "multi_select", "short_answer"):
-        raise ValueError("type must be mcq, multi_select or short_answer")
+    if question.get("type") not in ("mcq", "multi_select", "short_answer", "number"):
+        raise ValueError("type must be mcq, multi_select, short_answer or number")
 
-    if question["type"] == "short_answer":
+    if question["type"] == "number":
+        def valid_number(value):
+            if type(value) not in (int, float):
+                return False
+            try:
+                if not math.isfinite(value) or (value != 0 and not 1e-300 <= abs(value) <= 1e300):
+                    return False
+                mantissa = str(value).lower().split("e")[0]
+                digits = re.sub(r"[^0-9]", "", mantissa).strip("0")
+                return len(digits) <= 15
+            except OverflowError:
+                return False
+        if ("options" in question or "answers" in question or
+                not valid_number(question.get("answer")) or not valid_number(question.get("tolerance")) or
+                question["tolerance"] < 0):
+            raise ValueError("numerical answer requires a finite answer and non-negative tolerance")
+    elif question["type"] == "short_answer":
         answers = question.get("answers")
         def normal(value):
             return unicodedata.normalize("NFC", " ".join(unicodedata.normalize("NFC", value).split()).lower())
