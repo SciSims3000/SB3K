@@ -4,7 +4,7 @@
   "subject": "Science",
   "yearLevel": "Year 7",
   "topic": "Cells and classification",
-  "version": "1.2",
+  "version": "1.3",
   "mode": "practice",
   "settings": {
     "shuffleQuestions": true,
@@ -52,9 +52,9 @@
       "question": "Which cell structure stores most of a plant or animal cell’s genetic information?",
       "options": [
         "Nucleus",
-        "Cell membrane",
         "Chloroplast",
-        "Large central vacuole"
+        "Large central vacuole",
+        "Cell membrane"
       ],
       "answer": "Nucleus",
       "marks": 1,
@@ -76,10 +76,10 @@
       ],
       "question": "Which cell structure controls what enters and leaves the cell?",
       "options": [
-        "Cell membrane",
-        "Cell wall",
         "Mitochondrion",
-        "Cytoplasm"
+        "Cell membrane",
+        "Cytoplasm",
+        "Cell wall"
       ],
       "answer": "Cell membrane",
       "marks": 1,
@@ -101,10 +101,10 @@
       ],
       "question": "Which cell structure provides rigid support outside a plant cell membrane?",
       "options": [
-        "Cell wall",
         "Chloroplast",
         "Large central vacuole",
-        "Ribosome"
+        "Ribosome",
+        "Cell wall"
       ],
       "answer": "Cell wall",
       "marks": 1,
@@ -126,10 +126,10 @@
       ],
       "question": "Which cell structure captures light energy for photosynthesis?",
       "options": [
-        "Chloroplast",
-        "Mitochondrion",
+        "Nucleus",
         "Cytoplasm",
-        "Nucleus"
+        "Chloroplast",
+        "Mitochondrion"
       ],
       "answer": "Chloroplast",
       "marks": 1,
@@ -174,12 +174,12 @@
           "name": "Cells"
         }
       ],
-      "question": "Which cell structure helps maintain pressure in a plant cell?",
+      "question": "Which cell structure stores cell sap and helps maintain turgor pressure in a plant cell?",
       "options": [
-        "Large central vacuole",
         "Cytoplasm",
+        "Cell wall",
         "Nucleus",
-        "Cell wall"
+        "Large central vacuole"
       ],
       "answer": "Large central vacuole",
       "marks": 1,
@@ -201,10 +201,10 @@
       ],
       "question": "Which cell structure provides a medium where many chemical reactions occur?",
       "options": [
+        "Chloroplast",
         "Cytoplasm",
-        "Ribosome",
         "Cell membrane",
-        "Chloroplast"
+        "Ribosome"
       ],
       "answer": "Cytoplasm",
       "marks": 1,
@@ -226,10 +226,10 @@
       ],
       "question": "Which cell structure assembles proteins?",
       "options": [
-        "Ribosome",
         "Nucleus",
-        "Cell wall",
-        "Mitochondrion"
+        "Ribosome",
+        "Mitochondrion",
+        "Cell wall"
       ],
       "answer": "Ribosome",
       "marks": 1,
@@ -252,8 +252,8 @@
       "question": "Which group includes a frog?",
       "options": [
         "Amphibian",
-        "Fish",
         "Bird",
+        "Fish",
         "Insect"
       ],
       "answer": "Amphibian",
@@ -276,10 +276,10 @@
       ],
       "question": "Which group includes a salmon?",
       "options": [
-        "Fish",
         "Mammal",
-        "Reptile",
-        "Arachnid"
+        "Arachnid",
+        "Fish",
+        "Reptile"
       ],
       "answer": "Fish",
       "marks": 1,
@@ -301,10 +301,10 @@
       ],
       "question": "Which group includes a dolphin?",
       "options": [
-        "Mammal",
+        "Mollusc",
         "Bird",
-        "Insect",
-        "Mollusc"
+        "Mammal",
+        "Insect"
       ],
       "answer": "Mammal",
       "marks": 1,
@@ -327,9 +327,9 @@
       "question": "Which group includes a penguin?",
       "options": [
         "Bird",
+        "Amphibian",
         "Reptile",
-        "Arachnid",
-        "Amphibian"
+        "Arachnid"
       ],
       "answer": "Bird",
       "marks": 1,
@@ -351,10 +351,10 @@
       ],
       "question": "Which group includes a snake?",
       "options": [
-        "Reptile",
         "Insect",
         "Mollusc",
-        "Fish"
+        "Fish",
+        "Reptile"
       ],
       "answer": "Reptile",
       "marks": 1,
@@ -376,10 +376,10 @@
       ],
       "question": "Which group includes a butterfly?",
       "options": [
-        "Insect",
         "Arachnid",
-        "Amphibian",
-        "Mammal"
+        "Mammal",
+        "Insect",
+        "Amphibian"
       ],
       "answer": "Insect",
       "marks": 1,
@@ -401,10 +401,10 @@
       ],
       "question": "Which group includes a spider?",
       "options": [
-        "Arachnid",
+        "Bird",
         "Mollusc",
         "Fish",
-        "Bird"
+        "Arachnid"
       ],
       "answer": "Arachnid",
       "marks": 1,
@@ -426,10 +426,10 @@
       ],
       "question": "Which group includes a snail?",
       "options": [
-        "Mollusc",
         "Amphibian",
-        "Mammal",
-        "Reptile"
+        "Reptile",
+        "Mollusc",
+        "Mammal"
       ],
       "answer": "Mollusc",
       "marks": 1,
@@ -453,8 +453,8 @@
       "options": [
         "2×",
         "20×",
-        "12×",
-        "40×"
+        "40×",
+        "12×"
       ],
       "answer": "2×",
       "marks": 1,
@@ -476,10 +476,10 @@
       ],
       "question": "A microscope has a 10× eyepiece and a 4× objective. Which label is the objective magnification?",
       "options": [
-        "4×",
         "40×",
+        "80×",
         "14×",
-        "80×"
+        "4×"
       ],
       "answer": "4×",
       "marks": 1,
@@ -501,9 +501,9 @@
       ],
       "question": "A microscope has a 10× eyepiece and a 6× objective. Which label is the objective magnification?",
       "options": [
-        "6×",
         "60×",
         "16×",
+        "6×",
         "120×"
       ],
       "answer": "6×",
@@ -511,7 +511,7 @@
       "feedback": "The objective magnification is the number printed on the objective lens."
     },
     {
-      "id": "q20",
+      "id": "q131",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
@@ -524,19 +524,19 @@
           "name": "Cells"
         }
       ],
-      "question": "A microscope has a 10× eyepiece and a 8× objective. Which label is the objective magnification?",
+      "question": "Which microscope part holds the slide in position during observation?",
       "options": [
-        "8×",
-        "80×",
-        "18×",
-        "160×"
+        "Stage and stage clips",
+        "Coarse focus knob",
+        "Eyepiece lens",
+        "Objective turret"
       ],
-      "answer": "8×",
+      "answer": "Stage and stage clips",
       "marks": 1,
-      "feedback": "The objective magnification is the number printed on the objective lens."
+      "feedback": "The stage supports the slide and clips or a holder keep it in place."
     },
     {
-      "id": "q21",
+      "id": "q132",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
@@ -549,19 +549,19 @@
           "name": "Cells"
         }
       ],
-      "question": "A microscope has a 10× eyepiece and a 10× objective. Which label is the objective magnification?",
+      "question": "Which microscope part contains the lens closest to the specimen?",
       "options": [
-        "10×",
-        "100×",
-        "20×",
-        "200×"
+        "Objective lens",
+        "Stage",
+        "Light source",
+        "Eyepiece lens"
       ],
-      "answer": "10×",
+      "answer": "Objective lens",
       "marks": 1,
-      "feedback": "The objective magnification is the number printed on the objective lens."
+      "feedback": "The objective lens forms the magnified image of the specimen."
     },
     {
-      "id": "q22",
+      "id": "q133",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
@@ -574,19 +574,19 @@
           "name": "Cells"
         }
       ],
-      "question": "A microscope has a 10× eyepiece and a 12× objective. Which label is the objective magnification?",
+      "question": "Which microscope adjustment changes how sharply the specimen appears rather than changing the magnification?",
       "options": [
-        "12×",
-        "120×",
-        "22×",
-        "240×"
+        "Stage clips",
+        "Objective turret",
+        "Focus knob",
+        "Eyepiece magnification"
       ],
-      "answer": "12×",
+      "answer": "Focus knob",
       "marks": 1,
-      "feedback": "The objective magnification is the number printed on the objective lens."
+      "feedback": "Focusing adjusts the position of the optical system relative to the specimen."
     },
     {
-      "id": "q23",
+      "id": "q134",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
@@ -599,19 +599,19 @@
           "name": "Cells"
         }
       ],
-      "question": "A microscope has a 10× eyepiece and a 14× objective. Which label is the objective magnification?",
+      "question": "Why are very thin specimens useful when viewing cells with a light microscope?",
       "options": [
-        "14×",
-        "140×",
-        "24×",
-        "280×"
+        "Thin specimens automatically stain themselves",
+        "Light can pass through the specimen more easily",
+        "Thin specimens always contain larger cells",
+        "Light microscopes cannot magnify thick objects at all"
       ],
-      "answer": "14×",
+      "answer": "Light can pass through the specimen more easily",
       "marks": 1,
-      "feedback": "The objective magnification is the number printed on the objective lens."
+      "feedback": "Thin specimens transmit light and reduce overlapping layers of cells."
     },
     {
-      "id": "q24",
+      "id": "q135",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
@@ -624,16 +624,16 @@
           "name": "Cells"
         }
       ],
-      "question": "A microscope has a 10× eyepiece and a 16× objective. Which label is the objective magnification?",
+      "question": "What does a microscope's magnification describe?",
       "options": [
-        "16×",
-        "160×",
-        "26×",
-        "320×"
+        "How many cells are in the specimen",
+        "How many times larger the image appears than the specimen",
+        "How much light travels through the specimen",
+        "How clearly two nearby points can be seen separately"
       ],
-      "answer": "16×",
+      "answer": "How many times larger the image appears than the specimen",
       "marks": 1,
-      "feedback": "The objective magnification is the number printed on the objective lens."
+      "feedback": "Magnification describes enlargement, while resolution describes the ability to distinguish nearby details."
     },
     {
       "id": "q25",
@@ -647,10 +647,10 @@
       ],
       "question": "A student counts 3 cells in one microscope field. What did they record?",
       "options": [
-        "A quantitative observation",
+        "A classification key",
         "A prediction about all cells",
         "A conclusion about cell function",
-        "A classification key"
+        "A quantitative observation"
       ],
       "answer": "A quantitative observation",
       "marks": 1,
@@ -668,10 +668,10 @@
       ],
       "question": "A student counts 4 cells in one microscope field. What did they record?",
       "options": [
-        "A quantitative observation",
-        "A prediction about all cells",
         "A conclusion about cell function",
-        "A classification key"
+        "A classification key",
+        "A prediction about all cells",
+        "A quantitative observation"
       ],
       "answer": "A quantitative observation",
       "marks": 1,
@@ -690,9 +690,9 @@
       "question": "A student counts 5 cells in one microscope field. What did they record?",
       "options": [
         "A quantitative observation",
-        "A prediction about all cells",
+        "A classification key",
         "A conclusion about cell function",
-        "A classification key"
+        "A prediction about all cells"
       ],
       "answer": "A quantitative observation",
       "marks": 1,
@@ -710,9 +710,9 @@
       ],
       "question": "A student counts 6 cells in one microscope field. What did they record?",
       "options": [
-        "A quantitative observation",
         "A prediction about all cells",
         "A conclusion about cell function",
+        "A quantitative observation",
         "A classification key"
       ],
       "answer": "A quantitative observation",
@@ -720,7 +720,7 @@
       "feedback": "A count is a numerical observation."
     },
     {
-      "id": "q29",
+      "id": "q136",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
@@ -729,19 +729,19 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "A student counts 7 cells in one microscope field. What did they record?",
+      "question": "Which observation is qualitative rather than quantitative?",
       "options": [
-        "A quantitative observation",
-        "A prediction about all cells",
-        "A conclusion about cell function",
-        "A classification key"
+        "The cells are green",
+        "The slide is 75 mm long",
+        "The image is magnified 100 times",
+        "There are 12 cells"
       ],
-      "answer": "A quantitative observation",
+      "answer": "The cells are green",
       "marks": 1,
-      "feedback": "A count is a numerical observation."
+      "feedback": "A qualitative observation describes a quality without a numerical measurement."
     },
     {
-      "id": "q30",
+      "id": "q137",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
@@ -750,19 +750,19 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "A student counts 8 cells in one microscope field. What did they record?",
+      "question": "Which instrument would be most suitable for measuring the mass of a small plant sample?",
       "options": [
-        "A quantitative observation",
-        "A prediction about all cells",
-        "A conclusion about cell function",
-        "A classification key"
+        "Electronic balance",
+        "Stopwatch",
+        "Thermometer",
+        "Measuring cylinder"
       ],
-      "answer": "A quantitative observation",
+      "answer": "Electronic balance",
       "marks": 1,
-      "feedback": "A count is a numerical observation."
+      "feedback": "A balance measures mass, commonly in grams."
     },
     {
-      "id": "q31",
+      "id": "q138",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
@@ -771,19 +771,19 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "A student counts 9 cells in one microscope field. What did they record?",
+      "question": "Which statement is an inference rather than a direct observation of a leaf under a microscope?",
       "options": [
-        "A quantitative observation",
-        "A prediction about all cells",
-        "A conclusion about cell function",
-        "A classification key"
+        "There are eight complete cells in the field of view",
+        "The cells have visible boundaries",
+        "The cells are probably producing sugar in the light",
+        "The cells contain green structures"
       ],
-      "answer": "A quantitative observation",
+      "answer": "The cells are probably producing sugar in the light",
       "marks": 1,
-      "feedback": "A count is a numerical observation."
+      "feedback": "An inference interprets evidence; sugar production was not directly observed."
     },
     {
-      "id": "q32",
+      "id": "q139",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
@@ -792,19 +792,19 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "A student counts 10 cells in one microscope field. What did they record?",
+      "question": "A student records the size of a cell as 25 µm. What does µm stand for?",
       "options": [
-        "A quantitative observation",
-        "A prediction about all cells",
-        "A conclusion about cell function",
-        "A classification key"
+        "Millimetre",
+        "Micrometre",
+        "Metre",
+        "Milligram"
       ],
-      "answer": "A quantitative observation",
+      "answer": "Micrometre",
       "marks": 1,
-      "feedback": "A count is a numerical observation."
+      "feedback": "A micrometre is one millionth of a metre, a useful unit for cell dimensions."
     },
     {
-      "id": "q33",
+      "id": "q140",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
@@ -813,19 +813,19 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "A student counts 11 cells in one microscope field. What did they record?",
+      "question": "Why should a scientific drawing of cells include labels?",
       "options": [
-        "A quantitative observation",
-        "A prediction about all cells",
-        "A conclusion about cell function",
-        "A classification key"
+        "They make the cells larger",
+        "They remove the need to observe the specimen",
+        "They identify the structures being represented",
+        "They prove that every structure is present in every cell"
       ],
-      "answer": "A quantitative observation",
+      "answer": "They identify the structures being represented",
       "marks": 1,
-      "feedback": "A count is a numerical observation."
+      "feedback": "Labels link recorded structures to their scientific names."
     },
     {
-      "id": "q34",
+      "id": "q141",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
@@ -834,19 +834,19 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "A student counts 12 cells in one microscope field. What did they record?",
+      "question": "Which statement is a testable question about yeast cells?",
       "options": [
-        "A quantitative observation",
-        "A prediction about all cells",
-        "A conclusion about cell function",
-        "A classification key"
+        "Which cell looks nicest under a microscope?",
+        "Should all microorganisms be studied?",
+        "How does temperature affect the amount of gas produced by yeast in ten minutes?",
+        "Are yeast cells more interesting than plant cells?"
       ],
-      "answer": "A quantitative observation",
+      "answer": "How does temperature affect the amount of gas produced by yeast in ten minutes?",
       "marks": 1,
-      "feedback": "A count is a numerical observation."
+      "feedback": "A testable question connects a variable to a measurable outcome."
     },
     {
-      "id": "q35",
+      "id": "q142",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
@@ -855,19 +855,19 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "A student counts 13 cells in one microscope field. What did they record?",
+      "question": "Which measurement belongs on the horizontal axis of a graph showing how cell count changes with time?",
       "options": [
-        "A quantitative observation",
-        "A prediction about all cells",
-        "A conclusion about cell function",
-        "A classification key"
+        "Time",
+        "Microscope magnification",
+        "Name of the specimen",
+        "Cell count"
       ],
-      "answer": "A quantitative observation",
+      "answer": "Time",
       "marks": 1,
-      "feedback": "A count is a numerical observation."
+      "feedback": "Time is the independent variable in this investigation and belongs on the horizontal axis."
     },
     {
-      "id": "q36",
+      "id": "q143",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
@@ -876,16 +876,16 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "A student counts 14 cells in one microscope field. What did they record?",
+      "question": "A student writes down cell counts from four microscope fields. Where should these raw observations be organised?",
       "options": [
-        "A quantitative observation",
-        "A prediction about all cells",
-        "A conclusion about cell function",
-        "A classification key"
+        "The hypothesis only",
+        "The equipment list",
+        "The aim",
+        "A results table"
       ],
-      "answer": "A quantitative observation",
+      "answer": "A results table",
       "marks": 1,
-      "feedback": "A count is a numerical observation."
+      "feedback": "A results table keeps measurements and their conditions organised."
     },
     {
       "id": "q37",
@@ -900,9 +900,9 @@
       "question": "A student counts 15 cells in one microscope field. What did they record?",
       "options": [
         "A quantitative observation",
-        "A prediction about all cells",
+        "A classification key",
         "A conclusion about cell function",
-        "A classification key"
+        "A prediction about all cells"
       ],
       "answer": "A quantitative observation",
       "marks": 1,
@@ -920,10 +920,10 @@
       ],
       "question": "A student counts 16 cells in one microscope field. What did they record?",
       "options": [
-        "A quantitative observation",
         "A prediction about all cells",
-        "A conclusion about cell function",
-        "A classification key"
+        "A classification key",
+        "A quantitative observation",
+        "A conclusion about cell function"
       ],
       "answer": "A quantitative observation",
       "marks": 1,
@@ -941,10 +941,10 @@
       ],
       "question": "A student counts 17 cells in one microscope field. What did they record?",
       "options": [
-        "A quantitative observation",
+        "A classification key",
         "A prediction about all cells",
         "A conclusion about cell function",
-        "A classification key"
+        "A quantitative observation"
       ],
       "answer": "A quantitative observation",
       "marks": 1,
@@ -962,10 +962,10 @@
       ],
       "question": "A student counts 18 cells in one microscope field. What did they record?",
       "options": [
-        "A quantitative observation",
         "A prediction about all cells",
         "A conclusion about cell function",
-        "A classification key"
+        "A classification key",
+        "A quantitative observation"
       ],
       "answer": "A quantitative observation",
       "marks": 1,
@@ -987,10 +987,10 @@
       ],
       "question": "A cell model must represent the structure that stores most of a plant or animal cell’s genetic information. Which label belongs on that part?",
       "options": [
-        "Nucleus",
+        "Large central vacuole",
         "Cell membrane",
         "Chloroplast",
-        "Large central vacuole"
+        "Nucleus"
       ],
       "answer": "Nucleus",
       "marks": 1,
@@ -1012,9 +1012,9 @@
       ],
       "question": "A cell model must represent the structure that controls what enters and leaves the cell. Which label belongs on that part?",
       "options": [
+        "Mitochondrion",
         "Cell membrane",
         "Cell wall",
-        "Mitochondrion",
         "Cytoplasm"
       ],
       "answer": "Cell membrane",
@@ -1037,10 +1037,10 @@
       ],
       "question": "A cell model must represent the structure that provides rigid support outside a plant cell membrane. Which label belongs on that part?",
       "options": [
+        "Ribosome",
         "Cell wall",
-        "Chloroplast",
         "Large central vacuole",
-        "Ribosome"
+        "Chloroplast"
       ],
       "answer": "Cell wall",
       "marks": 1,
@@ -1062,10 +1062,10 @@
       ],
       "question": "A cell model must represent the structure that captures light energy for photosynthesis. Which label belongs on that part?",
       "options": [
-        "Chloroplast",
         "Mitochondrion",
-        "Cytoplasm",
-        "Nucleus"
+        "Nucleus",
+        "Chloroplast",
+        "Cytoplasm"
       ],
       "answer": "Chloroplast",
       "marks": 1,
@@ -1087,8 +1087,8 @@
       ],
       "question": "A cell model must represent the structure that releases usable energy from food during aerobic respiration. Which label belongs on that part?",
       "options": [
-        "Mitochondrion",
         "Large central vacuole",
+        "Mitochondrion",
         "Ribosome",
         "Cell membrane"
       ],
@@ -1110,12 +1110,12 @@
           "name": "Cells"
         }
       ],
-      "question": "A cell model must represent the structure that helps maintain pressure in a plant cell. Which label belongs on that part?",
+      "question": "A plant cell model must show the structure that stores cell sap and helps maintain turgor. Which label belongs on that part?",
       "options": [
-        "Large central vacuole",
+        "Cell wall",
         "Cytoplasm",
-        "Nucleus",
-        "Cell wall"
+        "Large central vacuole",
+        "Nucleus"
       ],
       "answer": "Large central vacuole",
       "marks": 1,
@@ -1137,10 +1137,10 @@
       ],
       "question": "A cell model must represent the structure that provides a medium where many chemical reactions occur. Which label belongs on that part?",
       "options": [
+        "Chloroplast",
         "Cytoplasm",
-        "Ribosome",
         "Cell membrane",
-        "Chloroplast"
+        "Ribosome"
       ],
       "answer": "Cytoplasm",
       "marks": 1,
@@ -1162,10 +1162,10 @@
       ],
       "question": "A cell model must represent the structure that assembles proteins. Which label belongs on that part?",
       "options": [
-        "Ribosome",
         "Nucleus",
-        "Cell wall",
-        "Mitochondrion"
+        "Mitochondrion",
+        "Ribosome",
+        "Cell wall"
       ],
       "answer": "Ribosome",
       "marks": 1,
@@ -1187,9 +1187,9 @@
       ],
       "question": "A specimen is a vertebrate with moist skin and a typical aquatic larval stage. Which group fits it best?",
       "options": [
+        "Bird",
         "Amphibian",
         "Fish",
-        "Bird",
         "Insect"
       ],
       "answer": "Amphibian",
@@ -1212,10 +1212,10 @@
       ],
       "question": "A specimen is a vertebrate with fins and gills throughout its life. Which group fits it best?",
       "options": [
-        "Fish",
-        "Mammal",
+        "Arachnid",
         "Reptile",
-        "Arachnid"
+        "Mammal",
+        "Fish"
       ],
       "answer": "Fish",
       "marks": 1,
@@ -1237,10 +1237,10 @@
       ],
       "question": "A specimen is a vertebrate that breathes with lungs and feeds milk to its young. Which group fits it best?",
       "options": [
-        "Mammal",
-        "Bird",
         "Insect",
-        "Mollusc"
+        "Mollusc",
+        "Mammal",
+        "Bird"
       ],
       "answer": "Mammal",
       "marks": 1,
@@ -1263,9 +1263,9 @@
       "question": "A specimen is a vertebrate with feathers and a beak. Which group fits it best?",
       "options": [
         "Bird",
-        "Reptile",
+        "Amphibian",
         "Arachnid",
-        "Amphibian"
+        "Reptile"
       ],
       "answer": "Bird",
       "marks": 1,
@@ -1287,9 +1287,9 @@
       ],
       "question": "A specimen is a vertebrate with dry scales that breathes with lungs and sheds its skin. Which group fits it best?",
       "options": [
+        "Mollusc",
         "Reptile",
         "Insect",
-        "Mollusc",
         "Fish"
       ],
       "answer": "Reptile",
@@ -1312,9 +1312,9 @@
       ],
       "question": "A specimen is an invertebrate with six legs, three main body sections and antennae. Which group fits it best?",
       "options": [
-        "Insect",
         "Arachnid",
         "Amphibian",
+        "Insect",
         "Mammal"
       ],
       "answer": "Insect",
@@ -1337,8 +1337,8 @@
       ],
       "question": "A specimen is an invertebrate with eight legs, two main body sections and no antennae. Which group fits it best?",
       "options": [
-        "Arachnid",
         "Mollusc",
+        "Arachnid",
         "Fish",
         "Bird"
       ],
@@ -1362,10 +1362,10 @@
       ],
       "question": "A specimen is a soft-bodied invertebrate with a muscular foot and a shell. Which group fits it best?",
       "options": [
-        "Mollusc",
         "Amphibian",
+        "Reptile",
         "Mammal",
-        "Reptile"
+        "Mollusc"
       ],
       "answer": "Mollusc",
       "marks": 1,
@@ -1388,9 +1388,9 @@
       "question": "What is the total magnification with a 10× eyepiece and a 2× objective?",
       "options": [
         "20×",
-        "12×",
         "2×",
-        "40×"
+        "40×",
+        "12×"
       ],
       "answer": "20×",
       "marks": 1,
@@ -1412,10 +1412,10 @@
       ],
       "question": "What is the total magnification with a 10× eyepiece and a 4× objective?",
       "options": [
+        "80×",
         "40×",
         "14×",
-        "4×",
-        "80×"
+        "4×"
       ],
       "answer": "40×",
       "marks": 1,
@@ -1437,17 +1437,17 @@
       ],
       "question": "What is the total magnification with a 10× eyepiece and a 6× objective?",
       "options": [
+        "120×",
         "60×",
         "16×",
-        "6×",
-        "120×"
+        "6×"
       ],
       "answer": "60×",
       "marks": 1,
       "feedback": "Multiply eyepiece magnification by objective magnification."
     },
     {
-      "id": "q60",
+      "id": "q144",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
@@ -1460,44 +1460,19 @@
           "name": "Cells"
         }
       ],
-      "question": "What is the total magnification with a 10× eyepiece and a 8× objective?",
+      "question": "A microscope has a 10× eyepiece. The total magnification is 400×. What is the objective magnification?",
       "options": [
-        "80×",
-        "18×",
-        "8×",
-        "160×"
-      ],
-      "answer": "80×",
-      "marks": 1,
-      "feedback": "Multiply eyepiece magnification by objective magnification."
-    },
-    {
-      "id": "q61",
-      "type": "mcq",
-      "difficulty": "standard",
-      "curriculum": [
-        {
-          "id": "year7-cells-revision-microscopy",
-          "name": "Microscopy"
-        },
-        {
-          "id": "SCI-7.3.2",
-          "name": "Cells"
-        }
-      ],
-      "question": "What is the total magnification with a 10× eyepiece and a 10× objective?",
-      "options": [
+        "40×",
         "100×",
-        "20×",
-        "10×",
-        "200×"
+        "4×",
+        "410×"
       ],
-      "answer": "100×",
+      "answer": "40×",
       "marks": 1,
-      "feedback": "Multiply eyepiece magnification by objective magnification."
+      "feedback": "Total magnification equals eyepiece magnification multiplied by objective magnification; 400 ÷ 10 = 40."
     },
     {
-      "id": "q62",
+      "id": "q145",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
@@ -1510,19 +1485,19 @@
           "name": "Cells"
         }
       ],
-      "question": "What is the total magnification with a 10× eyepiece and a 12× objective?",
+      "question": "A student changes from a 10× to a 40× objective while keeping the eyepiece constant. What usually happens to the field of view?",
       "options": [
-        "120×",
-        "22×",
-        "12×",
-        "240×"
+        "It stays the same size",
+        "It becomes smaller",
+        "It becomes four times wider",
+        "It becomes brighter in every case"
       ],
-      "answer": "120×",
+      "answer": "It becomes smaller",
       "marks": 1,
-      "feedback": "Multiply eyepiece magnification by objective magnification."
+      "feedback": "Higher objective magnification generally reduces the area of the specimen visible."
     },
     {
-      "id": "q63",
+      "id": "q146",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
@@ -1535,19 +1510,19 @@
           "name": "Cells"
         }
       ],
-      "question": "What is the total magnification with a 10× eyepiece and a 14× objective?",
+      "question": "At low magnification a student can see a whole cluster of cells. Why should they centre the cell of interest before increasing magnification?",
       "options": [
-        "140×",
-        "24×",
-        "14×",
-        "280×"
+        "The higher-power lens cannot focus on a central cell",
+        "The objective magnification is calculated from the cell's position",
+        "Centring increases the actual size of the cell",
+        "A smaller field of view could otherwise exclude the cell"
       ],
-      "answer": "140×",
+      "answer": "A smaller field of view could otherwise exclude the cell",
       "marks": 1,
-      "feedback": "Multiply eyepiece magnification by objective magnification."
+      "feedback": "When magnification increases, a smaller part of the original field is visible, so centring helps keep the cell in view."
     },
     {
-      "id": "q64",
+      "id": "q147",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
@@ -1560,16 +1535,41 @@
           "name": "Cells"
         }
       ],
-      "question": "What is the total magnification with a 10× eyepiece and a 16× objective?",
+      "question": "A specimen appears almost invisible because most of its structures are transparent. What is the purpose of an appropriate stain?",
       "options": [
-        "160×",
-        "26×",
-        "16×",
-        "320×"
+        "To manufacture new organelles",
+        "To increase the actual size of the structures",
+        "To improve contrast between structures",
+        "To replace the need for light"
       ],
-      "answer": "160×",
+      "answer": "To improve contrast between structures",
       "marks": 1,
-      "feedback": "Multiply eyepiece magnification by objective magnification."
+      "feedback": "Stains can make particular cellular components easier to distinguish."
+    },
+    {
+      "id": "q148",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "year7-cells-revision-microscopy",
+          "name": "Microscopy"
+        },
+        {
+          "id": "SCI-7.3.2",
+          "name": "Cells"
+        }
+      ],
+      "question": "A microscope slide contains a small air bubble. Which observation helps distinguish it from a cell?",
+      "options": [
+        "It has an obvious nucleus and cytoplasm",
+        "It has a rounded boundary but lacks visible organised cell structures",
+        "It divides into two cells while observed",
+        "It has an arranged cell wall and chloroplasts"
+      ],
+      "answer": "It has a rounded boundary but lacks visible organised cell structures",
+      "marks": 1,
+      "feedback": "Air bubbles can look like rounded objects, but they lack the distinctive internal organisation of cells."
     },
     {
       "id": "q65",
@@ -1583,9 +1583,9 @@
       ],
       "question": "Two equal-sized fields contain 3 and 7 cells. What is their mean cell count?",
       "options": [
-        "5",
         "3",
         "7",
+        "5",
         "10"
       ],
       "answer": "5",
@@ -1604,9 +1604,9 @@
       ],
       "question": "Two equal-sized fields contain 4 and 8 cells. What is their mean cell count?",
       "options": [
-        "6",
-        "4",
         "8",
+        "4",
+        "6",
         "12"
       ],
       "answer": "6",
@@ -1625,8 +1625,8 @@
       ],
       "question": "Two equal-sized fields contain 5 and 9 cells. What is their mean cell count?",
       "options": [
-        "7",
         "5",
+        "7",
         "9",
         "14"
       ],
@@ -1646,17 +1646,17 @@
       ],
       "question": "Two equal-sized fields contain 6 and 10 cells. What is their mean cell count?",
       "options": [
-        "8",
         "6",
+        "16",
         "10",
-        "16"
+        "8"
       ],
       "answer": "8",
       "marks": 1,
       "feedback": "Add the counts and divide by two."
     },
     {
-      "id": "q69",
+      "id": "q149",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
@@ -1665,19 +1665,19 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "Two equal-sized fields contain 7 and 11 cells. What is their mean cell count?",
+      "question": "A student counts 6, 9 and 12 cells in three equal-sized fields. What is the mean number of cells per field?",
       "options": [
         "9",
-        "7",
-        "11",
-        "18"
+        "6",
+        "27",
+        "12"
       ],
       "answer": "9",
       "marks": 1,
-      "feedback": "Add the counts and divide by two."
+      "feedback": "Add the counts and divide by three: (6 + 9 + 12) ÷ 3 = 9."
     },
     {
-      "id": "q70",
+      "id": "q150",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
@@ -1686,19 +1686,19 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "Two equal-sized fields contain 8 and 12 cells. What is their mean cell count?",
+      "question": "A student investigates how light affects a plant's growth. Which variable should deliberately change between groups?",
       "options": [
-        "10",
-        "8",
-        "12",
-        "20"
+        "Water volume as well as light duration",
+        "Final growth measurement method",
+        "Duration of light exposure",
+        "Type of plant as well as light duration"
       ],
-      "answer": "10",
+      "answer": "Duration of light exposure",
       "marks": 1,
-      "feedback": "Add the counts and divide by two."
+      "feedback": "The independent variable is the duration of light; other relevant variables should be controlled."
     },
     {
-      "id": "q71",
+      "id": "q151",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
@@ -1707,19 +1707,19 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "Two equal-sized fields contain 9 and 13 cells. What is their mean cell count?",
+      "question": "Two samples are compared using microscope fields of different sizes. Why is comparing raw cell counts misleading?",
       "options": [
-        "11",
-        "9",
-        "13",
-        "22"
+        "A smaller field always contains more cells",
+        "Larger fields cause all observed cells to divide",
+        "Different field sizes change the species of cells",
+        "A larger field can contain more cells even at the same cell density"
       ],
-      "answer": "11",
+      "answer": "A larger field can contain more cells even at the same cell density",
       "marks": 1,
-      "feedback": "Add the counts and divide by two."
+      "feedback": "A fair comparison requires equal areas or converting counts to cells per unit area."
     },
     {
-      "id": "q72",
+      "id": "q152",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
@@ -1728,19 +1728,19 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "Two equal-sized fields contain 10 and 14 cells. What is their mean cell count?",
+      "question": "In a cell count, the recorded values are 8, 9, 8 and 24. What is the most appropriate first response to the unusual value?",
       "options": [
-        "12",
-        "10",
-        "14",
-        "24"
+        "Change 24 to 8 to match the other results",
+        "Delete 24 without investigating",
+        "Assume that the unusual value proves all cells are dividing",
+        "Check that the same sampling and counting method was used"
       ],
-      "answer": "12",
+      "answer": "Check that the same sampling and counting method was used",
       "marks": 1,
-      "feedback": "Add the counts and divide by two."
+      "feedback": "An unusual measurement should be investigated and documented before deciding whether exclusion is justified."
     },
     {
-      "id": "q73",
+      "id": "q153",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
@@ -1749,19 +1749,19 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "Two equal-sized fields contain 11 and 15 cells. What is their mean cell count?",
+      "question": "Two students measure the same cell image repeatedly but obtain substantially different dimensions. Which change would most improve consistency?",
       "options": [
-        "13",
-        "11",
-        "15",
-        "26"
+        "Agree on where to measure the cell's boundaries and use the same calibrated scale",
+        "Ask both students to report the largest measurement only",
+        "Increase the magnification after every measurement",
+        "Give each student a different scale bar"
       ],
-      "answer": "13",
+      "answer": "Agree on where to measure the cell's boundaries and use the same calibrated scale",
       "marks": 1,
-      "feedback": "Add the counts and divide by two."
+      "feedback": "Consistent measurement criteria and calibration reduce variation between observers."
     },
     {
-      "id": "q74",
+      "id": "q154",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
@@ -1770,19 +1770,19 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "Two equal-sized fields contain 12 and 16 cells. What is their mean cell count?",
+      "question": "A class compares onion cells and cheek cells. Which observation is the strongest evidence that the onion cells have cell walls?",
       "options": [
-        "14",
-        "12",
-        "16",
-        "28"
+        "Cells arranged in groups on both slides",
+        "A nucleus visible inside both cell types",
+        "Repeated rigid boundaries outside the cell membranes",
+        "The samples appear larger at high magnification"
       ],
-      "answer": "14",
+      "answer": "Repeated rigid boundaries outside the cell membranes",
       "marks": 1,
-      "feedback": "Add the counts and divide by two."
+      "feedback": "Plant cell walls are rigid structures outside the cell membrane; the other observations occur in both samples."
     },
     {
-      "id": "q75",
+      "id": "q155",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
@@ -1791,19 +1791,19 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "Two equal-sized fields contain 13 and 17 cells. What is their mean cell count?",
+      "question": "A class counts yeast cells at the start and after one hour. Which graph best shows the change in the measured cell count?",
       "options": [
-        "15",
-        "13",
-        "17",
-        "30"
+        "A pie chart showing only the final cell count",
+        "A column graph comparing the two time points with labelled counts",
+        "A graph with cell count omitted from the vertical axis",
+        "A map showing the location of the classroom"
       ],
-      "answer": "15",
+      "answer": "A column graph comparing the two time points with labelled counts",
       "marks": 1,
-      "feedback": "Add the counts and divide by two."
+      "feedback": "With two discrete time observations, a labelled column graph clearly compares the counts."
     },
     {
-      "id": "q76",
+      "id": "q156",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
@@ -1812,16 +1812,16 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "Two equal-sized fields contain 14 and 18 cells. What is their mean cell count?",
+      "question": "Which investigation design is best for comparing the mean width of two types of cells?",
       "options": [
-        "16",
-        "14",
-        "18",
-        "32"
+        "Measure several randomly selected cells of each type using the same calibration",
+        "Measure all cells of one type and one visible cell of the other",
+        "Use different uncalibrated magnifications for the two types",
+        "Measure only the largest cell in each sample"
       ],
-      "answer": "16",
+      "answer": "Measure several randomly selected cells of each type using the same calibration",
       "marks": 1,
-      "feedback": "Add the counts and divide by two."
+      "feedback": "Representative sampling and consistent calibration make the means more comparable."
     },
     {
       "id": "q77",
@@ -1837,8 +1837,8 @@
       "options": [
         "17",
         "15",
-        "19",
-        "34"
+        "34",
+        "19"
       ],
       "answer": "17",
       "marks": 1,
@@ -1856,10 +1856,10 @@
       ],
       "question": "Two equal-sized fields contain 16 and 20 cells. What is their mean cell count?",
       "options": [
-        "18",
-        "16",
         "20",
-        "36"
+        "16",
+        "36",
+        "18"
       ],
       "answer": "18",
       "marks": 1,
@@ -1877,10 +1877,10 @@
       ],
       "question": "Two equal-sized fields contain 17 and 21 cells. What is their mean cell count?",
       "options": [
-        "19",
-        "17",
         "21",
-        "38"
+        "19",
+        "38",
+        "17"
       ],
       "answer": "19",
       "marks": 1,
@@ -1898,17 +1898,17 @@
       ],
       "question": "Two equal-sized fields contain 18 and 22 cells. What is their mean cell count?",
       "options": [
-        "20",
-        "18",
         "22",
-        "40"
+        "40",
+        "20",
+        "18"
       ],
       "answer": "20",
       "marks": 1,
       "feedback": "Add the counts and divide by two."
     },
     {
-      "id": "q81",
+      "id": "q157",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -1921,19 +1921,19 @@
           "name": "Cells"
         }
       ],
-      "question": "A cell can no longer carry out this function: stores most of a plant or animal cell’s genetic information. Which structure should be investigated first?",
+      "question": "A cell uses large amounts of energy to move its structures. Which evidence would best support the idea that it has a high demand for aerobic respiration?",
       "options": [
-        "Nucleus",
-        "Cell membrane",
-        "Chloroplast",
-        "Large central vacuole"
+        "It has a thicker cell wall than every plant cell",
+        "It has no cell membrane",
+        "It contains fewer chromosomes than all other cells",
+        "It contains many mitochondria compared with less active cells"
       ],
-      "answer": "Nucleus",
+      "answer": "It contains many mitochondria compared with less active cells",
       "marks": 1,
-      "feedback": "Nucleus is the best choice because it contains most of the cell’s DNA."
+      "feedback": "Mitochondria are important sites of aerobic respiration; many mitochondria can support high energy demand, although other evidence may also be needed."
     },
     {
-      "id": "q82",
+      "id": "q158",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -1946,19 +1946,19 @@
           "name": "Cells"
         }
       ],
-      "question": "A cell can no longer carry out this function: controls what enters and leaves the cell. Which structure should be investigated first?",
+      "question": "A substance enters undamaged cells but does not enter cells treated so that a particular membrane transporter stops working. What is the most reasonable interpretation?",
       "options": [
-        "Cell membrane",
-        "Cell wall",
-        "Mitochondrion",
-        "Cytoplasm"
+        "The treated cells must be plant cells rather than animal cells",
+        "The transporter changes all substances into water",
+        "The transporter may be involved in moving that substance into the cell",
+        "The substance must normally enter through the nucleus"
       ],
-      "answer": "Cell membrane",
+      "answer": "The transporter may be involved in moving that substance into the cell",
       "marks": 1,
-      "feedback": "Cell membrane is the best choice because it forms a selectively permeable boundary."
+      "feedback": "The difference suggests that the transporter helps the substance cross the cell membrane; it does not prove anything about cell type."
     },
     {
-      "id": "q83",
+      "id": "q159",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -1971,19 +1971,19 @@
           "name": "Cells"
         }
       ],
-      "question": "A cell can no longer carry out this function: provides rigid support outside a plant cell membrane. Which structure should be investigated first?",
+      "question": "Plant cells in a model lose water from their central vacuoles. The model predicts that pressure against the cell walls decreases. Which observation would support the prediction in a real plant?",
       "options": [
-        "Cell wall",
-        "Chloroplast",
-        "Large central vacuole",
-        "Ribosome"
+        "The tissue becomes less firm and begins to wilt",
+        "The amount of light reaching the leaves increases",
+        "The tissue immediately forms more chloroplasts",
+        "The cell walls change into membranes"
       ],
-      "answer": "Cell wall",
+      "answer": "The tissue becomes less firm and begins to wilt",
       "marks": 1,
-      "feedback": "Cell wall is the best choice because its rigid structure helps support the cell."
+      "feedback": "Water loss reduces turgor pressure, which helps keep soft plant tissue firm."
     },
     {
-      "id": "q84",
+      "id": "q160",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -1996,16 +1996,16 @@
           "name": "Cells"
         }
       ],
-      "question": "A cell can no longer carry out this function: captures light energy for photosynthesis. Which structure should be investigated first?",
+      "question": "A leaf experiment compares oxygen production in green tissue under light and dark conditions while temperature remains constant. Oxygen production is higher in light. Which conclusion is most supported?",
       "options": [
-        "Chloroplast",
-        "Mitochondrion",
-        "Cytoplasm",
-        "Nucleus"
+        "The result is consistent with photosynthesis using light energy in chloroplasts",
+        "Every cell in the leaf must contain the same number of chloroplasts",
+        "Green cells cannot carry out respiration",
+        "Mitochondria only function in bright light"
       ],
-      "answer": "Chloroplast",
+      "answer": "The result is consistent with photosynthesis using light energy in chloroplasts",
       "marks": 1,
-      "feedback": "Chloroplast is the best choice because it contains pigments that absorb light."
+      "feedback": "Photosynthesis in chloroplasts can release oxygen in light; the data do not establish the number of chloroplasts or exclude respiration."
     },
     {
       "id": "q85",
@@ -2023,9 +2023,9 @@
       ],
       "question": "A cell can no longer carry out this function: releases usable energy from food during aerobic respiration. Which structure should be investigated first?",
       "options": [
-        "Mitochondrion",
         "Large central vacuole",
         "Ribosome",
+        "Mitochondrion",
         "Cell membrane"
       ],
       "answer": "Mitochondrion",
@@ -2046,12 +2046,12 @@
           "name": "Cells"
         }
       ],
-      "question": "A cell can no longer carry out this function: helps maintain pressure in a plant cell. Which structure should be investigated first?",
+      "question": "A plant cell has difficulty storing cell sap and maintaining turgor. Which structure should be investigated first?",
       "options": [
-        "Large central vacuole",
         "Cytoplasm",
+        "Cell wall",
         "Nucleus",
-        "Cell wall"
+        "Large central vacuole"
       ],
       "answer": "Large central vacuole",
       "marks": 1,
@@ -2073,10 +2073,10 @@
       ],
       "question": "A cell can no longer carry out this function: provides a medium where many chemical reactions occur. Which structure should be investigated first?",
       "options": [
+        "Chloroplast",
         "Cytoplasm",
-        "Ribosome",
         "Cell membrane",
-        "Chloroplast"
+        "Ribosome"
       ],
       "answer": "Cytoplasm",
       "marks": 1,
@@ -2098,17 +2098,17 @@
       ],
       "question": "A cell can no longer carry out this function: assembles proteins. Which structure should be investigated first?",
       "options": [
-        "Ribosome",
         "Nucleus",
-        "Cell wall",
-        "Mitochondrion"
+        "Ribosome",
+        "Mitochondrion",
+        "Cell wall"
       ],
       "answer": "Ribosome",
       "marks": 1,
       "feedback": "Ribosome is the best choice because it links amino acids to make proteins."
     },
     {
-      "id": "q89",
+      "id": "q161",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -2121,19 +2121,19 @@
           "name": "Classification of living things"
         }
       ],
-      "question": "A field guide lists an unknown animal as a vertebrate with moist skin and a typical aquatic larval stage. Which group is best supported by those features?",
+      "question": "An identification key begins with \"backbone present\" or \"backbone absent\". A specimen has six jointed legs and an exoskeleton but no backbone. Which branch should be followed first?",
       "options": [
-        "Amphibian",
-        "Fish",
-        "Bird",
-        "Insect"
+        "Backbone present because the exoskeleton is hard",
+        "Backbone present because the legs have joints",
+        "Both branches because the specimen has multiple body parts",
+        "Backbone absent"
       ],
-      "answer": "Amphibian",
+      "answer": "Backbone absent",
       "marks": 1,
-      "feedback": "The specimen belongs to amphibian: it is a vertebrate with moist skin and a typical aquatic larval stage."
+      "feedback": "A dichotomous key uses an observable distinction at each step. An exoskeleton is not a backbone."
     },
     {
-      "id": "q90",
+      "id": "q162",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -2146,19 +2146,19 @@
           "name": "Classification of living things"
         }
       ],
-      "question": "A field guide lists an unknown animal as a vertebrate with fins and gills throughout its life. Which group is best supported by those features?",
+      "question": "A whale and a shark have fins and a streamlined body. A whale breathes air and feeds milk to its young, while a shark has gills. Which evidence best distinguishes their vertebrate groups?",
       "options": [
-        "Fish",
-        "Mammal",
-        "Reptile",
-        "Arachnid"
+        "Their ability to swim long distances",
+        "The evidence about breathing and milk production",
+        "Their similarly shaped bodies",
+        "Their shared aquatic habitat"
       ],
-      "answer": "Fish",
+      "answer": "The evidence about breathing and milk production",
       "marks": 1,
-      "feedback": "The specimen belongs to fish: it is a vertebrate with fins and gills throughout its life."
+      "feedback": "Several shared body features reflect aquatic living; milk production and gills are more informative for these classifications."
     },
     {
-      "id": "q91",
+      "id": "q163",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -2171,19 +2171,19 @@
           "name": "Classification of living things"
         }
       ],
-      "question": "A field guide lists an unknown animal as a vertebrate that breathes with lungs and feeds milk to its young. Which group is best supported by those features?",
+      "question": "A classification system places two organisms in the same genus but different species. What does this indicate?",
       "options": [
-        "Mammal",
-        "Bird",
-        "Insect",
-        "Mollusc"
+        "They must live in the same habitat",
+        "They are classified as closely related but distinct species",
+        "They cannot share any characteristics",
+        "They must be identical in all observable traits"
       ],
-      "answer": "Mammal",
+      "answer": "They are classified as closely related but distinct species",
       "marks": 1,
-      "feedback": "The specimen belongs to mammal: it is a vertebrate that breathes with lungs and feeds milk to its young."
+      "feedback": "A genus can contain multiple distinct species grouped on the basis of relatedness."
     },
     {
-      "id": "q92",
+      "id": "q164",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -2196,16 +2196,16 @@
           "name": "Classification of living things"
         }
       ],
-      "question": "A field guide lists an unknown animal as a vertebrate with feathers and a beak. Which group is best supported by those features?",
+      "question": "A key asks whether an animal has feathers or scales. A specimen has feathers and also scales on its feet. How could the key be improved?",
       "options": [
-        "Bird",
-        "Reptile",
-        "Arachnid",
-        "Amphibian"
+        "Use a more specific first distinction, such as feathers covering the body versus no feathers",
+        "Classify the specimen in both groups permanently",
+        "Assume the specimen changes species as it grows",
+        "Ignore feathers and classify every animal by its habitat"
       ],
-      "answer": "Bird",
+      "answer": "Use a more specific first distinction, such as feathers covering the body versus no feathers",
       "marks": 1,
-      "feedback": "The specimen belongs to bird: it is a vertebrate with feathers and a beak."
+      "feedback": "A useful dichotomous key employs mutually exclusive, observable distinctions."
     },
     {
       "id": "q93",
@@ -2223,10 +2223,10 @@
       ],
       "question": "A field guide lists an unknown animal as a vertebrate with dry scales that breathes with lungs and sheds its skin. Which group is best supported by those features?",
       "options": [
+        "Fish",
         "Reptile",
         "Insect",
-        "Mollusc",
-        "Fish"
+        "Mollusc"
       ],
       "answer": "Reptile",
       "marks": 1,
@@ -2273,10 +2273,10 @@
       ],
       "question": "A field guide lists an unknown animal as an invertebrate with eight legs, two main body sections and no antennae. Which group is best supported by those features?",
       "options": [
-        "Arachnid",
-        "Mollusc",
         "Fish",
-        "Bird"
+        "Mollusc",
+        "Bird",
+        "Arachnid"
       ],
       "answer": "Arachnid",
       "marks": 1,
@@ -2298,10 +2298,10 @@
       ],
       "question": "A field guide lists an unknown animal as a soft-bodied invertebrate with a muscular foot and a shell. Which group is best supported by those features?",
       "options": [
-        "Mollusc",
-        "Amphibian",
+        "Reptile",
         "Mammal",
-        "Reptile"
+        "Mollusc",
+        "Amphibian"
       ],
       "answer": "Mollusc",
       "marks": 1,
@@ -2323,10 +2323,10 @@
       ],
       "question": "The field of view is 2 mm wide and 10 equally sized cells fit across it. What is the estimated width of one cell?",
       "options": [
-        "0.2 mm",
         "5 mm",
         "2 mm",
-        "0.02 mm"
+        "0.02 mm",
+        "0.2 mm"
       ],
       "answer": "0.2 mm",
       "marks": 1,
@@ -2348,10 +2348,10 @@
       ],
       "question": "The field of view is 4 mm wide and 20 equally sized cells fit across it. What is the estimated width of one cell?",
       "options": [
-        "0.2 mm",
-        "5 mm",
         "4 mm",
-        "0.02 mm"
+        "5 mm",
+        "0.02 mm",
+        "0.2 mm"
       ],
       "answer": "0.2 mm",
       "marks": 1,
@@ -2373,17 +2373,17 @@
       ],
       "question": "The field of view is 6 mm wide and 30 equally sized cells fit across it. What is the estimated width of one cell?",
       "options": [
-        "0.2 mm",
         "5 mm",
         "6 mm",
-        "0.02 mm"
+        "0.02 mm",
+        "0.2 mm"
       ],
       "answer": "0.2 mm",
       "marks": 1,
       "feedback": "Divide the field width by the number of cells across it."
     },
     {
-      "id": "q100",
+      "id": "q165",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -2396,19 +2396,19 @@
           "name": "Cells"
         }
       ],
-      "question": "The field of view is 8 mm wide and 40 equally sized cells fit across it. What is the estimated width of one cell?",
+      "question": "A microscope image contains a scale bar of 20 µm. A cell appears three times the bar's length. What is the estimated cell length?",
       "options": [
-        "0.2 mm",
-        "5 mm",
-        "8 mm",
-        "0.02 mm"
+        "60 µm",
+        "20 µm",
+        "600 µm",
+        "6.7 µm"
       ],
-      "answer": "0.2 mm",
+      "answer": "60 µm",
       "marks": 1,
-      "feedback": "Divide the field width by the number of cells across it."
+      "feedback": "Compare the cell with the calibrated scale bar: 3 × 20 = 60 µm."
     },
     {
-      "id": "q101",
+      "id": "q166",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -2421,19 +2421,19 @@
           "name": "Cells"
         }
       ],
-      "question": "The field of view is 10 mm wide and 50 equally sized cells fit across it. What is the estimated width of one cell?",
+      "question": "The circular field of view is 600 µm wide. Four equal cells fit across its diameter with little space between them. What is their estimated width?",
       "options": [
-        "0.2 mm",
-        "5 mm",
-        "10 mm",
-        "0.02 mm"
+        "150 µm",
+        "60 µm",
+        "400 µm",
+        "2400 µm"
       ],
-      "answer": "0.2 mm",
+      "answer": "150 µm",
       "marks": 1,
-      "feedback": "Divide the field width by the number of cells across it."
+      "feedback": "Divide the field diameter by the number of equal cells across it: 600 ÷ 4 = 150 µm."
     },
     {
-      "id": "q102",
+      "id": "q167",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -2446,19 +2446,19 @@
           "name": "Cells"
         }
       ],
-      "question": "The field of view is 12 mm wide and 60 equally sized cells fit across it. What is the estimated width of one cell?",
+      "question": "A projected image is enlarged on a screen. Why is its scale bar more useful than the stated magnification for measuring cells?",
       "options": [
-        "0.2 mm",
-        "5 mm",
-        "12 mm",
-        "0.02 mm"
+        "The bar enlarges with the image, so their size ratio stays the same",
+        "A scale bar gives the number of cells on the slide",
+        "The length of a scale bar never changes on the screen",
+        "The stated magnification always increases the actual cell size"
       ],
-      "answer": "0.2 mm",
+      "answer": "The bar enlarges with the image, so their size ratio stays the same",
       "marks": 1,
-      "feedback": "Divide the field width by the number of cells across it."
+      "feedback": "When the image and scale bar are resized together, their ratio still represents the specimen accurately."
     },
     {
-      "id": "q103",
+      "id": "q168",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -2471,19 +2471,19 @@
           "name": "Cells"
         }
       ],
-      "question": "The field of view is 14 mm wide and 70 equally sized cells fit across it. What is the estimated width of one cell?",
+      "question": "Two microscope images of the same specimen have the same magnification. Image A shows two nearby cell structures as separate; Image B shows them as one blur. What aspect of image quality differs?",
       "options": [
-        "0.2 mm",
-        "5 mm",
-        "14 mm",
-        "0.02 mm"
+        "Resolution",
+        "Actual specimen mass",
+        "Number of objective lenses",
+        "The definition of magnification"
       ],
-      "answer": "0.2 mm",
+      "answer": "Resolution",
       "marks": 1,
-      "feedback": "Divide the field width by the number of cells across it."
+      "feedback": "Resolution describes whether close points can be distinguished; equal enlargement does not ensure equal detail."
     },
     {
-      "id": "q104",
+      "id": "q169",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -2496,16 +2496,16 @@
           "name": "Cells"
         }
       ],
-      "question": "The field of view is 16 mm wide and 80 equally sized cells fit across it. What is the estimated width of one cell?",
+      "question": "A cell measures 40 µm in one direction and 25 µm in another. A student divides the field width by the number of cells across it to report a single size. What limitation should they acknowledge?",
       "options": [
-        "0.2 mm",
-        "5 mm",
-        "16 mm",
-        "0.02 mm"
+        "The field diameter always equals the cell length",
+        "The estimate depends on which cell dimension and orientation were measured",
+        "The size of the cell changes when it is observed",
+        "Every cell has only one measurable dimension"
       ],
-      "answer": "0.2 mm",
+      "answer": "The estimate depends on which cell dimension and orientation were measured",
       "marks": 1,
-      "feedback": "Divide the field width by the number of cells across it."
+      "feedback": "Non-circular cells have different dimensions; orientation and spacing affect field-of-view estimates."
     },
     {
       "id": "q105",
@@ -2519,9 +2519,9 @@
       ],
       "question": "One group counts 3 cells in a single field. Another counts five randomly selected fields of the same size. Which method better estimates typical cells per field?",
       "options": [
-        "The second group’s method",
-        "The first group’s method",
         "Both are equally representative",
+        "The first group’s method",
+        "The second group’s method",
         "Neither because cells cannot be counted"
       ],
       "answer": "The second group’s method",
@@ -2540,10 +2540,10 @@
       ],
       "question": "One group counts 4 cells in a single field. Another counts five randomly selected fields of the same size. Which method better estimates typical cells per field?",
       "options": [
-        "The second group’s method",
-        "The first group’s method",
         "Both are equally representative",
-        "Neither because cells cannot be counted"
+        "The second group’s method",
+        "Neither because cells cannot be counted",
+        "The first group’s method"
       ],
       "answer": "The second group’s method",
       "marks": 1,
@@ -2561,10 +2561,10 @@
       ],
       "question": "One group counts 5 cells in a single field. Another counts five randomly selected fields of the same size. Which method better estimates typical cells per field?",
       "options": [
-        "The second group’s method",
         "The first group’s method",
-        "Both are equally representative",
-        "Neither because cells cannot be counted"
+        "Neither because cells cannot be counted",
+        "The second group’s method",
+        "Both are equally representative"
       ],
       "answer": "The second group’s method",
       "marks": 1,
@@ -2582,17 +2582,17 @@
       ],
       "question": "One group counts 6 cells in a single field. Another counts five randomly selected fields of the same size. Which method better estimates typical cells per field?",
       "options": [
-        "The second group’s method",
-        "The first group’s method",
+        "Neither because cells cannot be counted",
         "Both are equally representative",
-        "Neither because cells cannot be counted"
+        "The second group’s method",
+        "The first group’s method"
       ],
       "answer": "The second group’s method",
       "marks": 1,
       "feedback": "Counting several randomly selected fields reduces sampling bias and shows variation."
     },
     {
-      "id": "q109",
+      "id": "q170",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -2601,19 +2601,19 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "One group counts 7 cells in a single field. Another counts five randomly selected fields of the same size. Which method better estimates typical cells per field?",
+      "question": "Two equal-sized fields contain 4 and 12 cells. A third field contains 8. Which conclusion can be supported by these observations?",
       "options": [
-        "The second group’s method",
-        "The first group’s method",
-        "Both are equally representative",
-        "Neither because cells cannot be counted"
+        "The field with twelve cells is necessarily an error",
+        "Cell counts varied among the sampled fields and had a mean of 8",
+        "The population contains exactly 24 cells in total",
+        "Every field in the whole sample contains exactly eight cells"
       ],
-      "answer": "The second group’s method",
+      "answer": "Cell counts varied among the sampled fields and had a mean of 8",
       "marks": 1,
-      "feedback": "Counting several randomly selected fields reduces sampling bias and shows variation."
+      "feedback": "The average is (4 + 12 + 8) ÷ 3 = 8, but the observed variation prevents generalising every field."
     },
     {
-      "id": "q110",
+      "id": "q171",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -2622,19 +2622,19 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "One group counts 8 cells in a single field. Another counts five randomly selected fields of the same size. Which method better estimates typical cells per field?",
+      "question": "Two groups sample the same slide. One deliberately chooses crowded fields; the other uses randomly selected fields. Why might their estimates differ?",
       "options": [
-        "The second group’s method",
-        "The first group’s method",
-        "Both are equally representative",
-        "Neither because cells cannot be counted"
+        "The same slide cannot contain variable cell density",
+        "Random sampling changes the size of cells",
+        "Crowded fields have no measurable cell counts",
+        "Selecting crowded fields introduces sampling bias"
       ],
-      "answer": "The second group’s method",
+      "answer": "Selecting crowded fields introduces sampling bias",
       "marks": 1,
-      "feedback": "Counting several randomly selected fields reduces sampling bias and shows variation."
+      "feedback": "Deliberately choosing high-density areas can overestimate the typical density."
     },
     {
-      "id": "q111",
+      "id": "q172",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -2643,19 +2643,19 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "One group counts 9 cells in a single field. Another counts five randomly selected fields of the same size. Which method better estimates typical cells per field?",
+      "question": "A student claims pond-water organisms are more numerous at Site A because 30 were seen there and 20 at Site B. The samples came from 10 mL at A and 5 mL at B. Which conclusion is supported?",
       "options": [
-        "The second group’s method",
-        "The first group’s method",
-        "Both are equally representative",
-        "Neither because cells cannot be counted"
+        "The measured abundance per mL was identical",
+        "No per-mL comparison can be calculated",
+        "Site A had the higher observed abundance per mL",
+        "Site B had the higher observed abundance per mL"
       ],
-      "answer": "The second group’s method",
+      "answer": "Site B had the higher observed abundance per mL",
       "marks": 1,
-      "feedback": "Counting several randomly selected fields reduces sampling bias and shows variation."
+      "feedback": "A had 3 organisms/mL and B had 4 organisms/mL; comparison per equal volume reverses the raw-count comparison."
     },
     {
-      "id": "q112",
+      "id": "q173",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -2664,19 +2664,19 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "One group counts 10 cells in a single field. Another counts five randomly selected fields of the same size. Which method better estimates typical cells per field?",
+      "question": "A plant-growth experiment uses one plant in full light and one in shade. The shaded plant grows less. What would most strengthen the conclusion?",
       "options": [
-        "The second group’s method",
-        "The first group’s method",
-        "Both are equally representative",
-        "Neither because cells cannot be counted"
+        "Move the shaded plant into full light just before measuring",
+        "Measure only the plant that grew the most",
+        "Repeat with several similar plants in each condition while controlling water and soil",
+        "Use the same two plants and change their soil as well"
       ],
-      "answer": "The second group’s method",
+      "answer": "Repeat with several similar plants in each condition while controlling water and soil",
       "marks": 1,
-      "feedback": "Counting several randomly selected fields reduces sampling bias and shows variation."
+      "feedback": "Replicates and controlled conditions reduce the chance that individual differences explain the observed effect."
     },
     {
-      "id": "q113",
+      "id": "q174",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -2685,19 +2685,19 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "One group counts 11 cells in a single field. Another counts five randomly selected fields of the same size. Which method better estimates typical cells per field?",
+      "question": "A microscope investigation records cell widths of 28, 30, 29 and 33 µm. Which statement describes the observed variation most accurately?",
       "options": [
-        "The second group’s method",
-        "The first group’s method",
-        "Both are equally representative",
-        "Neither because cells cannot be counted"
+        "Every cell is exactly 30 µm wide",
+        "The widths span 5 µm, from 28 to 33 µm",
+        "The widest cell is 28 µm",
+        "The width range is 33 µm"
       ],
-      "answer": "The second group’s method",
+      "answer": "The widths span 5 µm, from 28 to 33 µm",
       "marks": 1,
-      "feedback": "Counting several randomly selected fields reduces sampling bias and shows variation."
+      "feedback": "The observed range is maximum minus minimum: 33 − 28 = 5 µm."
     },
     {
-      "id": "q114",
+      "id": "q175",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -2706,19 +2706,19 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "One group counts 12 cells in a single field. Another counts five randomly selected fields of the same size. Which method better estimates typical cells per field?",
+      "question": "The same slide is counted twice. A student obtains 20 cells the first time and 27 the second time because partially visible cells were included differently. Which change addresses the inconsistency most directly?",
       "options": [
-        "The second group’s method",
-        "The first group’s method",
-        "Both are equally representative",
-        "Neither because cells cannot be counted"
+        "Use a fixed rule for counting cells at the field boundary",
+        "Use a stronger stain only on the second count",
+        "Change the microscope to a different magnification each time",
+        "Average the readings and ignore the cause of the difference"
       ],
-      "answer": "The second group’s method",
+      "answer": "Use a fixed rule for counting cells at the field boundary",
       "marks": 1,
-      "feedback": "Counting several randomly selected fields reduces sampling bias and shows variation."
+      "feedback": "A consistent boundary rule prevents double-counting and different inclusion decisions."
     },
     {
-      "id": "q115",
+      "id": "q176",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -2727,19 +2727,19 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "One group counts 13 cells in a single field. Another counts five randomly selected fields of the same size. Which method better estimates typical cells per field?",
+      "question": "A class observes fewer living cells after changing both temperature and salt concentration. Which follow-up would distinguish the effects of these two variables?",
       "options": [
-        "The second group’s method",
-        "The first group’s method",
-        "Both are equally representative",
-        "Neither because cells cannot be counted"
+        "Change both variables again in the same direction",
+        "Repeat only the condition with the fewest living cells",
+        "Compare the final cell counts without recording either variable",
+        "Test each temperature at several salt concentrations with controlled comparisons"
       ],
-      "answer": "The second group’s method",
+      "answer": "Test each temperature at several salt concentrations with controlled comparisons",
       "marks": 1,
-      "feedback": "Counting several randomly selected fields reduces sampling bias and shows variation."
+      "feedback": "A design comparing each factor while controlling the other can distinguish individual and combined effects."
     },
     {
-      "id": "q116",
+      "id": "q177",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
@@ -2748,16 +2748,16 @@
           "name": "Working scientifically"
         }
       ],
-      "question": "One group counts 14 cells in a single field. Another counts five randomly selected fields of the same size. Which method better estimates typical cells per field?",
+      "question": "A student reports that all microorganisms in a pond are harmful after observing a few moving organisms. What is the key scientific limitation of this conclusion?",
       "options": [
-        "The second group’s method",
-        "The first group’s method",
-        "Both are equally representative",
-        "Neither because cells cannot be counted"
+        "Movement and appearance alone do not establish harmfulness, and the sample is limited",
+        "Organisms that cannot be seen are always harmless",
+        "All moving microorganisms are necessarily harmful",
+        "A microscope identifies harmfulness directly from magnification"
       ],
-      "answer": "The second group’s method",
+      "answer": "Movement and appearance alone do not establish harmfulness, and the sample is limited",
       "marks": 1,
-      "feedback": "Counting several randomly selected fields reduces sampling bias and shows variation."
+      "feedback": "Harmfulness requires additional evidence; neither movement nor a small sample supports a universal conclusion."
     },
     {
       "id": "q117",
@@ -2771,8 +2771,8 @@
       ],
       "question": "One group counts 15 cells in a single field. Another counts five randomly selected fields of the same size. Which method better estimates typical cells per field?",
       "options": [
-        "The second group’s method",
         "The first group’s method",
+        "The second group’s method",
         "Both are equally representative",
         "Neither because cells cannot be counted"
       ],
@@ -2792,10 +2792,10 @@
       ],
       "question": "One group counts 16 cells in a single field. Another counts five randomly selected fields of the same size. Which method better estimates typical cells per field?",
       "options": [
-        "The second group’s method",
-        "The first group’s method",
+        "Neither because cells cannot be counted",
         "Both are equally representative",
-        "Neither because cells cannot be counted"
+        "The first group’s method",
+        "The second group’s method"
       ],
       "answer": "The second group’s method",
       "marks": 1,
@@ -2813,10 +2813,10 @@
       ],
       "question": "One group counts 17 cells in a single field. Another counts five randomly selected fields of the same size. Which method better estimates typical cells per field?",
       "options": [
-        "The second group’s method",
+        "Neither because cells cannot be counted",
         "The first group’s method",
         "Both are equally representative",
-        "Neither because cells cannot be counted"
+        "The second group’s method"
       ],
       "answer": "The second group’s method",
       "marks": 1,
@@ -2835,9 +2835,9 @@
       "question": "One group counts 18 cells in a single field. Another counts five randomly selected fields of the same size. Which method better estimates typical cells per field?",
       "options": [
         "The second group’s method",
-        "The first group’s method",
         "Both are equally representative",
-        "Neither because cells cannot be counted"
+        "Neither because cells cannot be counted",
+        "The first group’s method"
       ],
       "answer": "The second group’s method",
       "marks": 1,

@@ -56,6 +56,19 @@ New items target solution/suspension distinctions, mixtures and material propert
 
 Validation: 187 automated tests pass; seven activities validate. The source-only change does not deploy the receiver or production.
 
+## Post-audit quality pilot — Cells and Classification v1.3
+
+47 repetitive or weak entries were replaced with new MCQs using IDs q131–q177. Retired items remain in repository history. The vacuole prompts q6, q46 and q86 were clarified to distinguish cell-sap storage and turgor from the supporting cell wall, while preserving their answer texts, feedback, tags and difficulty. All other retained stems, answers, explanations and tags were verified unchanged. The original contextual expansion items q121–q130 remain intact.
+
+| Quality screen | Before (v1.2) | After (v1.3) |
+|---|---:|---:|
+| Questions | 130 | 130 |
+| Distinct number-normalised stems | 64 (49.2%) | 103 (79.2%) |
+| Stored answer positions A/B/C/D | 123/2/3/2 | 33/32/33/32 |
+| Easy/standard/hard | 43/44/43 | 43/44/43 |
+
+New questions include microscope operation, magnification versus resolution, calibrated measurement, testable questions, quantitative and qualitative observations, variables, sampling bias and reliability, cell function in novel contexts, and reasoning with classification keys. Some routine fluency items remain intentionally. The curriculum and difficulty counts, student fields and settings are unchanged. All 190 tests passed, all seven activities validated; no production deployment occurred. No measured classroom difficulty or improvement in student achievement is claimed. Visual stimuli and other response types remain future work.
+
 ## Student player v0.5.4
 
 - Allow back navigation is implemented as read-only review of previously submitted answers, not answer editing. The active question and any ongoing timer are unchanged. Deferred feedback stays deferred.
