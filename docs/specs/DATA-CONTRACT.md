@@ -1,12 +1,12 @@
 # Data Specification — mixed-bank result contract v2.0
-**22/12/2026 · Proposed, not implemented**
+**22/12/2026 · Synthetic receiver increment implemented; full contract remains planned**
 
 This contract extends existing schemaVersion "1.1" / receiver submissionProtocol 2; legacy records retain their original shape and digest. The existing code uses unique plain questionId and curriculum ID, so a mixed-bank packet needs a distinct validation path instead of representing multiple banks as one source activity.
 
-## Proposed version and scope
+## Version and scope
 
 - Health retains submissionProtocol: 2 (durable acknowledgement), identityProtocol: five-digit-v1 and existing response-type feature flags; add mixedBankProtocol: 1 only when mixed-bank queue processing and verification are ready.
-- Mixed packets use schemaVersion: "2.0", a session kind "mixed-bank-practice" and an immutable approved snapshot. Existing single-bank practice/homework remains schema 1.1. Choose naming during implementation only with explicit schema documentation and version tests.
+- Mixed packets use schemaVersion: "2.0", a session kind "mixed-bank-practice" and an immutable approved snapshot. Existing single-bank practice/homework remains schema 1.1. The implemented synthetic packet fields are specified below.
 - Mixed bank is formative practice initially, not a retroactive change to fixed assignments or homework. Staging continues accepting only TEST and fictional codes 00000–00099. TEST-A/B offline modelling does not authorise new receiver identities.
 - Dispatch by explicit supported schema and kind, never by missing fields or a relaxed uniqueness check. A capability-disabled client does not send mixed packets. Schema 2.0 may be additive structurally but is semantically incompatible with old mixed validation, hence explicit feature negotiation.
 
@@ -39,7 +39,7 @@ Recompute mark totals and concept aggregates from validated response rows; actua
 
 Add reporting fields without reordering/deleting old headers; preserve text formatting for identifiers and versions. Existing Queue headers are fixed-width and checked; prefer versioned payload decoder storage behind the same durable contract, not casual queue-column migration. Keep old packets byte/semantic digest-compatible and never rewrite accepted payloads to add context. Reserve immutable session source route; batch append, reconcile expected row keys/marks and receipt before DONE. The private projector admits verified complete records only; label legacy missing provenance as unknown, do not manufacture source/lag/category/class transition metadata.
 
-Before implementation, define exact JSON field names, maximum lengths, version discriminator and canonical digest tests using schema fixtures. Record the agreed concrete examples in a versioned test fixture, not by retroactively altering accepted historical packets.
+The first implemented increment is documented below; the broader logical record fields above remain requirements, not claims of deployed functionality.
 
 ## Acceptance tests
 
@@ -48,3 +48,18 @@ Before implementation, define exact JSON field names, maximum lengths, version d
 - Unknown schema, duplicate ordinal or composite item, forged source/answer/category, stale snapshot, unreleased question, inconsistent totals, invalid concept mapping or timing rejected before acknowledging.
 - Interrupted append, lost ack, queue restart, route mismatch and duplicate receipt reconcile idempotently, report pending until fully verified. Mixed and legacy packets may coexist without losing old report rows.
 - Leading zeroes preserved, hidden or unsupported report context labelled unknown, no new staging class or real data authorised.
+
+
+## Implemented synthetic increment — receiver source v0.3.20
+
+This is an owner-provisioned fixture path, not a public student delivery API. Only staging, class `TEST`, empty name and five-digit codes `00000–00099` are accepted. Only untimed single-answer MCQ practice is supported. No live deployment or real student data is authorised.
+
+- Schema discriminator: `schemaVersion: "2.0"`, `session.kind: "mixed-bank-practice"`, `activity.id: "mixed-bank-practice"`, `activity.activityVersion: "2.0"`, `activity.mode: "practice"`. Existing packet schema 1.1 (and historical schema 1.0/absent) remains separate.
+- `selection`: `snapshotId`, `publicationId`, positive integer `scheduleRevision`, `asOf` (ISO local date), `scope` (continuous/week/fortnight/term/year/all/topic), `difficulty` (any/easy/standard/hard), integer `requested` (1–500, at least response count), and `weights` / `actual` objects with current, earlier, previous, personal. Weights sum to 100; actual counts sum to response count. Shortfall is derived.
+- Each legacy response row adds `source: {bankId, bankVersion, releaseDate, category}` and required `difficulty`. Composite IDs are distinct even when plain local IDs coincide; question order, text, source, curriculum, key, selected option, marks and difficulty must match the approved snapshot. Mark and curriculum totals are independently checked by the existing validator. IDs are bounded ASCII identifier strings (snapshot/publication 120, bank/question 100, version 40, concept 200); release dates must be valid ISO dates no later than asOf.
+- Private owner/test function `registerSyntheticMixedSnapshot_(snapshot)`: snapshot schema 1, exact `sessionId`, `studentCode`, `group`, `selection`, and ordered `items` with questionId, source, questionText, options (2–6 unique strings), correctAnswer, marks, difficulty and curriculum (non-empty id/name pairs, names consistent across items). One snapshot is bound to one session. The owner must establish release and concept eligibility from trusted catalogue/schedule data before registering; the receiver does not independently publish or authenticate a real student.
+- Registry uses `Mixed Attempt Snapshots` with immutable SHA-256 digest and chunked payload. Registration enables `SB3K_MIXED_SYNTHETIC_READY=1`; health advertises `mixedBankProtocol: 1` only in staging with queue readiness and this property. Disable new mixed intake by setting the property to 0. Already accepted identical retries and worker recovery remain available. No registration web route is exposed.
+- Existing durable queue and shared receipt storage are unchanged. The worker revalidates snapshot integrity and writes separate `Mixed Submissions`, `Mixed Question Responses` and `Mixed Curriculum Results` with additive provenance columns; the legacy dashboard does not project mixed evidence yet. Report schema preserves IDs and versions as text, requested/actual allocation, derived shortfall and explicit source bank/version/item/release/category. This avoids misattributing mixed attempts to a single source bank.
+- Automated fixtures in `tests/receiver.test.cjs` cover three real banks sharing q1, shared multi-tag evidence, actual retrieval-engine selection of 20 items from three banks, eligibility and forgery rejection, production exclusion, session binding, unchanged legacy reporting, exact retry, interrupted writes and corrupted snapshot recovery. All 255 tests pass; all seven banks validate.
+
+Still required: authorised publication and server-side selection/serving, real identity/enrolment authorisation, concept edition mapping governance, timed/other response types, report projection and longitudinal metrics, annual rollover, load testing on actual Sheets, DoE connectivity and approval. Release dates are verified against an owner-approved fixture, not independent school timetable authentication. This is not a high-stakes assessment or an anti-cheating system.

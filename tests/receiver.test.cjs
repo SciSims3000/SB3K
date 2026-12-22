@@ -825,3 +825,109 @@ test('recent v0.5.6 evidence reconstructs initial schedule, invalid or sparse ev
  c.browser.set(key,JSON.stringify([{id:'new',at:now,topics:[{id:microscopyTopic,earned:1,available:1,questions:1}]}]));
  assert.equal(c.run('spacedSchedule().length'),0);
 });
+
+// Synthetic-only mixed schema: an owner-approved snapshot binds one attempt to
+// a fixed ordered question set and the exact versions, eligibility and answer rules.
+function mixedFixture(index=600){
+  const banks=['year7-cells-revision','year7-forces-revision','year7-universe-revision'].map(id=>activities.find(a=>a.activityId===id));
+  const categories=['current','earlier','previous'];
+  const items=banks.map((b,i)=>{
+    const q=b.questions.find(q=>q.id==='q1');
+    assert.ok(q,b.activityId);
+    return {questionId:q.id,source:{bankId:b.activityId,bankVersion:b.version,releaseDate:['2026-12-20','2026-12-13','2026-11-01'][i],category:categories[i]},questionText:q.question,options:q.options,correctAnswer:q.answer,marks:q.marks,difficulty:q.difficulty,curriculum:[...q.curriculum,{id:'framework:synthetic-shared',name:'Shared synthetic concept'}]};
+  });
+  const p=packet({activityId:'mixed-bank-practice',questions:items.map(q=>({id:q.questionId,question:q.questionText,answer:q.correctAnswer,options:q.options,marks:q.marks,curriculum:q.curriculum}))},index);
+  p.schemaVersion='2.0';p.session.kind='mixed-bank-practice';p.activity.activityVersion='2.0';
+  p.selection={snapshotId:'snapshot-'+index,publicationId:'synthetic-pub-1',scheduleRevision:3,asOf:'2026-12-22',scope:'continuous',difficulty:'any',requested:3,weights:{current:50,earlier:25,previous:15,personal:10},actual:{current:1,earlier:1,previous:1,personal:0}};
+  p.responses.forEach((q,i)=>{q.source=items[i].source;q.difficulty=items[i].difficulty;});
+  return {p,snapshot:structuredClone({schema:1,sessionId:p.session.id,group:'TEST',studentCode:p.student.studentId,selection:p.selection,items})};
+}
+function register(r,snapshot){return r.context.registerSyntheticMixedSnapshot_(snapshot)}
+test('mixed capability is opt-in, staging only, and tied to an approved immutable snapshot',()=>{
+  const r=mockReceiver('staging'),prod=mockReceiver(),{p,snapshot}=mixedFixture();
+  assert.equal(r.get().mixedBankProtocol,undefined);assert.equal(r.enqueue(p).success,false);
+  assert.throws(()=>register(prod,snapshot),/staging/);
+  assert.equal(register(r,snapshot),snapshot.selection.snapshotId);
+  assert.equal(register(r,snapshot),snapshot.selection.snapshotId);
+  assert.equal(r.count('Mixed Attempt Snapshots'),1);assert.equal(r.get().mixedBankProtocol,1);
+  assert.equal(r.get().submissionProtocol,2);
+  assert.equal(prod.enqueue(p).success,false);
+  const changed=structuredClone(snapshot);changed.items[0].questionText+=' changed';
+  assert.throws(()=>register(r,changed),/conflict/);
+});
+test('three actual banks can share q1, and multi-tag marks count once in the session',()=>{
+  const r=mockReceiver('staging'),{p,snapshot}=mixedFixture();register(r,snapshot);
+  assert.equal(new Set(p.responses.map(q=>q.questionId)).size,1);
+  const legacy=packet(activities[0],601);assert.equal(r.enqueue(legacy).saved,true);
+  const ack=r.enqueue(p);assert.equal(ack.saved,true);assert.equal(ack.reportingPending,true);
+  assert.equal(r.process().processed,2);
+  assert.equal(r.count('Submissions'),1);assert.equal(r.count('Mixed Submissions'),1);
+  assert.equal(r.count('Mixed Question Responses'),3);assert.equal(r.count('Mixed Curriculum Results'),p.curriculumResults.length);
+  assert.equal(r.count('Submission Receipts'),2);
+  const s=r.sheets.get('Mixed Question Responses');
+  for(let i=0;i<3;i++){
+    const col=n=>s.rows[i+1][s.rows[0].indexOf(n)];
+    assert.equal(col('Source Bank ID'),p.responses[i].source.bankId);
+    assert.equal(col('Source Bank Version'),p.responses[i].source.bankVersion);
+    assert.equal(col('Source Question ID'),'q1');assert.equal(col('Student ID'),'00012');assert.equal(col('Packet Schema'),'2.0');
+  }
+  const sum=r.sheets.get('Mixed Submissions');assert.equal(sum.rows[1][sum.rows[0].indexOf('Score')],p.result.score);
+  assert.equal(r.enqueue(p).reportingPending,false);
+  r.props.SB3K_MIXED_SYNTHETIC_READY='0';assert.equal(r.enqueue(p).saved,true);assert.equal(r.get().mixedBankProtocol,undefined);
+  assert.equal(r.count('Mixed Submissions'),1);
+});
+for(const [label,mutate] of [
+  ['unregistered snapshot',p=>p.selection.snapshotId='unknown'],
+  ['forged source version',p=>p.responses[0].source.bankVersion='99.1'],
+  ['duplicate composite',p=>{p.responses[1].source=structuredClone(p.responses[0].source);p.responses[1].source.category='earlier'}],
+  ['forged answer key',p=>p.responses[0].correctAnswer='fabricated answer'],
+  ['invalid selected option',p=>p.responses[0].selectedAnswer='fabricated response'],
+  ['wrong release date',p=>p.responses[0].source.releaseDate='2026-12-23'],
+  ['invalid date',p=>p.selection.asOf='2026-02-30'],
+  ['wrong allocation',p=>{p.selection.actual.current=0;p.selection.actual.earlier=2}],
+  ['changed publication',p=>p.selection.publicationId='different'],
+  ['unsupported schema',p=>p.schemaVersion='3.0'],
+  ['downgrade',p=>p.schemaVersion='1.1'],
+  ['wrong code',p=>p.student.studentId='00013'],
+  ['other group',p=>p.student.className='TEST-A'],
+  ['reused snapshot for another session',p=>{p.session.id+='X';p.responses.forEach(r=>r.sessionId=p.session.id)}],
+  ['timing metadata',p=>p.activity.timerMode='normal'],
+  ['forged score',p=>p.result.score++],
+  ['duplicate ordinal',p=>p.responses[1].questionNumber=1]
+])test('mixed rejects '+label+' before queue intake',()=>{
+  const r=mockReceiver('staging'),{p,snapshot}=mixedFixture();register(r,snapshot);mutate(p);
+  assert.equal(r.enqueue(p).success,false);assert.equal(r.count('Submission Queue'),0);
+});
+for(const name of ['Mixed Curriculum Results','Mixed Question Responses','Mixed Submissions'])test('mixed recovery after interrupted '+name+' write',()=>{
+  const r=mockReceiver('staging'),{p,snapshot}=mixedFixture();register(r,snapshot);
+  assert.equal(r.enqueue(p).saved,true);r.state.failSheet=name;assert.equal(r.process().failed,1);
+  assert.equal(r.enqueue(p).reportingPending,true);assert.equal(r.process().processed,1);
+  assert.equal(r.count('Mixed Submissions'),1);assert.equal(r.count('Mixed Question Responses'),3);
+  assert.equal(r.count('Mixed Curriculum Results'),p.curriculumResults.length);assert.equal(r.count('Submission Receipts'),1);
+});
+test('mixed snapshot corruption blocks pending report until restored',()=>{
+  const r=mockReceiver('staging'),{p,snapshot}=mixedFixture();register(r,snapshot);assert.equal(r.enqueue(p).saved,true);
+  const row=r.sheets.get('Mixed Attempt Snapshots').rows[1],digest=row[1];row[1]='corrupted';
+  assert.equal(r.process().failed,1);assert.equal(r.count('Mixed Submissions'),0);
+  row[1]=digest;assert.equal(r.process().processed,1);assert.equal(r.enqueue(p).reportingPending,false);
+  const altered=structuredClone(p);altered.responses[0].questionText+=' changed';assert.equal(r.enqueue(altered).success,false);
+});
+test('actual retrieval engine output can be approved and queued with release provenance',()=>{
+  const S=require('../teacher/scheduler/scheduler.js'),R=require('../teacher/scheduler/retrieval.js');
+  const banks=['year7-cells-revision','year7-forces-revision','year7-universe-revision'].map(id=>activities.find(a=>a.activityId===id));
+  const weeks=[{year:2026,term:3,week:1,start:'2026-09-01',end:'2026-09-05'},
+    {year:2026,term:4,week:1,start:'2026-12-07',end:'2026-12-11'},
+    {year:2026,term:4,week:2,start:'2026-12-14',end:'2026-12-18'}];
+  const releases=banks.flatMap((b,i)=>[...S.catalog([b]).get(b.activityId).topics.keys()].map(topicId=>({bankId:b.activityId,bankVersion:b.version,topicId,date:['2026-12-14','2026-12-07','2026-09-01'][i],status:'scheduled',continuous:true})));
+  const group='TEST',asOf='2026-12-15',plan={schema:1,revision:3,groups:[{code:group,yearLevel:'Year 7',weeks,releases}]};
+  const selected=R.select(plan,banks,{group,asOf,count:20},()=>0.5);
+  assert.equal(selected.questions.length,20);assert.equal(new Set(selected.questions.map(q=>q.bankId)).size,3);
+  const items=selected.questions.map(e=>({questionId:e.questionId,questionText:e.question.question,options:e.question.options,correctAnswer:e.question.answer,marks:e.question.marks,difficulty:e.question.difficulty,curriculum:e.question.curriculum,source:{bankId:e.bankId,bankVersion:e.bankVersion,releaseDate:e.releaseDate,category:e.category}}));
+  const p=packet({activityId:'mixed-bank-practice',questions:items.map(q=>({id:q.questionId,question:q.questionText,answer:q.correctAnswer,options:q.options,marks:q.marks,curriculum:q.curriculum}))},620);
+  p.schemaVersion='2.0';p.session.kind='mixed-bank-practice';p.activity.activityVersion='2.0';
+  p.selection={snapshotId:'engine-620',publicationId:'synthetic-pub-1',scheduleRevision:selected.scheduleRevision,asOf,scope:selected.scope,difficulty:selected.difficulty,requested:selected.requested,weights:R.defaults,actual:selected.actual};
+  p.responses.forEach((q,i)=>{q.source=items[i].source;q.difficulty=items[i].difficulty});
+  const snap={schema:1,sessionId:p.session.id,group,studentCode:p.student.studentId,selection:p.selection,items};
+  const r=mockReceiver('staging');register(r,snap);assert.equal(r.enqueue(p).saved,true);
+  assert.equal(r.process().processed,1);assert.equal(r.count('Mixed Question Responses'),20);
+});

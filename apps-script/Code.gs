@@ -88,13 +88,24 @@ const RESPONSE_HEADERS = [
 
 // The queue is an append-only intake journal. A row is never deleted or sorted.
 // Packet chunks are cleared only after all reporting rows have been flushed.
-const RECEIVER_VERSION = "0.3.19";
+const RECEIVER_VERSION = "0.3.20";
 const QUEUE_SHEET = "Submission Queue";
 const QUEUE_CHUNK_SIZE = 30000;
 const QUEUE_CHUNKS = 35;
 const QUEUE_HEADERS = ["Session ID", "Packet Digest", "State", "Received Timestamp",
   "Completed Timestamp", "Attempts", "Last Error",
   ...Array.from({length: QUEUE_CHUNKS}, (_, i) => "Packet " + (i + 1))];
+// Mixed-bank synthetic fixtures use a separate immutable registry and report tables.
+const MIXED_SNAPSHOT_SHEET = "Mixed Attempt Snapshots";
+const MIXED_SNAPSHOT_HEADERS = ["Snapshot ID", "Snapshot Digest", ...Array.from({length: QUEUE_CHUNKS}, (_, i) => "Snapshot " + (i + 1))];
+const MIXED_READY = "SB3K_MIXED_SYNTHETIC_READY";
+const MIXED_SUBMISSION_SHEET = "Mixed Submissions";
+const MIXED_CURRICULUM_SHEET = "Mixed Curriculum Results";
+const MIXED_RESPONSE_SHEET = "Mixed Question Responses";
+const MIXED_SUBMISSION_HEADERS = SUBMISSION_HEADERS.concat(["Packet Schema", "Session Kind", "Snapshot ID", "Publication ID", "Schedule Revision", "As Of Date", "Content Scope", "Requested Weights", "Actual Allocation", "Requested Count", "Selection Shortfall"]);
+const MIXED_CURRICULUM_HEADERS = CURRICULUM_HEADERS.concat(["Packet Schema", "Snapshot ID"]);
+const MIXED_RESPONSE_HEADERS = RESPONSE_HEADERS.concat(["Packet Schema", "Snapshot ID", "Source Bank ID", "Source Bank Version", "Source Question ID", "Release Date", "Allocation Category"]);
+const MIXED_CATEGORIES = ["current","earlier","previous","personal"];
 const QUEUE_HEARTBEAT = "SB3K_QUEUE_HEARTBEAT";
 const QUEUE_WORKER = "SB3K_QUEUE_WORKER_VERSION";
 const QUEUE_TRIGGER = "SB3K_QUEUE_TRIGGER_ID";
@@ -117,6 +128,7 @@ function doGet() {
     success: true, service: "SB3K Results Receiver", version: RECEIVER_VERSION,
     environment: config.environment || "unconfigured", configured: config.configured,
     submissionProtocol: 2, identityProtocol: "five-digit-v1", shortAnswerProtocol: 1, numericAnswerProtocol: 1, timedAnswerProtocol: 1, queueReady: config.queueReady,
+    ...(config.environment === "staging" && config.queueReady && config.properties.getProperty(MIXED_READY) === "1" ? {mixedBankProtocol: 1} : {}),
     message: config.queueReady ? "The SB3K intake queue is ready." : "The SB3K intake queue is not ready.",
     timestamp: new Date().toISOString()
   });
@@ -198,6 +210,7 @@ function doPost(e) {
     validatePacket(packet, true);
     const config = receiverConfig();
     if (!config.queueReady) throw new Error("Queue worker not ready.");
+    if (isMixedPacket(packet) && config.environment !== "staging") throw Error("Mixed synthetic capability unavailable.");
     validateIdentity(packet, config.environment, true);
     const digest = packetDigest(packet);
     const chunks = encodeQueuePacket(packet);
@@ -233,6 +246,10 @@ function doPost(e) {
       if (prior[1] !== digest || !["PENDING", "DONE"].includes(prior[2]))
         throw new Error("Queue session payload conflict.");
       return queueAck(sessionId, prior[2] !== "DONE");
+    }
+    if (isMixedPacket(packet)) {
+      if(config.properties.getProperty(MIXED_READY) !== "1") throw Error("Mixed synthetic capability unavailable.");
+      validateMixedSnapshotMatch(packet, loadMixedSnapshot_(spreadsheet, packet.selection.snapshotId));
     }
     validateCodeIdentity(packet.student);
     if (!["practice","homework"].includes(packet.activity.mode)) throw new Error("Invalid activity mode.");
@@ -312,7 +329,7 @@ function processSubmissionQueue(event) {
     config.properties.setProperty(QUEUE_HEARTBEAT, String(Date.now()));
     // Small bounded batches amortise Sheets calls without extending the
     // worker's scheduling budget or holding the intake lock.
-    for (let offset = 0; offset < Math.min(pending.length, 20); offset += 5) {
+    batchLoop: for (let offset = 0; offset < Math.min(pending.length, 20); offset += 5) {
       if (Date.now() >= stopAt) break;
       const entries = [];
       for (const index of pending.slice(offset, offset + 5)) {
@@ -322,6 +339,10 @@ function processSubmissionQueue(event) {
           const packet = decodeQueuePacket(row);
           validatePacket(packet, true);
           validateIdentity(packet, config.environment, true);
+          if (isMixedPacket(packet)) {
+            if(config.environment !== "staging") throw Error("Mixed synthetic environment required.");
+            validateMixedSnapshotMatch(packet, loadMixedSnapshot_(spreadsheet, packet.selection.snapshotId));
+          }
           if (packet.session.id !== row[0] || packetDigest(packet) !== row[1])
             throw new Error("Queue integrity check failed.");
           entries.push({index, row, packet});
@@ -331,9 +352,12 @@ function processSubmissionQueue(event) {
         }
       }
       if (!entries.length) continue;
+      for (const kind of [false,true]) {
+      const batch = entries.filter(entry => isMixedPacket(entry.packet) === kind);
+      if (!batch.length) continue;
       let accepted = [];
       try {
-        const plan = planReports(spreadsheet, entries);
+        const plan = planReports(spreadsheet, batch, kind);
         accepted = plan.accepted;
         for (const entry of plan.rejected) {
           markReportingFailure(queue, entry);
@@ -354,11 +378,12 @@ function processSubmissionQueue(event) {
       } catch (error) {
         // No uncertain write is retried inside the same invocation.
         // A later trigger reconstructs the plan from durable report keys.
-        for (const entry of (accepted.length ? accepted : entries)) {
+        for (const entry of (accepted.length ? accepted : batch)) {
           if (markReportingFailure(queue, entry)) failed++;
           else processed++;
         }
-        break;
+        break batchLoop;
+      }
       }
     }
     config.properties.setProperty(QUEUE_HEARTBEAT, String(Date.now()));
@@ -418,12 +443,12 @@ function reportingIndex(spreadsheet, name, requiredHeaders, keyHeader, sessionId
   return {sheet, headers, keys};
 }
 
-function planReports(spreadsheet, entries) {
+function planReports(spreadsheet, entries, mixed = false) {
   const ids = new Set(entries.map(entry => entry.packet.session.id));
   const receipts = reportingIndex(spreadsheet, RECEIPTS_SHEET, RECEIPT_HEADERS, "Packet Digest", ids);
-  const curriculum = reportingIndex(spreadsheet, CURRICULUM_SHEET, CURRICULUM_HEADERS, "Curriculum ID", ids);
-  const responses = reportingIndex(spreadsheet, RESPONSES_SHEET, RESPONSE_HEADERS, "Question Number", ids);
-  const submissions = reportingIndex(spreadsheet, SUBMISSIONS_SHEET, SUBMISSION_HEADERS, "Session ID", ids);
+  const curriculum = reportingIndex(spreadsheet, mixed?MIXED_CURRICULUM_SHEET:CURRICULUM_SHEET, mixed?MIXED_CURRICULUM_HEADERS:CURRICULUM_HEADERS, "Curriculum ID", ids);
+  const responses = reportingIndex(spreadsheet, mixed?MIXED_RESPONSE_SHEET:RESPONSES_SHEET, mixed?MIXED_RESPONSE_HEADERS:RESPONSE_HEADERS, "Question Number", ids);
+  const submissions = reportingIndex(spreadsheet, mixed?MIXED_SUBMISSION_SHEET:SUBMISSIONS_SHEET, mixed?MIXED_SUBMISSION_HEADERS:SUBMISSION_HEADERS, "Session ID", ids);
   const plan = {receipts, curriculum, responses, submissions, accepted: [], rejected: [],
     receiptRows: [], curriculumRows: [], responseRows: [], submissionRows: []};
   const occurrences = new Map();
@@ -638,6 +663,15 @@ function buildSubmissionRow(
       "Yes"
   };
 
+  if (isMixedPacket(packet)) Object.assign(rowData, {
+    "Packet Schema": packet.schemaVersion, "Session Kind": packet.session.kind,
+    "Snapshot ID": packet.selection.snapshotId, "Publication ID": packet.selection.publicationId,
+    "Schedule Revision": packet.selection.scheduleRevision, "As Of Date": packet.selection.asOf,
+    "Content Scope": packet.selection.scope, "Requested Weights": JSON.stringify(packet.selection.weights),
+    "Actual Allocation": JSON.stringify(packet.selection.actual), "Requested Count": packet.selection.requested,
+    "Selection Shortfall": packet.selection.requested - packet.responses.length,
+    "Revision Difficulty": packet.selection.difficulty, "Revision Length": packet.selection.requested, "Questions Shown": packet.responses.length
+  });
   return rowData;
 }
 
@@ -709,6 +743,7 @@ function buildCurriculumRows(
         safeValue(result.percentage)
     };
 
+    if(isMixedPacket(packet)) Object.assign(rowData, {"Packet Schema":packet.schemaVersion,"Snapshot ID":packet.selection.snapshotId});
     rows.push(rowData);
   });
   return rows;
@@ -815,6 +850,12 @@ function buildResponseRows(
         curriculumNames
     };
 
+    if(isMixedPacket(packet)) Object.assign(rowData, {
+      "Packet Schema":packet.schemaVersion,"Snapshot ID":packet.selection.snapshotId,
+      "Source Bank ID":response.source.bankId,"Source Bank Version":response.source.bankVersion,
+      "Source Question ID":response.questionId,"Release Date":response.source.releaseDate,
+      "Allocation Category":response.source.category
+    });
     rows.push(rowData);
   });
   return rows;
@@ -835,7 +876,7 @@ function appendMappedRows(sheet, records, headers) {
   if (missingRows > 0) sheet.insertRowsAfter(sheet.getMaxRows(), missingRows);
   // Sheets may coerce text such as "00000" or "01/02" to numbers or dates.
   // Apply plain-text formatting to new identity and answer cells before writing.
-  const textHeaders = new Set(["Activity Version", "Student ID", "Student Name", "Class", "Selected Answer", "Correct Answer"]);
+  const textHeaders = new Set(["Activity Version", "Student ID", "Student Name", "Class", "Selected Answer", "Correct Answer", "Packet Schema", "Source Bank Version", "As Of Date", "Release Date"]);
   for (let index = 0; index < headers.length;) {
     if (!textHeaders.has(headers[index])) { index++; continue; }
     const start = index;
@@ -921,7 +962,138 @@ function responseMatches(row) {
   }
   return row.questionType==="number"?numericAnswerMatches(row):row.questionType==="short_answer"?shortAnswerMatches(row):row.selectedAnswer===row.correctAnswer;
 }
+// First mixed increment: untimed MCQ synthetic practice only. No public registry API.
+function mixedId(v,limit=120){return typeof v==="string"&&v.length<=limit&&/^[A-Za-z0-9][A-Za-z0-9_.:-]*$/.test(v);}
+function mixedDate(v){
+  if(typeof v!=="string"||!/^20\d\d-\d\d-\d\d$/.test(v))return false;
+  const date=new Date(v+"T00:00:00Z");return Number.isFinite(date.valueOf())&&date.toISOString().slice(0,10)===v;
+}
+function mixedCounts(o,total,max=500) {
+  return o&&typeof o==="object"&&!Array.isArray(o)&&Object.keys(o).length===4&&
+    MIXED_CATEGORIES.every(c=>Number.isSafeInteger(o[c])&&o[c]>=0&&o[c]<=max)&&
+    MIXED_CATEGORIES.reduce((n,c)=>n+o[c],0)===total;
+}
+function mixedSelectionValid(s,size) {
+  return s&&mixedId(s.snapshotId)&&mixedId(s.publicationId)&&Number.isSafeInteger(s.scheduleRevision)&&s.scheduleRevision>=1&&
+    mixedDate(s.asOf)&&["continuous","week","fortnight","term","year","all","topic"].includes(s.scope)&&
+    ["any","easy","standard","hard"].includes(s.difficulty)&&Number.isSafeInteger(s.requested)&&s.requested>=size&&s.requested<=500&&
+    mixedCounts(s.weights,100,100)&&mixedCounts(s.actual,size);
+}
+function mixedSourceValid(source,asOf){
+  return source&&mixedId(source.bankId,100)&&mixedId(source.bankVersion,40)&&mixedDate(source.releaseDate)&&
+    source.releaseDate<=asOf&&MIXED_CATEGORIES.includes(source.category);
+}
+function mixedItemKey(source,questionId){return JSON.stringify([source.bankId,source.bankVersion,questionId]);}
+function validateMixedPacket(p){
+  const fail=()=>{throw Error("Invalid mixed synthetic packet.");};
+  if(p?.session?.kind!=="mixed-bank-practice"||p?.activity?.mode!=="practice"||p.activity.id!=="mixed-bank-practice"||
+     p.activity.activityVersion!=="2.0"||p.activity.timerMode!==undefined||p.revision!==undefined||
+     !Array.isArray(p.responses)||p.responses.length<1||p.responses.length>500||
+     !mixedSelectionValid(p.selection,p.responses.length))fail();
+  validateCodeIdentity(p.student);
+  if(p.student.className!=="TEST"||!/^000[0-9]{2}$/.test(p.student.studentId))fail();
+  const seen=new Set(),actual=Object.fromEntries(MIXED_CATEGORIES.map(c=>[c,0]));
+  for(const r of p.responses){
+    if(!r||r.questionType!==undefined||!mixedId(r.questionId,100)||!mixedSourceValid(r.source,p.selection.asOf)||
+      !["easy","standard","hard"].includes(r.difficulty)||
+      (p.selection.difficulty!=="any"&&r.difficulty!==p.selection.difficulty))fail();
+    const key=mixedItemKey(r.source,r.questionId);if(seen.has(key))fail();seen.add(key);actual[r.source.category]++;
+  }
+  if(canonicalJson(actual)!==canonicalJson(p.selection.actual))fail();
+}
+function validateMixedSnapshot_(snapshot){
+  const fail=()=>{throw Error("Invalid mixed synthetic snapshot.");};
+  if(!snapshot||snapshot.schema!==1||typeof snapshot.sessionId!=="string"||!/^SB3K-\d{8}-[A-Z0-9]{1,40}$/.test(snapshot.sessionId)||snapshot.group!=="TEST"||!/^000[0-9]{2}$/.test(snapshot.studentCode)||
+     !Array.isArray(snapshot.items)||snapshot.items.length<1||snapshot.items.length>500||
+     !mixedSelectionValid(snapshot.selection,snapshot.items.length))fail();
+  const seen=new Set(),actual=Object.fromEntries(MIXED_CATEGORIES.map(c=>[c,0])),names=new Map();
+  for(const q of snapshot.items){
+    if(!q||!mixedId(q.questionId,100)||!mixedSourceValid(q.source,snapshot.selection.asOf)||
+      typeof q.questionText!=="string"||!q.questionText.trim()||q.questionText.length>10000||
+      !Array.isArray(q.options)||q.options.length<2||q.options.length>6||new Set(q.options).size!==q.options.length||
+      q.options.some(t=>typeof t!=="string"||!t.trim()||t.length>2000)||!q.options.includes(q.correctAnswer)||
+      !Number.isFinite(q.marks)||q.marks<=0||!["easy","standard","hard"].includes(q.difficulty)||
+      (snapshot.selection.difficulty!=="any"&&snapshot.selection.difficulty!==q.difficulty)||
+      !Array.isArray(q.curriculum)||!q.curriculum.length)fail();
+    const key=mixedItemKey(q.source,q.questionId);if(seen.has(key))fail();seen.add(key);actual[q.source.category]++;
+    const tags=new Set();
+    for(const t of q.curriculum){
+      if(!mixedId(t?.id,200)||typeof t.name!=="string"||!t.name.trim()||t.name.length>1000||tags.has(t.id)||
+         (names.has(t.id)&&names.get(t.id)!==t.name))fail();
+      tags.add(t.id);names.set(t.id,t.name);
+    }
+  }
+  if(canonicalJson(actual)!==canonicalJson(snapshot.selection.actual))fail();
+}
+function validateMixedSnapshotMatch(p,snapshot){
+  validateMixedSnapshot_(snapshot);
+  if(p.session.id!==snapshot.sessionId||p.student.studentId!==snapshot.studentCode||p.student.className!==snapshot.group||
+     canonicalJson(p.selection)!==canonicalJson(snapshot.selection)||p.responses.length!==snapshot.items.length)
+    throw Error("Mixed attempt snapshot mismatch.");
+  for(let i=0;i<snapshot.items.length;i++){
+    const q=snapshot.items[i],r=p.responses[i];
+    if(r.questionId!==q.questionId||canonicalJson(r.source)!==canonicalJson(q.source)||
+       r.questionText!==q.questionText||r.correctAnswer!==q.correctAnswer||!q.options.includes(r.selectedAnswer)||
+       r.marksAvailable!==q.marks||r.difficulty!==q.difficulty||canonicalJson(r.curriculum)!==canonicalJson(q.curriculum))
+      throw Error("Mixed response does not match approved snapshot.");
+  }
+}
+function requireMixedRegistry_(ss){
+  const sheet=ss.getSheetByName(MIXED_SNAPSHOT_SHEET);
+  if(!sheet||sheet.getLastColumn()!==MIXED_SNAPSHOT_HEADERS.length||
+    sheet.getRange(1,1,1,MIXED_SNAPSHOT_HEADERS.length).getValues()[0].some((v,i)=>v!==MIXED_SNAPSHOT_HEADERS[i]))
+    throw Error("Mixed snapshot registry unavailable.");
+  return sheet;
+}
+function mixedRegistryRows_(sheet,id){
+  return sheet.getRange("A2:A").createTextFinder(id).matchEntireCell(true).matchCase(true).findAll().map(r=>r.getRow());
+}
+function loadMixedSnapshot_(ss,id){
+  const sheet=requireMixedRegistry_(ss),rows=mixedRegistryRows_(sheet,id);
+  if(rows.length!==1)throw Error("Unknown or duplicate mixed snapshot.");
+  const row=sheet.getRange(rows[0],1,1,MIXED_SNAPSHOT_HEADERS.length).getValues()[0],chunks=row.slice(2);
+  if(chunks.some(v=>typeof v!=="string"||(v&&!v.startsWith("~"))))throw Error("Invalid mixed snapshot encoding.");
+  const snapshot=JSON.parse(chunks.map(v=>v.slice(1)).join(""));
+  if(snapshot.selection?.snapshotId!==id||packetDigest(snapshot)!==row[1])throw Error("Mixed snapshot integrity check failed.");
+  return snapshot;
+}
+// Private editor/test provisioner; never a web route. Synthetic fixtures must be
+// generated and reviewed from a trusted release snapshot, not supplied by a student.
+function registerSyntheticMixedSnapshot_(snapshot){
+  validateMixedSnapshot_(snapshot);
+  const config=receiverConfig();
+  if(config.environment!=="staging"||!config.queueReady)throw Error("Synthetic staging only.");
+  const lock=LockService.getScriptLock();
+  if(!lock.tryLock(12000))throw Error("Mixed registry busy.");
+  try{
+    const ss=SpreadsheetApp.openById(config.targetId);
+    if(!ss.getSheetByName(MIXED_SNAPSHOT_SHEET))getOrCreateSheet(ss,MIXED_SNAPSHOT_SHEET,MIXED_SNAPSHOT_HEADERS);
+    const sheet=requireMixedRegistry_(ss),id=snapshot.selection.snapshotId,digest=packetDigest(snapshot);
+    const rows=mixedRegistryRows_(sheet,id);
+    if(rows.length){
+      if(rows.length!==1||sheet.getRange(rows[0],2).getValue()!==digest||packetDigest(loadMixedSnapshot_(ss,id))!==digest)
+        throw Error("Mixed snapshot conflict.");
+    }else{
+      sheet.appendRow([id,digest,...encodeQueuePacket(snapshot)]);
+      SpreadsheetApp.flush();
+    }
+    config.properties.setProperty(MIXED_READY,"1");
+    return id;
+  }finally{lock.releaseLock();}
+}
+function isMixedPacket(packet) { return packet?.schemaVersion === "2.0"; }
 function validatePacket(packet, historical = false) {
+  if(isMixedPacket(packet)) {
+    validateMixedPacket(packet);
+    // Existing marking and aggregate checks, using ordinal placeholders only
+    // for the legacy question-ID uniqueness check. Real composite IDs are validated separately.
+    return validateLegacyPacket({...packet,responses:packet.responses.map(r=>({...r,questionId:"mixed-"+r.questionNumber}))},false);
+  }
+  if (packet?.schemaVersion !== undefined && packet.schemaVersion !== "1.1" && packet.schemaVersion !== "1.0") throw Error("Unsupported packet schema.");
+  if(packet?.selection!==undefined||packet?.session?.kind==="mixed-bank-practice"||packet?.responses?.some?.(r=>r?.source!==undefined)) throw Error("Mixed metadata requires mixed schema.");
+  return validateLegacyPacket(packet,historical);
+}
+function validateLegacyPacket(packet, historical = false) {
   const fail = message => { throw new Error(message); };
   const text = (value, limit = 1000) =>
     typeof value === "string" && value.trim().length > 0 && value.length <= limit;
