@@ -152,6 +152,8 @@ def main():
                     raise ValueError(f"manifest {manifest_key} must match activity {activity_key}")
             for key in ("topic", "version", "mode"):
                 required_text(activity, key)
+            if activity.get("settings", {}).get("timerMode", "untimed") not in ("untimed", "normal", "turbo", "insane"):
+                raise ValueError("unsupported timer mode")
 
             question_ids = set()
             for number, question in enumerate(objects(activity, "questions"), start=1):
