@@ -70,3 +70,13 @@ Preview the proposed questions, answers, marks, difficulty distribution and miss
 Generated activities set `settings.fixedQuestionSet: true`, which the v0.4.13 player honours by bypassing adaptive difficulty sampling. Normal presentation shuffling still applies if enabled. Review and publish through the existing staging-only workflow; generation does not publish or send results.
 
 Verification: `node --test tests/teacher-generator.test.cjs tests/receiver.test.cjs`.
+
+## Multiple-select questions (v0.5.0 staging)
+
+In the question editor, select **Multiple select** in the question type menu. Enter 2–6 distinct options and check at least two correct answers. The JSON uses `"type": "multi_select"` and an `answers` array instead of the single `answer` field. Multiple-select marking is all-or-nothing: all correct options must be selected, with no additional options; order and option shuffling do not affect correctness. An unanswered question cannot be submitted. The preview allows selecting, deselecting and checking answers before exporting.
+
+Changing back to MCQ clears an ambiguous multiple-answer key; reselect a single correct answer. Imported multiple-select JSON, local drafts, library revisions, question-bank review, generation and reviewed publishing all preserve the new type. Single-answer position distributions exclude multi-select questions. CSV/TSV bulk import still creates single-answer MCQs (including true/false).
+
+The player sends selected and correct answer sets as sorted JSON-array strings, so the existing string-equality receiver and reporting schema remain compatible. Reports display the combinations as text (e.g. `["Cell wall","Chloroplast"]`); incorrect combinations are grouped as a whole, not analysed per distractor. This is client-side formative marking, not authenticated or server-authoritative grading. The staging receiver and deployment have not been changed. Only publish these activities to a compatible v0.5.0-or-newer player after review and live staging verification.
+
+Verification: `node --test tests/teacher-multiple-select.test.cjs tests/receiver.test.cjs`.
