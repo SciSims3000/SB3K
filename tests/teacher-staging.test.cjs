@@ -68,3 +68,12 @@ test('private intervention groups contain only eligible projected code identitie
  assert.doesNotMatch(JSON.stringify(v.interventions),/Synthetic Student|Session ID|Received Timestamp/);
  const html=fs.readFileSync('teacher/apps-script/Dashboard.html','utf8');assert.match(html,/Class intervention groups/);assert.match(html,/data-intervention/);
 });
+
+test('private progress compares only projected verified attempts and omits identifying names',()=>{
+ const d=makeRaw(),id=d.submissions[0]['Session ID'],copy=id+'-followup';
+ for(const k of ['submissions','curriculum','responses','receipts','queue'])for(const r of d[k].slice())d[k].push({...r,'Session ID':copy,...(k==='submissions'?{'Received Timestamp':'2026-12-22T00:00:00.000Z'}:{})});
+ const out=setup(d).run(),p=A.select(A.completed(out),{attempts:'latest'}).progress;
+ assert.ok(p.pairCount>0);assert.equal(p.students,1);assert.ok(p.groups.every(g=>g.className==='TEST'&&g.context==='same'&&g.unchanged===1));
+ assert.doesNotMatch(JSON.stringify(p),/Synthetic Student|Session ID/);
+ const html=fs.readFileSync('teacher/apps-script/Dashboard.html','utf8');assert.match(html,/Progress over time/);assert.match(html,/data-progress/);
+});

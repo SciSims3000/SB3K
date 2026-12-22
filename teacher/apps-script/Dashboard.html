@@ -24,6 +24,7 @@ main{max-width:1370px;padding:28px 25px;margin:auto}.intro{display:flex;justify-
 <div class="panels"><section class="panel"><div class="panel-title"><h2>Response timing</h2></div><div id="timing"></div><p class="note">Timeout rates use only validated timed responses. Median times exclude timeouts. Untimed, older or inconsistent records are not included in timing statistics.</p></section>
 <section class="panel"><div class="panel-title"><h2>Performance by difficulty</h2></div><div id="difficulty"></div><p class="note">Teacher-assigned difficulty; marks include timeouts. Different questions and timer limits may affect comparisons.</p></section></div>
 <section class="panel"><div class="panel-title"><div><h2>Class intervention groups</h2><p>Identify students who could benefit from practising the same curriculum concept.</p></div></div><p id="interventionScope" class="note"></p><div class="scroll"><table><thead><tr><th>Class / concept</th><th>Revisit<br>(below 50%)</th><th>Consolidate<br>(50%–below 75%)</th><th>Flagged / assessed</th><th>Limited evidence</th><th></th></tr></thead><tbody id="interventions"></tbody></table></div><p class="note">Students can appear in multiple groups. Assessed means usable evidence for this tag among students with included results, not class enrolment. Missing evidence is not failure. Use these prompts to plan teaching, not label students.</p></section>
+<section class="panel"><div class="panel-title"><div><h2>Progress over time</h2><p>First and latest usable curriculum scores for the same student and class.</p></div></div><p id="progressScope" class="note"></p><div class="scroll"><table><thead><tr><th>Class / concept</th><th>Reported context</th><th>Matched students</th><th>Earlier mean</th><th>Later mean</th><th>Change (pp)</th><th>Higher / same / lower</th><th>Limited evidence</th><th></th></tr></thead><tbody id="progress"></tbody></table></div><p class="note">Uses all verified history matching activity, class and mode filters regardless of the Attempts setting. Each student contributes one pair per concept; means weight students equally. Same reported context means matching activity ID/version, mode, recorded timer and available marks, not necessarily identical questions. Different contexts are separated. Scores and receipt order do not prove mastery or intervention impact.</p></section>
 <section class="panel"><div class="panel-title"><div><h2>Questions to revisit</h2><p>Lowest percentage first. Review incorrect answers and timeouts separately before deciding what to reteach.</p></div></div><div class="scroll"><table><thead><tr><th>Question</th><th>Marks earned</th><th>Other incorrect</th><th>Timeouts</th><th>Median time</th><th>Most common other incorrect answer</th><th></th></tr></thead><tbody id="questions"></tbody></table></div></section>
 <section class="panel"><div class="panel-title"><div><h2>Student results</h2><p>One row per student and class. Select a student to view their revision priorities and included attempts.</p></div><label class="search"><span>Find a student code</span><input id="search" type="search" placeholder="Five-digit code"></label></div><div class="scroll"><table><thead><tr><th>Student code</th><th>Class</th><th>Attempts</th><th>Marks earned</th><th>Last submitted</th><th>Revision focus</th><th></th></tr></thead><tbody id="students"></tbody></table></div><p id="studentCount" class="note"></p></section>
 <section class="roster-panel" id="roster-panel" aria-labelledby="roster-heading">
@@ -88,6 +89,13 @@ function median(values){
   const a=values.slice().sort((a,b)=>a-b),i=Math.floor(a.length/2);
   return !a.length?null:a.length%2?a[i]:(a[i-1]+a[i])/2;
 }
+function validEvidence(c,r){
+  const earned=c['Marks Awarded'],available=c['Marks Available'];
+  return ['Curriculum ID','Curriculum Name'].every(k=>typeof c[k]==='string'&&c[k].trim())&&
+        ['Session ID','Activity ID','Activity Version','Mode','Student ID','Class'].every(k=>String(c[k]??'')===String(r[k]??''))&&
+        Number.isFinite(earned)&&Number.isFinite(available)&&available>0&&earned>=0&&earned<=available&&
+        earned<=Number(r.Score)&&available<=Number(r['Total Marks']);
+}
 // A revision prompt is descriptive, not a prediction of mastery.
 function revisionPlan(rows,model){
   const evidence=[],usable=new Set();
@@ -95,12 +103,7 @@ function revisionPlan(rows,model){
   for(const r of rows){
     const id=session(r);
     for(const c of model.curriculum.get(id)||[]){
-      const earned=c['Marks Awarded'],available=c['Marks Available'];
-      const valid=['Curriculum ID','Curriculum Name'].every(k=>typeof c[k]==='string'&&c[k].trim())&&
-        ['Session ID','Activity ID','Activity Version','Mode','Student ID','Class'].every(k=>String(c[k]??'')===String(r[k]??''))&&
-        Number.isFinite(earned)&&Number.isFinite(available)&&available>0&&earned>=0&&earned<=available&&
-        earned<=Number(r.Score)&&available<=Number(r['Total Marks']);
-      if(!valid){invalidRows++;continue;}
+      if(!validEvidence(c,r)){invalidRows++;continue;}
       evidence.push(c);usable.add(id);
     }
     for(const q of model.responses.get(id)||[]){
@@ -138,8 +141,47 @@ function interventionGroups(students){
   }).sort((a,b)=>a.className.localeCompare(b.className)||b.revisit-a.revisit||b.flagged-a.flagged||a.id.localeCompare(b.id)||a.name.localeCompare(b.name));
   return {groups:result,flaggedStudents:flaggedStudents.size,withoutEvidence,memberCount:result.reduce((n,g)=>n+g.flagged,0)};
 }
+// First and latest valid observations, not a claim of equivalent tests or causal improvement.
+function progressHistory(rows,model){
+  const histories=new Map(),pairs=[],identities=new Set();
+  let undated=0,single=0,tied=0;
+  for(const r of rows){
+    const date=r['Received Timestamp'],ms=typeof date==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(date)?Date.parse(date):NaN;
+    const dated=Number.isFinite(ms)&&new Date(ms).toISOString()===(date.includes('.')?date:date.replace(/Z$/,'.000Z'));
+    for(const c of model.curriculum.get(session(r))||[]){
+      if(!validEvidence(c,r))continue;
+      const key=JSON.stringify([identity(r),c['Curriculum ID'],c['Curriculum Name']]);
+      if(!histories.has(key))histories.set(key,{className:r.Class,code:r['Student ID'],id:c['Curriculum ID'],name:c['Curriculum Name'],observations:[],unknownDate:false});
+      const h=histories.get(key);
+      if(!dated){undated++;h.unknownDate=true;continue;}
+      const earned=c['Marks Awarded'],available=c['Marks Available'];
+      h.observations.push({ms,date,activityId:r['Activity ID'],activity:r['Activity Title'],version:r['Activity Version']||'',mode:r.Mode,timer:r['Timer Mode']||'',earned,available,percent:pct(earned,available)});
+    }
+  }
+  let unorderable=0;
+  for(const h of histories.values()){
+    // If a valid observation is undated, do not claim the remaining endpoints are first/latest.
+    if(h.unknownDate){unorderable++;continue;}
+    const obs=h.observations.sort((a,b)=>a.ms-b.ms);
+    if(obs.length<2){single++;continue;}
+    const first=obs[0],last=obs.at(-1);
+    if(first.ms===obs[1].ms||last.ms===obs.at(-2).ms){tied++;continue;}
+    const context=['activityId','version','mode','timer','available'].every(k=>first[k]===last[k])?'same':'different';
+    const difference=last.percent-first.percent,delta=Math.abs(difference)<1e-9?0:difference;
+    pairs.push({className:h.className,code:h.code,id:h.id,name:h.name,first,last,context,delta,observations:obs.length,limited:first.available<3||last.available<3});
+    identities.add(JSON.stringify([h.className,h.code]));
+  }
+  const mean=(g,fn)=>g.reduce((n,p)=>n+fn(p),0)/g.length;
+  const groups=[...group(pairs,p=>JSON.stringify([p.className,p.id,p.name,p.context])).values()].map(g=>({
+    className:g[0].className,id:g[0].id,name:g[0].name,context:g[0].context,n:g.length,first:mean(g,p=>p.first.percent),last:mean(g,p=>p.last.percent),delta:mean(g,p=>p.delta),
+    higher:g.filter(p=>p.delta>0).length,lower:g.filter(p=>p.delta<0).length,unchanged:g.filter(p=>p.delta===0).length,limited:g.filter(p=>p.limited).length,
+    members:g.sort((a,b)=>a.delta-b.delta||a.code.localeCompare(b.code))
+  })).sort((a,b)=>a.className.localeCompare(b.className)||a.name.localeCompare(b.name)||a.id.localeCompare(b.id)||b.context.localeCompare(a.context));
+  return {groups,pairCount:pairs.length,students:identities.size,single,tied,undated,unorderable};
+}
 function select(model,filters){
-  let rows=model.accepted.filter(r=>(!filters.className||r.Class===filters.className)&&(!filters.activity||activityKey(r)===filters.activity)&&(!filters.mode||r.Mode===filters.mode));
+  const history=model.accepted.filter(r=>(!filters.className||r.Class===filters.className)&&(!filters.activity||activityKey(r)===filters.activity)&&(!filters.mode||r.Mode===filters.mode));
+  let rows=history.slice();
   if(filters.attempts!=='all'){
     rows=[...group(rows,r=>JSON.stringify([identity(r),activityKey(r),r.Mode])).values()].map(g=>g.slice().sort(chronological).at(-1));
   }
@@ -163,7 +205,7 @@ function select(model,filters){
     const g=q.filter(r=>difficulty(r)===level);return {level,n:g.length,...aggregate(g),...timedStats(g)};
   }).filter(d=>d.n);
   const students=[...group(rows,identity).entries()].map(([key,g])=>({key,name:g[0]['Student ID'],className:g[0].Class,id:g[0]['Student ID'],attempts:g.length,latest:g[0]['Received Timestamp'],rows:g,revision:revisionPlan(g,model),...aggregate(g,'Score','Total Marks')})).sort((a,b)=>a.name.localeCompare(b.name)||a.className.localeCompare(b.className));
-  return {rows,concepts,classes,questions,students,interventions:interventionGroups(students),timing:timedStats(q),timingByMode,difficulties,studentCount:students.length,attemptCount:rows.length,...aggregate(rows,'Score','Total Marks')};
+  return {rows,concepts,classes,questions,students,interventions:interventionGroups(students),progress:progressHistory(history,model),timing:timedStats(q),timingByMode,difficulties,studentCount:students.length,attemptCount:rows.length,...aggregate(rows,'Score','Total Marks')};
 }
 function csv(rows){
   const fields=['Session ID','Received Timestamp','Activity ID','Activity Title','Activity Version','Mode','Student ID','Class','Score','Total Marks','Percentage'];
@@ -284,7 +326,7 @@ function render(){
  $('timing').innerHTML='<p><b>'+t.timedCount+'</b> validated timed responses · '+t.unrecorded+' without validated timing</p>'+ (t.timedCount?'<p><b>'+t.timeouts+'</b> timeouts ('+percentage(t.timeoutRate)+')</p>':empty('No validated timed responses.'))+view.timingByMode.map(m=>bar(m.mode[0].toUpperCase()+m.mode.slice(1)+' ('+m.limit+' s)',m.timeoutRate,m.timeouts+'/'+m.timedCount+' timeouts · median '+seconds(m.medianMs)+' ('+m.submittedTimed+' submitted)'+(m.unrecorded?' · '+m.unrecorded+' unvalidated':''))).join('');
  $('difficulty').innerHTML=view.difficulties.length?view.difficulties.map(d=>bar(d.level[0].toUpperCase()+d.level.slice(1),d.percent,d.earned+'/'+d.available+' marks · '+d.n+' responses · '+(d.timedCount?d.timeouts+'/'+d.timedCount+' timed out':'no validated timing'))).join(''):empty('No responses in this selection.');
  $('questions').innerHTML=view.questions.length?view.questions.map((q,i)=>'<tr><td>'+esc(q.question)+'<small>'+esc(q.activity)+' · '+esc(q.id)+'</small></td><td><strong>'+percentage(q.percent)+'</strong><small>'+q.earned+'/'+q.available+' marks</small></td><td>'+q.otherWrong+' / '+q.n+'</td><td>'+(q.timedCount?q.timeouts+' / '+q.timedCount:'—')+'</td><td>'+seconds(q.medianMs)+'<small>'+q.submittedTimed+' timed submissions; mixed limits possible</small></td><td>'+ (q.answers[0]?esc(q.answers[0].answer)+'<small>'+q.answers[0].count+' responses</small>':'—')+'</td><td><button class="textbtn" data-question="'+i+'">Inspect</button></td></tr>').join(''):'<tr><td colspan="7">'+empty('No questions match these filters.')+'</td></tr>';
- renderInterventions();$('export').disabled=!view.rows.length;renderStudents();
+ renderInterventions();renderProgress();$('export').disabled=!view.rows.length;renderStudents();
 }
 const focusLabel=c=>c.priority==='review'?'Revisit':'Consolidate';
 function revisionSummary(p){
@@ -295,13 +337,13 @@ function revisionSummary(p){
 function tagHandoff(tagIds){
  return tagIds.length?'<div class="detail-item"><h3>Targeted revision quiz</h3><p>Copy only these curriculum tag IDs. In the quiz editor, open a suitable question bank, choose Generate quiz from bank and paste into Revision targets. Confirm matching tag names before generating.</p><label for="revision-tags">Curriculum tag IDs only</label><textarea id="revision-tags" readonly rows="2" style="box-sizing:border-box;width:100%;font:inherit;margin-top:6px" spellcheck="false">'+esc(JSON.stringify(tagIds))+'</textarea><p class="note">No student code, class, scores or attempt IDs are included. Nothing is transferred automatically.</p></div>':'';
 }
-function revisionHtml(p){
+function revisionHtml(p,progress=''){
  const evidence=p.coveredAttempts+' of '+p.attemptCount+' included attempts have usable curriculum marks.'+(p.invalidRows?' '+p.invalidRows+' invalid curriculum rows excluded from recommendations.':'');
  const items=p.focus.map(c=>'<div class="detail-item"><h3>'+esc(focusLabel(c)+': '+c.name)+'</h3>'+bar(c.id,c.percent,c.earned+'/'+c.available+' marks · '+c.attempts+' included '+(c.attempts===1?'attempt':'attempts')+(c.limited?' · limited evidence':''))+'<p>'+ (c.priority==='review'?'Review the key ideas with a worked example, then practise a few new questions with this tag.':'Use retrieval practice and explain the reasoning; then try new questions with this tag.')+'</p></div>').join('');
  const tagIds=[...new Set(p.focus.map(c=>c.id))];
  const handoff=tagHandoff(tagIds);
  const timeNote=p.timeouts?'<p class="note">'+p.timeouts+' recorded timeouts across '+p.timedCount+' validated timed responses in these attempts. Try untimed practice before interpreting weak scores; timeouts are not attributed to individual tags here.</p>':'';
- return '<section aria-label="Suggested revision plan"><h3>Suggested revision plan</h3><p>'+esc(evidence)+'</p><p class="note">Up to three lowest-scoring tagged areas: revisit below 50%; consolidate from 50% to below 75%. Limited evidence means fewer than two attempts or fewer than three available marks. These are review prompts, not mastery judgements.</p>'+ (items||empty(p.concepts.length?'No tagged areas below 75%. Continue spaced practice; untested concepts may still need review.':'No usable curriculum evidence. Complete a tagged activity before planning targeted revision.'))+(p.flagged>p.focus.length?'<details><summary>'+(p.flagged-p.focus.length)+' additional flagged areas</summary>'+p.concepts.filter(c=>c.priority!=='maintain').slice(p.focus.length).map(c=>bar(focusLabel(c)+': '+c.name,c.percent,c.id+' · '+c.earned+'/'+c.available+' marks · '+c.attempts+' attempts'+(c.limited?' · limited evidence':''))).join('')+'</details>':'')+timeNote+handoff+'</section><h3>Included attempts</h3>';
+ return '<section aria-label="Suggested revision plan"><h3>Suggested revision plan</h3><p>'+esc(evidence)+'</p><p class="note">Up to three lowest-scoring tagged areas: revisit below 50%; consolidate from 50% to below 75%. Limited evidence means fewer than two attempts or fewer than three available marks. These are review prompts, not mastery judgements.</p>'+ (items||empty(p.concepts.length?'No tagged areas below 75%. Continue spaced practice; untested concepts may still need review.':'No usable curriculum evidence. Complete a tagged activity before planning targeted revision.'))+(p.flagged>p.focus.length?'<details><summary>'+(p.flagged-p.focus.length)+' additional flagged areas</summary>'+p.concepts.filter(c=>c.priority!=='maintain').slice(p.focus.length).map(c=>bar(focusLabel(c)+': '+c.name,c.percent,c.id+' · '+c.earned+'/'+c.available+' marks · '+c.attempts+' attempts'+(c.limited?' · limited evidence':''))).join('')+'</details>':'')+timeNote+handoff+'</section>'+progress+'<h3>Included attempts</h3>';
 }
 function renderInterventions(){
  const i=view.interventions;
@@ -315,15 +357,35 @@ function interventionHtml(g){
  };
  return '<p>'+esc(g.id)+' · '+g.flagged+' flagged of '+g.assessed+' students with usable tag evidence; '+g.unassessed+' students with results but no usable evidence for this concept.</p>'+table('review','Revisit','Review the key idea with a worked example, then check understanding using new questions.')+table('consolidate','Consolidate','Use retrieval practice and ask students to explain their reasoning.')+'<p class="note">Limited evidence: fewer than two attempts or fewer than three available marks. Time pressure may affect marks; use untimed follow-up before drawing conclusions. Membership is a teaching suggestion, not a permanent ability group.</p>'+tagHandoff([g.id]);
 }
+const precisePct=v=>v.toFixed(1)+'%';
+const pp=v=>(Math.abs(v)<0.05?'0.0':(v>0?'+':'')+v.toFixed(1))+' pp';
+const contextLabel=c=>c==='same'?'Same reported context':'Different reported context';
+function renderProgress(){
+ const p=view.progress;
+ $('progressScope').textContent=p.pairCount+' paired student–concept results · '+p.students+' distinct student/class identities · '+p.single+' single-observation histories · '+(p.tied+p.unorderable)+' histories excluded for unclear receipt order.';
+ $('progress').innerHTML=p.groups.length?p.groups.map((g,n)=>'<tr><td><b>'+esc(g.className)+'</b> · '+esc(g.name)+'<small>'+esc(g.id)+'</small></td><td>'+contextLabel(g.context)+'</td><td>'+g.n+'</td><td>'+precisePct(g.first)+'</td><td>'+precisePct(g.last)+'</td><td><b>'+pp(g.delta)+'</b></td><td>'+g.higher+' / '+g.unchanged+' / '+g.lower+'</td><td>'+g.limited+'</td><td><button class="textbtn" data-progress="'+n+'">Inspect pairs</button></td></tr>').join(''):'<tr><td colspan="9">'+empty('No comparable ordered pairs in the selected history.')+'</td></tr>';
+}
+function endpoint(o){
+ return '<b>'+precisePct(o.percent)+'</b><small>'+o.earned+'/'+o.available+' marks · '+esc(when(o.date))+'</small><small>'+esc(o.activity||o.activityId)+' · '+esc(o.version||'unspecified version')+' · '+esc(o.mode||'unspecified mode')+' · '+esc(o.timer||'timer not recorded')+'</small>';
+}
+function progressHtml(g){
+ const rows=g.members.map(m=>'<tr><td>'+esc(m.code)+'</td><td>'+endpoint(m.first)+'</td><td>'+endpoint(m.last)+'</td><td><b>'+pp(m.delta)+'</b><small>'+m.observations+' observations'+(m.limited?' · limited evidence':'')+'</small></td></tr>').join('');
+ return '<p>'+esc(g.id)+' · '+contextLabel(g.context)+' · '+g.n+' matched students. '+precisePct(g.first)+' to '+precisePct(g.last)+' (mean '+pp(g.delta)+').</p><div class="scroll"><table><thead><tr><th>Student code</th><th>Earlier</th><th>Later</th><th>Change</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="note">Limited evidence: fewer than three available marks at either endpoint. Dates refer to receipt order. Repeated questions, changed difficulty and time pressure can affect scores; a rise does not demonstrate intervention impact.</p>';
+}
+function studentProgress(s){
+ const history=view.progress.groups.filter(g=>g.className===s.className).flatMap(g=>g.members.filter(m=>m.code===s.id));
+ return '<h3>Progress over time</h3><p class="note">All matching verified history, regardless of Attempts setting. Scores are descriptive, not equivalent-test gains.</p>'+(history.length?'<div class="scroll"><table><thead><tr><th>Concept</th><th>Earlier</th><th>Later</th><th>Change</th></tr></thead><tbody>'+history.map(m=>'<tr><td>'+esc(m.name)+'<small>'+esc(m.id)+' · '+contextLabel(m.context)+'</small></td><td>'+endpoint(m.first)+'</td><td>'+endpoint(m.last)+'</td><td>'+pp(m.delta)+'<small>'+m.observations+' observations'+(m.limited?' · limited evidence':'')+'</small></td></tr>').join('')+'</tbody></table></div>':empty('No ordered pair of usable scores for this student in the selected history.'));
+}
 function renderStudents(){
  const term=$('search').value.trim().toLowerCase(),list=view.students.filter(s=>(s.id+' '+s.className).toLowerCase().includes(term));
  $('students').innerHTML=list.length?list.map(s=>'<tr><td><b>'+esc(s.id)+'</b></td><td>'+esc(s.className)+'</td><td>'+s.attempts+'</td><td><strong>'+percentage(s.percent)+'</strong><small>'+s.earned+'/'+s.available+' marks</small></td><td>'+esc(when(s.latest))+'</td><td>'+revisionSummary(s.revision)+'</td><td><button class="textbtn" data-student="'+view.students.indexOf(s)+'">Revision &amp; attempts</button></td></tr>').join(''):'<tr><td colspan="7">'+empty('No students match this selection.')+'</td></tr>';
  $('studentCount').textContent=list.length+' of '+view.students.length+' students shown. Search affects only this table; CSV uses the report filters.';
 }
 function show(title,html){$('detailTitle').textContent=title;$('detailBody').innerHTML=html;$('detail').showModal();}
+$('progress').addEventListener('click',ev=>{const b=ev.target.closest('[data-progress]');if(!b)return;const g=view.progress.groups[Number(b.dataset.progress)];if(g)show(g.className+' · '+g.name,progressHtml(g));});
 $('interventions').addEventListener('click',ev=>{const b=ev.target.closest('[data-intervention]');if(!b)return;const g=view.interventions.groups[Number(b.dataset.intervention)];if(g)show(g.className+' · '+g.name,interventionHtml(g));});
 $('questions').addEventListener('click',ev=>{const b=ev.target.closest('[data-question]');if(!b)return;const q=view.questions[Number(b.dataset.question)];show(q.question,'<p>'+esc(q.activity)+' · '+q.n+' responses · '+percentage(q.percent)+' marks earned</p><div class="detail-item"><h3>Correct answer</h3><p>'+esc(q.correctAnswer)+'</p></div><p>'+q.timeouts+' recorded timeouts · '+q.unrecorded+' without validated timing · median '+seconds(q.medianMs)+' (submitted timed answers, mixed limits possible)</p><h3>Other incorrect responses</h3>'+(q.answers.length?q.answers.map(a=>bar(a.answer,100*a.count/q.n,a.count+' of '+q.n+' responses')).join(''):empty('No other incorrect responses.')));});
-$('students').addEventListener('click',ev=>{const b=ev.target.closest('[data-student]');if(!b)return;const s=view.students[Number(b.dataset.student)];show(s.name+' · '+s.className,revisionHtml(s.revision)+s.rows.map(r=>'<div class="detail-item"><h3>'+esc(r['Activity Title'])+' · '+percentage(A.pct(r.Score,r['Total Marks']))+'</h3><p>'+esc(when(r['Received Timestamp']))+' · '+esc(r.Mode)+' · '+r.Score+'/'+r['Total Marks']+' marks</p><details><summary>Curriculum breakdown and incorrect responses</summary>'+ (model.curriculum.get(A.session(r))||[]).map(c=>bar(c['Curriculum Name'],A.pct(c['Marks Awarded'],c['Marks Available']),c['Marks Awarded']+'/'+c['Marks Available']+' marks')).join('')+ (model.responses.get(A.session(r))||[]).filter(q=>q['Correct?']==='No').map(q=>'<div class="detail-item"><b>'+esc(q['Question Text'])+'</b><p>'+(A.timing(q,r['Timer Mode'])?.timeout?'Timed out':'Selected: '+esc(q['Selected Answer']))+'<br>Correct: '+esc(q['Correct Answer'])+'</p></div>').join('')+'</details></div>').join(''));});
+$('students').addEventListener('click',ev=>{const b=ev.target.closest('[data-student]');if(!b)return;const s=view.students[Number(b.dataset.student)];show(s.name+' · '+s.className,revisionHtml(s.revision,studentProgress(s))+s.rows.map(r=>'<div class="detail-item"><h3>'+esc(r['Activity Title'])+' · '+percentage(A.pct(r.Score,r['Total Marks']))+'</h3><p>'+esc(when(r['Received Timestamp']))+' · '+esc(r.Mode)+' · '+r.Score+'/'+r['Total Marks']+' marks</p><details><summary>Curriculum breakdown and incorrect responses</summary>'+ (model.curriculum.get(A.session(r))||[]).map(c=>bar(c['Curriculum Name'],A.pct(c['Marks Awarded'],c['Marks Available']),c['Marks Awarded']+'/'+c['Marks Available']+' marks')).join('')+ (model.responses.get(A.session(r))||[]).filter(q=>q['Correct?']==='No').map(q=>'<div class="detail-item"><b>'+esc(q['Question Text'])+'</b><p>'+(A.timing(q,r['Timer Mode'])?.timeout?'Timed out':'Selected: '+esc(q['Selected Answer']))+'<br>Correct: '+esc(q['Correct Answer'])+'</p></div>').join('')+'</details></div>').join(''));});
 $('close').addEventListener('click',()=>$('detail').close());
 for(const id of ['activity','class','mode','attempts'])$(id).addEventListener('change',render);
 $('search').addEventListener('input',renderStudents);
