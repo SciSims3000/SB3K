@@ -1,6 +1,6 @@
 // Stabilisation branch: no production receiver or credential is bundled.
 const RESULTS_ENDPOINT = window.SB3K_STAGING_CONFIG?.resultsEndpoint || "";
-const PLATFORM_VERSION = "0.5.2";
+const PLATFORM_VERSION = "0.5.3";
 const IDENTITY_PROTOCOL = "five-digit-v1";
 const validCode = value => typeof value === "string" && /^[0-9]{5}$/.test(value);
 const validClass = value => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9 ._&+\/-]{0,39}$/.test(value) && /[A-Za-z]/.test(value) && value === value.trim();
@@ -20,6 +20,36 @@ let activityQuestions = [];
 
 let currentQuestionIndex = 0;
 let selectedAnswer = null;
+const TIMER_MODES = Object.freeze({untimed:0,normal:30,turbo:15,insane:5});
+let questionDeadline = null;
+let questionTimer = null;
+let timerGeneration = 0;
+function timerMode(){return activity?.settings?.timerMode??"untimed"}
+function timerLimit(){return TIMER_MODES[timerMode()]??0}
+function stopQuestionTimer(){
+    timerGeneration++;
+    if(questionTimer!==null)window.clearTimeout(questionTimer);
+    questionTimer=null;
+    document.getElementById("questionTimer").classList.add("hidden");
+}
+function armQuestionTimer(){
+    stopQuestionTimer();
+    const limit=timerLimit();
+    if(!limit||studentResponses[currentQuestionIndex])return;
+    if(!Number.isFinite(questionDeadline))questionDeadline=Date.now()+limit*1000;
+    saveSession();
+    const generation=timerGeneration,index=currentQuestionIndex,id=sessionId;
+    const el=document.getElementById("questionTimer");el.classList.remove("hidden");
+    function tick(){
+        if(generation!==timerGeneration||index!==currentQuestionIndex||id!==sessionId||studentResponses[index])return;
+        const remaining=questionDeadline-Date.now(), seconds=Math.max(0,Math.ceil(remaining/1000));
+        el.textContent="Time remaining: "+seconds+" s";
+        el.setAttribute("data-urgent",String(seconds<=Math.min(5,limit/3)));
+        if(remaining<=0){questionTimer=null;submitAnswer();return}
+        questionTimer=window.setTimeout(tick,Math.min(250,remaining));
+    }
+    tick();
+}
 let score = 0;
 
 let sessionId = "";
@@ -103,6 +133,7 @@ async function loadActivity() {
         if (data.activityId !== entry.id) {
             throw new Error("Activity ID does not match the manifest.");
         }
+        if(data.settings?.timerMode!==undefined&&!Object.prototype.hasOwnProperty.call(TIMER_MODES,data.settings.timerMode))throw Error("Unsupported timer mode");
         checkQuestionTypes(data);
         activity = assignedClass ? { ...data, mode: "homework" } : data;
         renderActivityHeading();
@@ -180,7 +211,8 @@ function renderActivityHeading() {
     document.getElementById("activityTitle").textContent = activity.title;
     document.getElementById("activityInfo").textContent =
         activity.subject + " • " + activity.yearLevel + " • " + activity.topic +
-        (assignedClass ? " • Homework • " + assignedClass : "");
+        (assignedClass ? " • Homework • " + assignedClass : "") + (timerLimit() ? " • "+timerMode()[0].toUpperCase()+timerMode().slice(1)+" • "+timerLimit()+" s per question" : "");
+    document.getElementById("timerInstructions").textContent=timerLimit()?"Each question has "+timerLimit()+" seconds. Time continues if you leave or refresh the page. Unsubmitted answers earn zero marks.":"Untimed activity.";
 }
 
 /* ===== EVENT LISTENERS ===== */
@@ -349,6 +381,7 @@ function saveSession() {
             activityQuestions,
             currentQuestionIndex,
             selectedAnswer,
+            questionDeadline,
             score,
             sessionId,
             sessionStartedAt,
@@ -407,6 +440,7 @@ function restoreSession(persistentKey) {
         score, sessionId, sessionStartedAt, sessionCompletedAt,
         studentResponses, finalResultPacket, submissionConfirmed
     } = saved);
+    questionDeadline = Number.isFinite(saved.questionDeadline) ? saved.questionDeadline : null;
     submissionReportingPending = saved.submissionReportingPending === true;
     homeworkKey = saved.homeworkKey ?? persistentKey;
     revisionDifficulty = saved.revisionDifficulty ?? "standard";
@@ -424,7 +458,7 @@ function restoreSession(persistentKey) {
 
     const savedAnswer = selectedAnswer;
     document.getElementById("questionArea").classList.remove("hidden");
-    showQuestion(currentQuestionIndex);
+    showQuestion(currentQuestionIndex,true);
     document.querySelectorAll(".answer-button").forEach(button => {
         if (Array.isArray(savedAnswer) ? savedAnswer.includes(button.textContent) : button.textContent === savedAnswer) button.click();
     });
@@ -435,13 +469,14 @@ function restoreSession(persistentKey) {
         saveSession();
     }
     const response = studentResponses[currentQuestionIndex];
-    if (response) renderAnswerFeedback(activityQuestions[currentQuestionIndex], response.isCorrect);
+    if (response) renderAnswerFeedback(activityQuestions[currentQuestionIndex], response.isCorrect);else armQuestionTimer();
     return true;
 }
 
 /* ===== QUIZ SETUP ===== */
 
 function resetQuizState() {
+    stopQuestionTimer();questionDeadline=null;
     currentQuestionIndex = 0;
     selectedAnswer = null;
     score = 0;
@@ -662,7 +697,9 @@ function checkQuestionTypes(data) {
 }
 
 
-function showQuestion(index) {
+function showQuestion(index,resuming=false) {
+    stopQuestionTimer();
+    if(!resuming)questionDeadline=null;
     selectedAnswer = null;
 
     const question =
@@ -854,6 +891,7 @@ function showQuestion(index) {
     answerArea.appendChild(
         feedbackBox
     );
+    if(!resuming)armQuestionTimer();
 }
 
 function submitAnswer() {
@@ -868,8 +906,11 @@ function submitAnswer() {
         );
 
     if (studentResponses[currentQuestionIndex]) return;
+    const limit=timerLimit(), now=Date.now();
+    const timedOut=limit>0&&Number.isFinite(questionDeadline)&&now>=questionDeadline;
+    const responseTimeMs=limit>0?Math.max(0,Math.min(limit*1000, Math.round(now-(questionDeadline-limit*1000)))):undefined;
 
-    if (!selectedAnswer || (isShort(question) && !validShortText(selectedAnswer)) || (isNumber(question) && parseNumberAnswer(selectedAnswer)===null) || (isMulti(question) && (!Array.isArray(selectedAnswer) || !selectedAnswer.length || new Set(selectedAnswer).size !== selectedAnswer.length || selectedAnswer.some(a=>!question.options.includes(a))))) {
+    if (!timedOut && (!selectedAnswer || (isShort(question) && !validShortText(selectedAnswer)) || (isNumber(question) && parseNumberAnswer(selectedAnswer)===null) || (isMulti(question) && (!Array.isArray(selectedAnswer) || !selectedAnswer.length || new Set(selectedAnswer).size !== selectedAnswer.length || selectedAnswer.some(a=>!question.options.includes(a)))))) {
         feedbackBox.textContent =
             isNumber(question) ? "Please enter a valid number without units (up to 15 significant digits)." : isShort(question) ? "Please enter an answer of 1–200 characters." : "Please select an answer before submitting.";
 
@@ -883,9 +924,11 @@ function submitAnswer() {
         return;
     }
 
-    const submitted = isNumber(question) ? JSON.stringify([parseNumberAnswer(selectedAnswer)]) : isShort(question) ? answerSet([normalizeShort(selectedAnswer)]) : isMulti(question) ? answerSet(selectedAnswer) : selectedAnswer;
+    stopQuestionTimer();
+    if(timedOut){selectedAnswer=null;document.querySelectorAll(".answer-button").forEach(b=>{b.classList.remove("selected");b.setAttribute("aria-pressed","false")})}
+    const submitted = timedOut ? "[Time expired]" : isNumber(question) ? JSON.stringify([parseNumberAnswer(selectedAnswer)]) : isShort(question) ? answerSet([normalizeShort(selectedAnswer)]) : isMulti(question) ? answerSet(selectedAnswer) : selectedAnswer;
     const expected = isNumber(question) ? JSON.stringify([question.answer,question.tolerance]) : isShort(question) ? answerSet(question.answers.map(normalizeShort)) : isMulti(question) ? answerSet(question.answers) : question.answer;
-    const isCorrect = isNumber(question) ? decimalWithin(parseNumberAnswer(selectedAnswer),question.answer,question.tolerance) : isShort(question) ? question.answers.map(normalizeShort).includes(normalizeShort(selectedAnswer)) : submitted === expected;
+    const isCorrect = timedOut ? false : isNumber(question) ? decimalWithin(parseNumberAnswer(selectedAnswer),question.answer,question.tolerance) : isShort(question) ? question.answers.map(normalizeShort).includes(normalizeShort(selectedAnswer)) : submitted === expected;
 
     const marksAwarded =
         isCorrect
@@ -906,6 +949,7 @@ function submitAnswer() {
 
         difficulty: question.difficulty,
         ...(isTyped(question) ? {questionType:question.type} : {}),
+        ...(limit ? {timeLimitSeconds:limit,responseTimeMs,timedOut} : {}),
 
         questionId:
             question.id,
@@ -937,6 +981,8 @@ function submitAnswer() {
 }
 
 function renderAnswerFeedback(question, isCorrect) {
+    stopQuestionTimer();
+    const timedOut=studentResponses[currentQuestionIndex]?.timedOut===true;
     const feedbackBox = document.getElementById("feedbackBox");
     const submitButton = document.getElementById("submitAnswerButton");
     if (isTyped(question)) document.getElementById("shortAnswerInput").disabled = true;
@@ -1007,10 +1053,9 @@ function renderAnswerFeedback(question, isCorrect) {
                 ? "Preparing Results..."
                 : "Loading Next Question...";
 
-        window.setTimeout(
-            nextQuestion,
-            250
-        );
+        if(timedOut){feedbackBox.textContent="Time expired.";feedbackBox.className="feedback-box warning";feedbackBox.classList.remove("hidden")}
+        const index=currentQuestionIndex,id=sessionId;
+        window.setTimeout(()=>{if(index===currentQuestionIndex&&id===sessionId)nextQuestion()},timedOut?750:250);
 
         return;
     }
@@ -1031,8 +1076,7 @@ function renderAnswerFeedback(question, isCorrect) {
         feedbackBox.className =
             "feedback-box correct";
     } else {
-        let feedbackHtml =
-            "<strong>Not quite.</strong>";
+        let feedbackHtml = timedOut ? "<strong>Time expired.</strong>" : "<strong>Not quite.</strong>";
 
         if (showCorrectAnswers) {
             feedbackHtml +=
@@ -1081,6 +1125,8 @@ function renderAnswerFeedback(question, isCorrect) {
 }
 
 function nextQuestion() {
+    if(!studentResponses[currentQuestionIndex])return;
+    stopQuestionTimer();questionDeadline=null;
     currentQuestionIndex++;
 
     if (
@@ -1101,6 +1147,10 @@ function nextQuestion() {
 /* ===== RESULTS ===== */
 
 function showResults() {
+    stopQuestionTimer();questionDeadline=null;
+    const summary=document.getElementById("timerSummary");
+    summary.textContent=timerLimit()?"Timed mode: "+timerMode()+" • "+studentResponses.filter(r=>r.timedOut).length+" timed out":"";
+    summary.classList.toggle("hidden",!timerLimit());
     if (!finalResultPacket) recordRevisionExposure();
     sessionCompletedAt ||= new Date().toISOString();
 
@@ -1332,6 +1382,7 @@ async function submitResultPacket(packet) {
             throw new Error("Receiver does not yet support short answers");
         }
         if (packet.responses.some(r=>r.questionType==="number") && health.numericAnswerProtocol !== 1) throw new Error("Receiver does not yet support numerical answers");
+        if (packet.activity.timerMode && health.timedAnswerProtocol !== 1) throw new Error("Receiver does not yet support timed responses");
         const response = await fetch(RESULTS_ENDPOINT, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -1469,7 +1520,8 @@ function buildResultPacket({
                 activity.version,
 
             mode:
-                activity.mode
+                activity.mode,
+            ...(timerLimit()?{timerMode:timerMode()}: {})
         },
 
         student: {
