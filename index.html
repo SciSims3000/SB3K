@@ -20,6 +20,11 @@
         rel="stylesheet"
         href="style.css"
     >
+<style>
+    .question-timer{font-size:1.1rem;font-weight:700;text-align:right;color:#126253;margin:0.5rem 0}
+    .question-timer[data-urgent="true"]{color:#a52525}
+    .question-timer.hidden{display:none}
+    </style>
 </head>
 
 <body>
@@ -88,6 +93,7 @@
             </select>
         </div>
 
+        <p id="timerInstructions" class="entry-help"></p>
         <button id="startButton">
             Start Activity
         </button>
@@ -117,6 +123,7 @@
             </div>
         </div>
 
+        <div id="questionTimer" class="question-timer hidden" role="timer" aria-live="off"></div>
         <h2 id="questionText"></h2>
         <figure id="questionStimulus"></figure>
 
@@ -135,6 +142,7 @@
         </p>
 
         <h2>Activity Complete</h2>
+        <p id="timerSummary" class="hidden"></p>
 
         <p
             id="resultsGreeting"
@@ -240,7 +248,7 @@
 
     <div class="footer-text">
         <strong>
-            StudyBuddy 3000 Prototype v0.5.2
+            StudyBuddy 3000 Prototype v0.5.3
         </strong>
 
         <span>
@@ -249,8 +257,8 @@
     </div>
 </footer>
 
-<script src="staging-config.js?v=0.5.2"></script>
-<script src="script.js?v=0.5.2"></script>
+<script src="staging-config.js?v=0.5.3"></script>
+<script src="script.js?v=0.5.3"></script>
 
 </body>
 </html>
