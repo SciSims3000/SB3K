@@ -102,3 +102,13 @@ Numerical questions work in imported JSON, drafts, local library, generation and
 Results encode the numerical response as `[value]` and the key as `[expected,tolerance]` in existing answer text columns; the receiver validates the canonical numeric arrays and mark consistency. Receiver v0.3.18 advertises `numericAnswerProtocol: 1`; the player does not POST numerical responses to an older receiver and retains results for retry. Marking is still client-side formative assessment; the receiver checks consistency, not authenticity. Real data and production use remain gated.
 
 Verification: `node --test tests/teacher-numerical.test.cjs tests/receiver.test.cjs`.
+
+## Timed challenge modes (v0.5.3 staging)
+
+In activity settings choose **Question timing**: Untimed (default), Normal (30 s), Turbo (15 s) or Insane (5 s). The teacher controls the fixed mode through optional `settings.timerMode` (untimed/normal/turbo/insane); missing settings preserve the old untimed behaviour. Quiz generation copies the bank's chosen setting. Use untimed copies for students needing more time. The countdown starts when the question is displayed, continues across tab changes and browser recovery, and stops while feedback is shown. Each new question receives a fresh full interval; refreshing the current question does not restore time. A submission on or after the deadline earns zero regardless of unsubmitted selections. After expiry the learner sees a timeout notice; the usual feedback settings still determine whether correct answers or explanations are shown.
+
+Timed responses record the mode at activity level and each question's time limit, elapsed milliseconds and timeout flag. A timeout uses the response marker `[Time expired]` and is included in scored-question and incorrect totals so curriculum denominators remain intact. It is not a conceptual misconception by itself. The receiver v0.3.19 adds Timer Mode and Timed Out Questions to Submissions, and Time Limit (Seconds), Response Time (Milliseconds) and Timed Out? to Question Responses. Existing headers are retained; untimed/legacy rows leave the new columns blank. The existing teacher dashboard still shows its original aggregate measures, not timing analytics; the timing fields are available in the results sheets after the receiver is updated. Timed packets require `timedAnswerProtocol: 1`; unsupported receivers are not posted to and results are retained locally for retry.
+
+This is a formative challenge, not an invigilated or tamper-proof timer. Client clocks and packet data are not independent verification, and the timer is not an accessibility accommodation. Test on actual school-managed devices before real use.
+
+Verification: `node --test tests/teacher-timer.test.cjs tests/receiver.test.cjs`.
