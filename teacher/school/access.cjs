@@ -1,6 +1,8 @@
 'use strict';
 // School-wide authorisation reference. Server-only. No deployment or real records.
+const crypto=require('node:crypto'),S=require('../scheduler/scheduler.js'),R=require('../scheduler/retrieval.js'),{activity,calendar}=require('./questions.cjs'),{parseBank,template}=require('./bank-import.cjs');
 const clone=x=>JSON.parse(JSON.stringify(x));
+const shuffle=xs=>{const a=[...xs];for(let i=a.length-1;i>0;i--){const j=crypto.randomInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
 const deny=()=>{throw Error('Access denied.');};
 const invalid=m=>{throw Error(m);};
 const day=x=>typeof x==='string'&&/^20\d\d-\d\d-\d\d$/.test(x)&&Number.isFinite(Date.parse(x+'T00:00:00Z'))&&new Date(x+'T00:00:00Z').toISOString().slice(0,10)===x;
@@ -66,17 +68,69 @@ class SchoolAccess{
   const classes=this.#classes(a);return clone({kind:'staff',classes,admin:this.#grants(a).some(g=>g.role==='admin')});
  }
  library(session){const a=this.#account(session),sub=new Set(this.#classes(a).map(c=>c.subject));if(a.kind!=='staff'||!sub.size)deny();return clone(this.#state.banks.filter(b=>sub.has(b.subject)));}
- release(session,{classId,bankId,version,section,date,expected}){
+ teacherWorkspace(session){
+  const a=this.#account(session),classes=this.#classes(a);if(!classes.length)deny();
+  return clone({date:this.#date(),classes:classes.map(c=>({...c,plan:this.#state.plans.find(p=>p.classId===c.id)||{classId:c.id,revision:0,rows:[]},report:this.report(session,c.id)})),banks:this.library(session).map(b=>{const x=activity(b);return {id:b.id,subject:b.subject,version:b.version,title:x.title,questions:x.questions.length,sections:[...S.catalog([x]).get(b.id).topics].map(([id,name])=>({id,name})),owner:b.owner||null,canEdit:b.owner===a.id};}),template});
+ }
+ validateBank(session,{subject,text}){
+  const a=this.#account(session);if(!this.#classes(a).some(c=>c.subject===subject))deny();
+  const p=parseBank(text);return {errors:p.errors,questions:p.questions.length,sections:[...new Set(p.questions.map(q=>q.curriculum[0].name))]};
+ }
+ publishBank(session,{subject,title,text,bankId=null,expectedVersion=null}){
+  const a=this.#account(session);if(!this.#classes(a).some(c=>c.subject===subject))deny();
+  const p=parseBank(text);if(p.errors.length)invalid(p.errors.join(' '));if(typeof title!=='string'||!title.trim()||title.length>120)invalid('Enter a bank title.');
+  const next=clone(this.#state);if(next.banks.length>=150)invalid('Synthetic bank limit.');
+  let id=bankId,version='1.0';if(id){const versions=next.banks.filter(b=>b.id===id),last=versions.at(-1);if(!last||last.owner!==a.id||last.subject!==subject)deny();if(last.version!==expectedVersion)invalid('Bank changed; refresh.');version=(versions.length+1)+'.0';}else{id='SYNTH-BANK-'+crypto.randomUUID();if(expectedVersion!==null)invalid('New bank cannot have an expected edition.');}
+  const b={id,subject,cohort:'SYNTH-2027',version,title:title.trim(),owner:a.id,sections:[...new Set(p.questions.map(q=>q.curriculum[0].id))],questions:p.questions};
+  next.banks.push(b);next.audit.push({actor:a.id,target:id,action:'publish-bank-'+version,date:this.#date(),revision:next.revision});this.#commit(next);return {id,version};
+ }
+ copyBank(session,{bankId,version}){
+  const b=this.library(session).find(b=>b.id===bankId&&b.version===version);if(!b)deny();const x=activity(b),quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  return {title:x.title,text:[template.split('\n')[0],...x.questions.map(q=>[q.id,q.curriculum[0].id,q.curriculum[0].name,q.question,...q.options,'ABCD'[q.options.indexOf(q.answer)],q.marks,q.difficulty,q.feedback].map(quote).join('\t'))].join('\n')};
+ }
+ #schedule(plan){
+  const pins=new Map();for(const r of plan.rows){if(pins.has(r.bankId)&&pins.get(r.bankId)!==r.version)invalid('One pinned edition per bank and class.');pins.set(r.bankId,r.version);}
+  const banks=[...pins].map(([id,v])=>activity(this.#state.banks.find(b=>b.id===id&&b.version===v)));
+  return {banks,plan:{schema:1,revision:Math.max(1,plan.revision),groups:[{code:'TEST',yearLevel:'Year 7',weeks:calendar,releases:plan.rows.map(r=>({bankId:r.bankId,bankVersion:r.version,topicId:r.section,date:r.date,status:r.status||'released',continuous:r.continuous??true}))}]}};
+ }
+ #candidate(session,{classId,bankId,version,section,date,expected,status='released',continuous=true,replaceBank=false}){
   const a=this.#account(session),c=this.#class(a,classId),b=this.#state.banks.find(b=>b.id===bankId&&b.version===version&&b.subject===c.subject&&b.cohort===c.cohort);
   if(!b||!b.sections.includes(section)||!day(date)||+date.slice(0,4)!==c.year)invalid('Invalid subject release.');
   const prev=this.#state.plans.find(p=>p.classId===classId),revision=prev?.revision||0;
   if(expected!==revision)invalid('Class plan changed; refresh.');
-  const plan={classId,revision:revision+1,rows:[...(prev?.rows||[]).filter(r=>!(r.bankId===bankId&&r.section===section)),{bankId,version,section,date}]};
-  const next=clone(this.#state);next.plans=next.plans.filter(p=>p.classId!==classId).concat(plan);this.#commit(next);return clone(plan);
+  if(!S.statuses.includes(status)||typeof continuous!=='boolean')invalid('Invalid release status.');
+  let rows=prev?.rows||[];if(rows.some(r=>r.bankId===bankId&&r.version!==version)){if(replaceBank!==true)invalid('Edition pinned. Explicitly replace its existing class release rows.');rows=rows.filter(r=>r.bankId!==bankId);}
+  const plan={classId,revision:revision+1,rows:[...rows.filter(r=>!(r.bankId===bankId&&r.section===section)),{bankId,version,section,date,status,continuous}]};
+  const check=this.#schedule(plan);S.eligibility(check.plan,check.banks,'TEST',this.#date());return plan;
+ }
+ previewRelease(session,input){const plan=this.#candidate(session,input),s=this.#schedule(plan),e=S.eligibility(s.plan,s.banks,'TEST',this.#date());return {plan,available:e.counts.available,continuous:e.counts.continuous};}
+ release(session,input){
+  const plan=this.#candidate(session,input),classId=plan.classId;
+  const next=clone(this.#state);next.plans=next.plans.filter(p=>p.classId!==classId).concat(plan);next.audit.push({actor:this.#account(session).id,target:classId,action:'release-plan-'+plan.revision,date:this.#date(),revision:next.revision});this.#commit(next);return clone(plan);
  }
  studentReleases(session,classId){
   const l=this.#learner(this.#account(session));if(!this.#current(l).some(c=>c.id===classId))deny();
-  return clone((this.#state.plans.find(p=>p.classId===classId)?.rows||[]).filter(r=>r.date<=this.#date()));
+  return clone((this.#state.plans.find(p=>p.classId===classId)?.rows||[]).filter(r=>r.date<=this.#date()&&['scheduled','released'].includes(r.status||'released')));
+ }
+ studentWorkspace(session){
+  const l=this.#learner(this.#account(session));return clone({code:l.code,date:this.#date(),classes:this.#current(l).map(c=>{const s=this.#schedule(this.#state.plans.find(p=>p.classId===c.id)||{revision:0,rows:[]});const e=S.eligibility(s.plan,s.banks,'TEST',this.#date());return {...c,available:e.counts.available,continuous:e.counts.continuous};}),history:this.myHistory(session)});
+ }
+ startPractice(session,{classId,scope='continuous',count=10}){
+  const l=this.#learner(this.#account(session)),c=this.#current(l).find(c=>c.id===classId);if(!c)deny();
+  if(!['continuous','week','fortnight','term','year','all'].includes(scope)||!Number.isSafeInteger(count)||count<1||count>30)invalid('Choose a practice mode and 1–30 questions.');
+  const plan=this.#state.plans.find(p=>p.classId===classId)||{revision:0,rows:[]},s=this.#schedule(plan),selection=R.select(s.plan,s.banks,{group:'TEST',asOf:this.#date(),scope,count});if(!selection.questions.length)invalid('No questions released for this class and mode.');
+  const next=clone(this.#state);next.attempts??=[];if(next.attempts.length>=2000)invalid('Synthetic attempt limit.');
+  const id='SYNTH-'+crypto.randomUUID(),items=selection.questions.map(x=>({key:x.key,question:x.question.question,options:shuffle(x.question.options),answer:x.question.answer,feedback:x.question.feedback,marks:x.question.marks}));
+  next.attempts.push({id,learnerId:l.id,classId,date:this.#date(),planRevision:plan.revision,items});this.#commit(next);
+  return {id,classId,items:items.map(({answer,feedback,...q})=>q)};
+ }
+ submitPractice(session,{id,answers}){
+  const l=this.#learner(this.#account(session)),a=(this.#state.attempts||[]).find(x=>x.id===id&&x.learnerId===l.id);if(!a)deny();
+  if(!Array.isArray(answers)||answers.length!==a.items.length||answers.some((x,i)=>typeof x!=='string'||!a.items[i].options.includes(x)))invalid('Answer every question using a listed option.');
+  if(a.submission){if(JSON.stringify(a.submission.answers)!==JSON.stringify(answers))invalid('Receipt conflict.');return {...clone(a.submission.feedback),retry:true};}
+  if(a.date!==this.#date()||!this.#current(l).some(c=>c.id===a.classId))invalid('Enrolment or date changed. Start again.');
+  const feedback={questions:a.items.length,earned:a.items.reduce((n,q,i)=>n+(q.answer===answers[i]?q.marks:0),0),available:a.items.reduce((n,q)=>n+q.marks,0),items:a.items.map((q,i)=>({correct:answers[i]===q.answer,answer:q.answer,feedback:q.feedback}))};
+  const next=clone(this.#state),c=next.classes.find(c=>c.id===a.classId);next.attempts.find(x=>x.id===id).submission={answers,feedback};next.results.push({id,learnerId:l.id,classId:a.classId,subject:c.subject,date:a.date,questions:feedback.questions,earned:feedback.earned,available:feedback.available});this.#commit(next);return {...feedback,retry:false};
  }
  // Only trusted verified receipt ingestion may call this; not a student HTTP endpoint.
  // Demonstrates class-at-attempt attribution, not scoring/receipt authenticity.

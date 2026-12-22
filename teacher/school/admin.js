@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id),content=$('content'),status=$('status');
-let registry=null,home=null,tab='Staff access',selected=null,busy=false;
+let registry=null,home=null,workspace=null,tab='Staff access',selected=null,busy=false;
 const names={science:'Science',maths:'Mathematics',pe:'PDHPE',history:'History',music:'Music',tas:'TAS'};
 const date=s=>s?s.split('-').reverse().join('/'):'';
 function el(tag,attrs={},...children){const n=document.createElement(tag);for(const [k,v] of Object.entries(attrs)){if(k==='class')n.className=v;else if(k==='onclick')n.addEventListener('click',v);else if(k==='onchange')n.addEventListener('change',v);else if(k==='disabled')n.disabled=v;else n.setAttribute(k,v);}for(const c of children.flat(Infinity))if(c!==null&&c!==undefined)n.append(c instanceof Node?c:document.createTextNode(String(c)));return n;}
@@ -10,11 +10,12 @@ const field=(label,node)=>el('label',{class:'field'},label,node);
 function select(options){return el('select',{},options.map(([v,t])=>el('option',{value:v},t)));}
 function msg(text,error=false){status.textContent=text;status.className=error?'error':'';}
 async function api(path,data){const res=await fetch('/api/'+path,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const p=await res.json();if(!res.ok)throw Error(p.error);return p;}
-async function load(){home=await api('home');registry=home.admin?await api('registry'):null;render();}
+async function load(){home=await api('home');registry=home.admin?await api('registry'):null;workspace=home.kind==='student'?await api('student-workspace'):!registry&&home.classes.length?await api('teacher-workspace'):null;render();}
 async function mutate(path,data){if(busy)return;busy=true;render();try{await api(path,{...data,expected:registry.revision});await load();msg('Saved to the fictional registry.');}catch(e){msg(e.message,true);try{await load();}catch{}}finally{busy=false;render();}}
 function table(headers,rows){return el('div',{class:'table-wrap'},el('table',{},el('thead',{},el('tr',{},headers.map(x=>el('th',{},x)))),el('tbody',{},rows.map(r=>el('tr',{},r.map(x=>el('td',{},x)))))));}
 function render(){
  content.replaceChildren();if(!home){content.append(el('h1',{},'School workspace'),el('p',{},'Choose a fictional profile to get started.'));return;}
+ if(!registry&&workspace){renderWorkspace();return;}
  if(!registry){content.append(el('h1',{},home.kind==='student'?'My subjects · '+home.code:'My classes'),el('p',{},'This profile has no administrator access.'),el('div',{class:'grid'},home.classes.map(c=>el('div',{class:'card'},el('h3',{},c.id),names[c.subject]))));if(!home.classes.length)content.append(el('p',{},'No classes assigned.'));return;}
  content.append(el('h1',{},'School workspace'),el('p',{},'Manage staff access, class structures and student enrolments · '+date(registry.date)),
  el('div',{class:'cards'},[['Active staff',registry.staff.filter(s=>s.active).length],['Subjects',registry.subjects.length],['Classes',registry.classes.length],['Students',registry.learners.length]].map(([label,value])=>el('div',{class:'card'},el('b',{},value),label))),
@@ -52,5 +53,5 @@ function enrolments(){
  content.append(panel('Schedule class change',el('p',{},'Moves the student within one subject. Other subjects and earlier records remain unchanged.'),el('div',{class:'grid'},field('Student',learner),field('Effective date',effective),field('Current class on that date',from),field('New class',to)),el('p',{},'Review the new class and date before saving.'),button('Schedule transfer',()=>{if(!to.value)return msg('Choose another class within the same subject.',true);if(confirm('Schedule this fictional class transfer?'))mutate('transfer',{learnerId:learner.value,fromClass:from.value,toClass:to.value,effective:effective.value});})));
 }
 function audit(){content.append(panel('Recent registry changes',registry.audit.length?table(['Revision','Date','Actor','Action','Target'],registry.audit.map(a=>[a.revision,date(a.date),a.actor,a.action,a.target])):el('p',{},'No changes yet.')));}
-$('login').addEventListener('click',async()=>{try{await api('demo-login',{profile:$('profile').value});selected=null;await load();msg('Fictional profile switched.');}catch(e){msg(e.message,true);}});
+$('login').addEventListener('click',async()=>{try{await api('demo-login',{profile:$('profile').value});selected=null;resetWorkspace();await load();msg('Fictional profile switched.');}catch(e){msg(e.message,true);}});
 (async()=>{try{const profiles=await api('profiles');$('profile').replaceChildren(...profiles.map(p=>el('option',{value:p.id},p.id)));$('profile').value='administrator';try{await load();}catch{render();}}catch(e){msg(e.message,true);}})();
