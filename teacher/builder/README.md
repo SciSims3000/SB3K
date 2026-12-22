@@ -80,3 +80,13 @@ Changing back to MCQ clears an ambiguous multiple-answer key; reselect a single 
 The player sends selected and correct answer sets as sorted JSON-array strings, so the existing string-equality receiver and reporting schema remain compatible. Reports display the combinations as text (e.g. `["Cell wall","Chloroplast"]`); incorrect combinations are grouped as a whole, not analysed per distractor. This is client-side formative marking, not authenticated or server-authoritative grading. The staging receiver and deployment have not been changed. Only publish these activities to a compatible v0.5.0-or-newer player after review and live staging verification.
 
 Verification: `node --test tests/teacher-multiple-select.test.cjs tests/receiver.test.cjs`.
+
+## Short-answer questions (v0.5.1 staging)
+
+Choose **Short answer** in the question type menu. Enter one accepted alternative per line (1–10 alternatives, each 1–200 characters). The JSON is `{"type":"short_answer","answers":["cell membrane","plasma membrane"]}` with the usual question metadata, and no `options` or singular `answer`. Marking is exact after Unicode NFC normalisation, trimming, collapsing whitespace and lowercasing. Spelling variants, synonyms and optional units must be explicitly listed; no fuzzy matching or AI marking. Blank answers cannot be submitted. Changing from short answer to a choice type resets the answer options/key so the teacher can create a new valid question.
+
+Short answers work in previews, imported JSON, local drafts, the activity library, quiz generation and reviewed publishing. They are excluded from MCQ answer-position statistics. CSV/TSV bulk import remains MCQ-only.
+
+Results store the normalised response in a one-item JSON-array string and the sorted accepted alternatives as a JSON-array string (both safe from leading spreadsheet formula interpretation). Receivers must advertise `shortAnswerProtocol: 1` (receiver v0.3.17+). The client retains results locally instead of posting short-answer packets to an older receiver. The receiver checks matching and mark consistency; it is not server-authoritative grading. Reports show response text and accepted alternatives without adding new sheet columns. Free-text responses can contain identifying information; students must not type personal details. Use only synthetic TEST responses in staging, and obtain approved data governance and live school-device testing before classroom use.
+
+Verification: `node --test tests/teacher-short-answer.test.cjs tests/receiver.test.cjs`.
