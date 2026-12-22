@@ -35,3 +35,9 @@ Latest implementation checkpoint: **32/32 targeted cohort and Sheets-provider te
 ## Release gates
 
 Every implementation step: regression tests, schema/bank validation, deterministic synthetic scenarios and documented known limits. Version changes and use a draft branch; do not alter live deployments or enable real student data as part of a documentation or prototype change. Reassess milestones against the eight design pillars and agreed parameters before moving to the next phase.
+
+## Whole-school access and subject-library checkpoint — 23/12/2026
+
+Approved design direction: subject/year shared question libraries, independent class release schedules, one five-digit learner identifier across simultaneous subjects, and dated subject/class enrolments. Staff use approved institutional SSO, with server-enforced class and subject grants; a permissions administrator has no implicit access to student results. Students' codes are identifiers only. See [school access reference and live SSO gates](../teacher/school/README.md).
+
+**Synthetic reference implemented, 10/10 targeted tests passed.** Tests exercise the two fictional students in six concurrent subjects, independent Music class schedules, stable verified identity binding, cross-class/subject denial, class movement, grant expiry/revocation, account disable/restore and the mocked official Google token-verifier contract. This does not establish DoE SSO availability, full question serving, persistence, or live security. Next: authenticated teacher UI and durable registry; connect existing scheduler and subject-scoped cohort storage. DoE approval and identity verification remain explicit rollout gates.

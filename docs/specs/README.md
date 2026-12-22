@@ -11,6 +11,7 @@ This set operationalises the approved [Design Brief v2.0](../DESIGN-BRIEF-v2.0.m
 | [Longitudinal analytics](LONGITUDINAL-ANALYTICS.md) | Participation, observed retrieval gaps, class transitions and matched comparisons |
 | [Cohort data management](COHORT-DATA-MANAGEMENT.md) | Storage adapter, annual delta, rollover, partition registry and retrieval |
 | [Teacher UI standards](TEACHER-UI-STANDARDS.md) | Dashboard, low-tech teacher workflows, accessibility and state feedback |
+| [Whole-school access and subject libraries](../../teacher/school/README.md) | Concurrent subject enrolments, staff grants, verified identity and SSO gates |
 | [Security and privacy](SECURITY-PRIVACY.md) | Threat boundaries, code continuity, authorisation, data minimisation and rollout |
 
 Use [roadmap](../ROADMAP.md) to sequence implementation and test each proposed requirement. Design decisions that still require an approved school policy (authentication model, retention, role scope, real identity continuity, serving environment) must be resolved before processing real records. Nothing here authorises changes to production, access permissions, or the staging class/code allowlist.
