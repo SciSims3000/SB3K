@@ -12,8 +12,8 @@
 | Teacher dashboard, class intervention and progress views | Prototype | Descriptive data, private staging and synthetic examples; no cross-year identity continuity |
 | Student revision modes | Built on draft | Quick, custom, focus, mixed, progressive, timed |
 | Recommended and spaced revision | Prototype | Opt-in browser-local summaries, not a multi-year profile |
-| Curriculum release scheduler | Next | Calendar, group-specific release and eligibility |
-| Cross-bank cumulative retrieval engine | Next | Weighted sampling from released content |
+| Curriculum release scheduler | Synthetic prototype built | Class calendars, versioned subsection release rows, hold/archive, local draft and eligibility preview; no student serving integration |
+| Cross-bank cumulative retrieval engine | Next | Consume release eligibility snapshots for weighted sampling |
 | Cross-year banks and longitudinal monitoring | Planned | Curriculum concept mapping, context, approved identity and governance |
 | Simplified teacher spreadsheet authoring and distribution | Planned | GitHub-free, controlled class publishing |
 | Live classroom pilot and production rollout | Pending | DoE network/device, load, privacy and school approval gates |
@@ -22,7 +22,7 @@ Baseline: 212/212 automated tests passed at student player v0.5.7; seven activit
 
 ## Ordered work packages
 
-1. **Release scheduler — first implementation.** Define versioned class schedules, school calendar (term/week boundaries), bank/subsection mapping, teacher manual holds/releases and preview. Start with synthetic schedules and existing bank metadata. Test distinct class pacing, date boundaries including holidays, hold/archive, invalid dates, stale schedule version, unknown bank IDs and backwards compatibility.
+1. **Release scheduler — synthetic prototype complete.** Define versioned class schedules, school calendar (term/week boundaries), bank/subsection mapping, teacher manual holds/releases and preview. Synthetic schedules and existing bank metadata are supported. Tests cover distinct class pacing, date boundaries including holidays, hold/archive, invalid dates, incompatible schema, stale bank versions, unknown bank IDs and backwards compatibility. [Teacher scheduler guide](../teacher/scheduler/README.md). Publishing and real class data remain out of scope.
 2. **Cross-bank continuous retrieval engine.** Decouple content scope from practice style; use globally unambiguous bank/question keys; implement teacher-adjustable 50/25/15/10 allocation, deterministic rounding, category redistribution, varied question families and no-history fallback. Use only released, permitted content; preserve attempt order and fixed assignment behaviour. Test scope boundaries, empty and sparse pools, question-ID collisions, no duplicates and category allocation accuracy. Report actual rather than intended allocations.
 3. **Versioned cumulative reporting and longitudinal foundations.** Introduce additive context metadata, migration/legacy handling, concept/edition mapping and matched-context retention comparisons; test mixed-bank response integrity, idempotency, correct topic marks, queue recovery, incomplete evidence, and comparison validity. Define authorised identity continuity and cross-year governance before any real records; do not merge codes across classes automatically.
 4. **Teacher spreadsheet workflow and controlled distribution.** Implement an understandable template and validated import/preview/publish process covering question banks, curriculum mappings, release schedule, calendar and weights. A teacher should be able to copy a template, paste questions, resolve row errors, preview and share a student link without GitHub. Separate drafting from distribution; test published version pinning, unpublished content exclusion, permissions, rollback, and teachers teaching at different speeds.
