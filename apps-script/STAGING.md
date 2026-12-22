@@ -1,3 +1,13 @@
+# Receiver v0.3.17 / client v0.5.1 — short-answer capability candidate
+
+**Staging source only; not deployed or approved for production.** Short-answer packets use the optional `questionType: "short_answer"` field and canonical JSON-array strings for the one normalised response and sorted 1–10 accepted alternatives. The receiver verifies exact membership and mark consistency, while previous choice-based packets keep string equality. The health response advertises `shortAnswerProtocol: 1`; the client refuses POST for short-answer packets without that capability and retains the packet for retry. Sheet columns and queue protocol remain unchanged. Free-text entry may contain personal information; use fictional TEST responses only and approve data retention/access before real students.
+
+Local regression: 145/145 passing, including alternative answers, case/space matching, browser recovery, capability gating, identical retries, malformed or contradictory short-answer rejection, formula-like answer text. Not a live Apps Script test.
+
+When authorised to upgrade the separate owner-only staging project, confirm no pending queue entries, replace Code.gs, run setupQueueWorker (retain exactly one existing owner trigger), run processSubmissionQueue to refresh the version-bound heartbeat, and deploy privately. Verify version 0.3.17, protocol 2, identityProtocol five-digit-v1, shortAnswerProtocol 1, staging and queueReady. Test only synthetic short and choice answers, including retry, report readback and concurrency. Do not deploy to production.
+
+---
+
 # Receiver 0.3.13 / client 0.4.11 — shortened intake candidate
 
 **Not cleared for production.** The 0.3.12 live queue test passed recovery and integrity but failed the first-attempt gate at 10. The new candidate moves immutable legacy receipt lookup and schema checks before the script lock; checks the entire session ID column inside the lock; appends the queue row and flushes before acknowledgement. The worker stays separate. Older synchronous writers must remain disabled. The intake lock wait is bounded at 12 seconds, with an explicit retryable INTAKE_BUSY response. Non-identifying wait/critical-section times are logged for successful appends. The client now makes up to five automatic retries using broader bounded jitter (3–9, 6–18, 12–36, 24–72, 30–90 seconds) and resends the identical packet; manual retry is retained. Protocol 2 and the existing queue schema remain compatible.
