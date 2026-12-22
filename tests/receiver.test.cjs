@@ -119,13 +119,13 @@ function clientHarness(receiver, activity, {homework=false, ackLoss=false, store
   const tab=stored??new Map(), browser=local??new Map();
   function element(){
     const classes=new Set(), handlers=new Map();
-    return {value:'',textContent:'',innerHTML:'',style:{},children:[],disabled:false,
+    return {value:'',textContent:'',get innerHTML(){return this._html||''},set innerHTML(v){this._html=v;this.children=[]},style:{},children:[],disabled:false,
       classList:{add:(...v)=>v.forEach(x=>classes.add(x)),remove:(...v)=>v.forEach(x=>classes.delete(x)),contains:x=>classes.has(x),toggle:(x,on)=>on?classes.add(x):classes.delete(x)},
       addEventListener:(name,fn)=>handlers.set(name,fn),removeEventListener:name=>handlers.delete(name),click(){if(!this.disabled)return handlers.get('click')?.()},
       appendChild(child){this.children.push(child);child.parentNode=this;return child},replaceChildren(){this.children=[]},setAttribute(){},focus(){},select(){}};
   }
   const get=id=>{if(!elements.has(id))elements.set(id,element());return elements.get(id)};
-  const doc={getElementById:get,querySelector:()=>null,querySelectorAll:()=>[],createElement:element,createTextNode:element};
+  const doc={getElementById:get,querySelector:()=>null,querySelectorAll:s=>s==='.answer-button'?get('answerArea').children.filter(e=>e.classList.contains('answer-button')):[],createElement:element,createTextNode:element};
   const state={ackLoss,protocol:2};
   const timers=new Map();let timerId=0;
   const context=vm.createContext({document:doc,window:{SB3K_STAGING_CONFIG:{resultsEndpoint:'https://script.google.com/macros/s/synthetic/exec'},screen:{width:1280,height:800},addEventListener:(n,fn)=>listeners.set(n,fn),setTimeout:(fn,ms)=>{const id=++timerId;timers.set(id,{fn,ms});return id},clearTimeout:id=>timers.delete(id)},
@@ -447,4 +447,27 @@ test('fixed generated question set bypasses adaptive difficulty and sends all se
   const r=mockReceiver('staging'),c=clientHarness(r,a);await c.begin();
   assert.equal(c.run('supportsDifficulty()'),false);assert.equal(await c.finish(),12);
   assert.equal(c.sent[0].responses.length,12);assert.equal(c.run('submissionConfirmed'),true);
+});
+
+test('multiple-select buttons toggle, restore selection, grade exact set and preserve canonical reporting',async()=>{
+ const a=structuredClone(activities[0]);a.settings.shuffleQuestions=false;a.settings.shuffleOptions=true;a.settings.feedback.afterEachQuestion=true;
+ a.questions=Array.from({length:3},(_,i)=>({...a.questions[0],id:'multi-'+i,type:'multi_select',options:['B','A','C','D'],answers:['B','A'],marks:2}));
+ for(const q of a.questions)delete q.answer;
+ const r=mockReceiver('staging'),c=clientHarness(r,a,{homework:true});await c.begin();
+ const click=(client,label)=>client.get('answerArea').children.find(e=>e.classList.contains('answer-button')&&e.textContent===label).click();
+ c.run('submitAnswer()');assert.equal(c.run('studentResponses.length'),0);
+ click(c,'B');click(c,'A');click(c,'B');assert.equal(c.run('JSON.stringify(selectedAnswer)'),'["A"]');
+ click(c,'B');
+ const resumed=clientHarness(r,a,{homework:true,local:c.browser});await resumed.begin();
+ assert.equal(resumed.run('answerSet(selectedAnswer)'),'["A","B"]');
+ resumed.run('submitAnswer()');assert.equal(resumed.run('score'),2);assert.equal(resumed.run('studentResponses[0].isCorrect'),true);
+ resumed.run('nextQuestion()');click(resumed,'A');resumed.run('submitAnswer()');assert.equal(resumed.run('studentResponses[1].isCorrect'),false);
+ resumed.run('nextQuestion()');click(resumed,'B');click(resumed,'C');click(resumed,'A');resumed.run('submitAnswer()');resumed.run('nextQuestion()');await resumed.settle();
+ assert.equal(resumed.run('submissionConfirmed'),true);assert.equal(resumed.sent[0].responses[0].correctAnswer,'["A","B"]');
+ assert.equal(resumed.sent[0].responses[0].selectedAnswer,'["A","B"]');assert.equal(resumed.sent[0].responses[2].selectedAnswer,'["A","B","C"]');
+ assert.equal(resumed.sent[0].result.score,2);assert.equal(r.count('Question Responses'),3);
+});
+test('invalid multiple-select question cannot be started',async()=>{
+ const a=structuredClone(activities[0]);a.questions[0].type='multi_select';a.questions[0].answers=['bad','bad'];delete a.questions[0].answer;
+ const c=clientHarness(mockReceiver('staging'),a);await c.settle();assert.equal(c.run('activity'),null);assert.equal(c.get('activityTitle').textContent,'Activity unavailable');
 });
