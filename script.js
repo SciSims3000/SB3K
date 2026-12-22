@@ -1,6 +1,6 @@
 // Stabilisation branch: no production receiver or credential is bundled.
 const RESULTS_ENDPOINT = window.SB3K_STAGING_CONFIG?.resultsEndpoint || "";
-const PLATFORM_VERSION = "0.5.0";
+const PLATFORM_VERSION = "0.5.1";
 const IDENTITY_PROTOCOL = "five-digit-v1";
 const validCode = value => typeof value === "string" && /^[0-9]{5}$/.test(value);
 const validClass = value => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9 ._&+\/-]{0,39}$/.test(value) && /[A-Za-z]/.test(value) && value === value.trim();
@@ -429,6 +429,11 @@ function restoreSession(persistentKey) {
         if (Array.isArray(savedAnswer) ? savedAnswer.includes(button.textContent) : button.textContent === savedAnswer) button.click();
     });
 
+    if (isShort(activityQuestions[currentQuestionIndex]) && typeof savedAnswer === "string") {
+        selectedAnswer = savedAnswer;
+        document.getElementById("shortAnswerInput").value = savedAnswer;
+        saveSession();
+    }
     const response = studentResponses[currentQuestionIndex];
     if (response) renderAnswerFeedback(activityQuestions[currentQuestionIndex], response.isCorrect);
     return true;
@@ -597,11 +602,19 @@ function shuffleArray(array) {
 // Canonical string representation keeps the existing receiver equality contract.
 const isMulti = q => q.type === "multi_select";
 const answerSet = values => JSON.stringify([...values].sort());
-const correctOptions = q => isMulti(q) ? q.answers : [q.answer];
+const isShort = q => q.type === "short_answer";
+const normalizeShort = v => v.normalize("NFC").trim().replace(/\s+/g," ").toLowerCase().normalize("NFC");
+const validShortText = v => typeof v === "string" && v.length <= 200 && normalizeShort(v).length > 0 && normalizeShort(v).length <= 200;
+const validShortKeys = a => Array.isArray(a) && a.length >= 1 && a.length <= 10 && a.every(validShortText) && new Set(a.map(normalizeShort)).size === a.length;
+const correctOptions = q => isMulti(q) || isShort(q) ? q.answers : [q.answer];
 const selectedOptions = () => Array.isArray(selectedAnswer) ? selectedAnswer : selectedAnswer === null ? [] : [selectedAnswer];
 function checkQuestionTypes(data) {
     if (!Array.isArray(data.questions) || !data.questions.length) throw Error("No questions");
     for (const q of data.questions) {
+        if (isShort(q)) {
+            if (!validShortKeys(q.answers) || "options" in q || "answer" in q) throw Error("Invalid short answer: "+q.id);
+            continue;
+        }
         if (!["mcq","multi_select"].includes(q.type) || !Array.isArray(q.options) || q.options.length < 2 || q.options.length > 6 ||
             q.options.some(o=>typeof o!=="string"||!o.trim()) || new Set(q.options).size!==q.options.length ||
             (isMulti(q) ? !Array.isArray(q.answers)||q.answers.length<2||new Set(q.answers).size!==q.answers.length||q.answers.some(a=>!q.options.includes(a))||"answer" in q
@@ -681,7 +694,22 @@ function showQuestion(index) {
         answerArea.appendChild(instruction);
     }
 
-    question.options.forEach(
+    if (isShort(question)) {
+        const label = document.createElement("label");
+        label.textContent = "Type your answer (do not include personal details).";
+        label.setAttribute("for","shortAnswerInput");
+        answerArea.appendChild(label);
+        const input = document.createElement("input");
+        input.type = "text";
+        input.id = "shortAnswerInput";
+        input.maxLength = 200;
+        input.autocomplete = "off";
+        input.style.width = "100%";
+        input.style.fontSize = "1rem";
+        input.style.padding = "12px";
+        input.addEventListener("input",()=>{selectedAnswer=input.value;saveSession()});
+        answerArea.appendChild(input);
+    } else question.options.forEach(
         option => {
             const button =
                 document.createElement(
@@ -802,9 +830,9 @@ function submitAnswer() {
 
     if (studentResponses[currentQuestionIndex]) return;
 
-    if (!selectedAnswer || (isMulti(question) && (!Array.isArray(selectedAnswer) || !selectedAnswer.length || new Set(selectedAnswer).size !== selectedAnswer.length || selectedAnswer.some(a=>!question.options.includes(a))))) {
+    if (!selectedAnswer || (isShort(question) && !validShortText(selectedAnswer)) || (isMulti(question) && (!Array.isArray(selectedAnswer) || !selectedAnswer.length || new Set(selectedAnswer).size !== selectedAnswer.length || selectedAnswer.some(a=>!question.options.includes(a))))) {
         feedbackBox.textContent =
-            "Please select an answer before submitting.";
+            isShort(question) ? "Please enter an answer of 1–200 characters." : "Please select an answer before submitting.";
 
         feedbackBox.className =
             "feedback-box warning";
@@ -816,9 +844,9 @@ function submitAnswer() {
         return;
     }
 
-    const submitted = isMulti(question) ? answerSet(selectedAnswer) : selectedAnswer;
-    const expected = isMulti(question) ? answerSet(question.answers) : question.answer;
-    const isCorrect = submitted === expected;
+    const submitted = isShort(question) ? answerSet([normalizeShort(selectedAnswer)]) : isMulti(question) ? answerSet(selectedAnswer) : selectedAnswer;
+    const expected = isShort(question) ? answerSet(question.answers.map(normalizeShort)) : isMulti(question) ? answerSet(question.answers) : question.answer;
+    const isCorrect = isShort(question) ? question.answers.map(normalizeShort).includes(normalizeShort(selectedAnswer)) : submitted === expected;
 
     const marksAwarded =
         isCorrect
@@ -838,6 +866,7 @@ function submitAnswer() {
             currentQuestionIndex + 1,
 
         difficulty: question.difficulty,
+        ...(isShort(question) ? {questionType:"short_answer"} : {}),
 
         questionId:
             question.id,
@@ -871,6 +900,7 @@ function submitAnswer() {
 function renderAnswerFeedback(question, isCorrect) {
     const feedbackBox = document.getElementById("feedbackBox");
     const submitButton = document.getElementById("submitAnswerButton");
+    if (isShort(question)) document.getElementById("shortAnswerInput").disabled = true;
 
     const feedbackSettings =
         activity.settings
@@ -1259,6 +1289,9 @@ async function submitResultPacket(packet) {
             throw new Error("Acknowledged submissions are unavailable");
         }
 
+        if (packet.responses.some(r=>r.questionType==="short_answer") && health.shortAnswerProtocol !== 1) {
+            throw new Error("Receiver does not yet support short answers");
+        }
         const response = await fetch(RESULTS_ENDPOINT, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
