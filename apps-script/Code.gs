@@ -83,7 +83,7 @@ const RESPONSE_HEADERS = [
 
 // The queue is an append-only intake journal. A row is never deleted or sorted.
 // Packet chunks are cleared only after all reporting rows have been flushed.
-const RECEIVER_VERSION = "0.3.16";
+const RECEIVER_VERSION = "0.3.17";
 const QUEUE_SHEET = "Submission Queue";
 const QUEUE_CHUNK_SIZE = 30000;
 const QUEUE_CHUNKS = 35;
@@ -111,7 +111,7 @@ function doGet() {
   return createJsonResponse({
     success: true, service: "SB3K Results Receiver", version: RECEIVER_VERSION,
     environment: config.environment || "unconfigured", configured: config.configured,
-    submissionProtocol: 2, identityProtocol: "five-digit-v1", queueReady: config.queueReady,
+    submissionProtocol: 2, identityProtocol: "five-digit-v1", shortAnswerProtocol: 1, queueReady: config.queueReady,
     message: config.queueReady ? "The SB3K intake queue is ready." : "The SB3K intake queue is not ready.",
     timestamp: new Date().toISOString()
   });
@@ -839,6 +839,20 @@ function asCellValue(value) {
   return typeof value === "string" && value.startsWith("=") ? "'" + value : value;
 }
 
+// Short-answer strings are canonical JSON arrays; prefix "[" prevents spreadsheet formula interpretation.
+function shortAnswerMatches(row) {
+  const normal = v => v.normalize("NFC").trim().replace(/\s+/g," ").toLowerCase().normalize("NFC");
+  const valid = v => typeof v === "string" && v.length <= 200 && v.length > 0 && v === normal(v);
+  try {
+    if (row.selectedAnswer.length > 1300 || row.correctAnswer.length > 13000) throw Error("length");
+    const selected = JSON.parse(row.selectedAnswer), expected = JSON.parse(row.correctAnswer);
+    if (!Array.isArray(selected) || selected.length !== 1 || !selected.every(valid) ||
+        !Array.isArray(expected) || expected.length < 1 || expected.length > 10 || !expected.every(valid) ||
+        new Set(expected).size !== expected.length || JSON.stringify(selected) !== row.selectedAnswer ||
+        JSON.stringify([...expected].sort()) !== row.correctAnswer) throw Error("shape");
+    return expected.includes(selected[0]);
+  } catch { throw Error("Invalid short-answer response."); }
+}
 function validatePacket(packet, historical = false) {
   const fail = message => { throw new Error(message); };
   const text = (value, limit = 1000) =>
@@ -875,7 +889,8 @@ function validatePacket(packet, historical = false) {
     if (row.questionNumber !== index + 1 || !text(row.questionId, 200) ||
         row.sessionId !== packet.session.id || typeof row.isCorrect !== "boolean" ||
         typeof row.selectedAnswer !== "string" || typeof row.correctAnswer !== "string" ||
-        row.isCorrect !== (row.selectedAnswer === row.correctAnswer) ||
+        (row.questionType !== undefined && row.questionType !== "short_answer") ||
+        row.isCorrect !== (row.questionType === "short_answer" ? shortAnswerMatches(row) : row.selectedAnswer === row.correctAnswer) ||
         !marks(row.marksAvailable) || row.marksAvailable <= 0 ||
         row.marksAwarded !== (row.isCorrect ? row.marksAvailable : 0) ||
         !Array.isArray(row.curriculum))
