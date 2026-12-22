@@ -87,6 +87,7 @@
                 <label for="revisionMode">How would you like to revise?</label>
                 <select id="revisionMode">
                     <option value="custom">Custom revision</option>
+                    <option value="recommended">Recommended practice</option>
                     <option value="quick">Quick revision (10 questions)</option>
                     <option value="focus">Topic focus</option>
                     <option value="mixed">Mixed topics</option>
@@ -106,6 +107,13 @@
                     </select>
                 </div>
                 <p id="revisionModeHelp" class="entry-help"></p>
+                <div id="rememberRevisionOptions">
+                    <label for="rememberRevision" style="display:flex;align-items:center;gap:0.5rem">
+                        <input type="checkbox" id="rememberRevision" style="width:auto;margin:0">
+                        Remember this attempt for future revision
+                    </label>
+                    <p class="entry-help">Topic progress is stored on this browser only and used for up to 30 days. Leave unchecked on shared devices.</p>
+                </div>
             </div>
             <label for="revisionDifficulty">Revision difficulty</label>
             <select id="revisionDifficulty">
@@ -152,6 +160,7 @@
             </div>
         </div>
 
+        <p id="revisionPlanStatus" class="entry-help hidden"></p>
         <div id="questionTimer" class="question-timer hidden" role="timer" aria-live="off"></div>
         <h2 id="questionText"></h2>
         <figure id="questionStimulus"></figure>
@@ -262,6 +271,8 @@
             <ol id="resultReviewList"></ol>
         </details>
         <div class="results-actions">
+            <button id="clearRevisionHistory" type="button" class="secondary-button hidden">Clear remembered revision on this browser</button>
+            <p id="revisionHistoryStatus" class="entry-help" role="status"></p>
             <button id="tryAgainButton">
                 Try Again
             </button>
@@ -286,7 +297,7 @@
 
     <div class="footer-text">
         <strong>
-            StudyBuddy 3000 Prototype v0.5.5
+            StudyBuddy 3000 Prototype v0.5.6
         </strong>
 
         <span>
@@ -295,8 +306,8 @@
     </div>
 </footer>
 
-<script src="staging-config.js?v=0.5.5"></script>
-<script src="script.js?v=0.5.5"></script>
+<script src="staging-config.js?v=0.5.6"></script>
+<script src="script.js?v=0.5.6"></script>
 
 </body>
 </html>

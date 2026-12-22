@@ -113,7 +113,7 @@ test('schema expansion preserves a blank column and existing data',()=>{
 
 // Exercise the unmodified production client in a minimal browser double. No HTTP
 // request can reach the live endpoint: all fetches are intercepted here.
-function clientHarness(receiver, activity, {homework=false, ackLoss=false, stored, local, difficulty='progressive', length='10', studentCode='00012', assignmentURL,revisionMode='custom',revisionTopic='',revisionTimer='normal',clock={now:Date.now()}}={}) {
+function clientHarness(receiver, activity, {homework=false, ackLoss=false, stored, local, difficulty='progressive', length='10', studentCode='00012', assignmentURL,revisionMode='custom',revisionTopic='',revisionTimer='normal',rememberRevision=false,clock={now:Date.now()}}={}) {
   const elements=new Map(), listeners=new Map(), sent=[];
   const storage=map=>({getItem:key=>map.get(key)??null,setItem:(key,value)=>map.set(key,value),removeItem:key=>map.delete(key)});
   const tab=stored??new Map(), browser=local??new Map();
@@ -147,7 +147,7 @@ function clientHarness(receiver, activity, {homework=false, ackLoss=false, store
   vm.runInContext(readFileSync('script.js','utf8'),context);
   const run=code=>vm.runInContext(code,context);
   return {state,tab,browser,run,get,sent,timers,clock,advance(ms){clock.now+=ms;for(const [id,t] of [...timers])if(t.due<=clock.now&&timers.delete(id))t.fn()},async settle(){await new Promise(resolve=>setImmediate(resolve))},async begin(){
-    await this.settle();get('studentId').value=studentCode;get('studentClass').value='TEST';get('revisionDifficulty').value=difficulty;get('revisionLength').value=length;get('revisionMode').value=revisionMode;get('revisionTopic').value=revisionTopic;get('revisionTimer').value=revisionTimer;
+    await this.settle();get('studentId').value=studentCode;get('studentClass').value='TEST';get('revisionDifficulty').value=difficulty;get('revisionLength').value=length;get('revisionMode').value=revisionMode;get('revisionTopic').value=revisionTopic;get('revisionTimer').value=revisionTimer;get('rememberRevision').checked=rememberRevision;
     await run('startActivity()');
   },async finish(){
     const n=run('activityQuestions.length');assert.ok(n>0);
@@ -672,4 +672,86 @@ test('homework and fixed teacher assignments cannot be overridden by the student
   await c.begin();assert.equal(c.run('studentRevisionEnabled()'),false);assert.equal(c.run('timerLimit()'),30);
   if(fixed)assert.equal(c.run('activityQuestions.length'),a.questions.length);
  }
+});
+
+const microscopyTopic = 'year7-cells-revision-microscopy';
+async function rememberedMicroscopy(r,options={}) {
+ const c=clientHarness(r,cellsRevision,{revisionMode:'focus',revisionTopic:microscopyTopic,difficulty:'standard',length:'all',rememberRevision:true,...options});
+ await c.begin();await c.finish();return c;
+}
+test('recommended revision falls back to mixed practice without remembered evidence',async()=>{
+ const c=clientHarness(mockReceiver('staging'),cellsRevision,{revisionMode:'recommended',difficulty:'standard'});
+ await c.begin();assert.equal(c.run('revisionPlanKind'),'mixed');
+ assert.equal(c.run('activityQuestions.length'),10);assert.equal(c.run('timerLimit()'),0);
+ await c.finish();assert.equal(c.run('readRevisionHistory().length'),0);
+ assert.equal([...c.browser.keys()].some(k=>k.endsWith(':topic-progress-v1')),false);
+});
+test('remembered low-scoring topic gets about 60 percent of recommended quiz, with general revision',async()=>{
+ const r=mockReceiver('staging'),c=await rememberedMicroscopy(r);
+ assert.equal(c.run('readRevisionHistory().length'),1);
+ const evidence=JSON.parse(c.run('JSON.stringify(readRevisionHistory())'));
+ assert.deepEqual(Object.keys(evidence[0]).sort(),['at','id','topics']);
+ assert.deepEqual(Object.keys(evidence[0].topics[0]).sort(),['available','earned','id','questions']);
+ assert.equal(evidence[0].topics[0].id,microscopyTopic);
+ const next=clientHarness(r,cellsRevision,{local:c.browser,revisionMode:'recommended',difficulty:'standard'});
+ await next.begin();assert.equal(next.run('revisionPlanKind'),'targeted');
+ assert.equal(next.run('activityQuestions.filter(q=>revisionTags(q).some(t=>t.id==="year7-cells-revision-microscopy")).length'),6);
+ assert.equal(next.run('activityQuestions.length'),10);await next.finish();
+ assert.equal(next.run('submissionConfirmed'),true);
+});
+test('recommendation history does not cross student codes or activity banks',async()=>{
+ const r=mockReceiver('staging'),c=await rememberedMicroscopy(r);
+ const other=clientHarness(r,cellsRevision,{local:c.browser,studentCode:'00023',revisionMode:'recommended'});
+ await other.begin();assert.equal(other.run('readRevisionHistory().length'),0);assert.equal(other.run('revisionPlanKind'),'mixed');
+ const different=clientHarness(r,activities.find(a=>a.activityId==='year7-mixtures-revision'),{local:c.browser,revisionMode:'recommended'});
+ await different.begin();assert.equal(different.run('readRevisionHistory().length'),0);
+});
+test('refresh preserves personalised set and applies completed evidence only once',async()=>{
+ const r=mockReceiver('staging'),c=await rememberedMicroscopy(r);
+ const resumed=clientHarness(r,cellsRevision,{stored:c.tab,local:c.browser,clock:c.clock});
+ await resumed.settle();assert.equal(resumed.run('readRevisionHistory().length'),1);
+ const next=clientHarness(r,cellsRevision,{local:c.browser,revisionMode:'recommended',difficulty:'standard',rememberRevision:true,clock:c.clock});
+ await next.begin();const order=next.run('JSON.stringify(activityQuestions.map(q=>q.id))');
+ const refresh=clientHarness(r,cellsRevision,{local:next.browser,stored:next.tab,clock:next.clock});
+ await refresh.settle();assert.equal(refresh.run('revisionPlanKind'),'targeted');assert.equal(refresh.run('rememberRevision'),true);
+ assert.equal(refresh.run('JSON.stringify(activityQuestions.map(q=>q.id))'),order);
+ await refresh.finish();assert.equal(refresh.run('readRevisionHistory().length'),2);
+});
+test('clear remembered progress does not change submitted rows or recreate history on refresh',async()=>{
+ const r=mockReceiver('staging'),c=await rememberedMicroscopy(r);
+ const count=r.count('Submissions');assert.equal(c.run('readRevisionHistory().length'),1);
+ c.get('clearRevisionHistory').click();assert.equal(c.run('readRevisionHistory().length'),0);
+ assert.equal(r.count('Submissions'),count);assert.equal(c.run('rememberRevision'),false);
+ const resumed=clientHarness(r,cellsRevision,{stored:c.tab,local:c.browser,clock:c.clock});
+ await resumed.settle();assert.equal(resumed.run('readRevisionHistory().length'),0);
+});
+test('history expires, excludes invalid or too little evidence and retains only five attempts',async()=>{
+ const c=clientHarness(mockReceiver('staging'),cellsRevision,{revisionMode:'recommended',difficulty:'standard'});await c.begin();
+ const key=c.run('homeworkKey+":topic-progress-v1"'),now=c.clock.now,topic={id:microscopyTopic,earned:0,available:1,questions:1};
+ c.browser.set(key,JSON.stringify([{id:'old',at:now-31*86400000,topics:[{...topic,available:5,questions:5}]},{id:'new',at:now,topics:[topic]}]));
+ assert.equal(c.run('readRevisionHistory().length'),1);assert.equal(c.run('recommendedTopics().length'),0);
+ c.browser.set(key,JSON.stringify(Array.from({length:8},(_,i)=>({id:String(i),at:now-i,topics:[{id:microscopyTopic,earned:0,available:3,questions:3}]}))));
+ assert.equal(c.run('readRevisionHistory().length'),5);assert.equal(c.run('recommendedTopics()[0]'),microscopyTopic);
+ c.browser.set(key,'not json');assert.equal(c.run('readRevisionHistory().length'),0);
+});
+test('fixed, homework and hidden-score practice do not save personalisation evidence',async()=>{
+ for(const mode of ['fixed','homework','hidden']){
+  const a=structuredClone(cellsRevision);a.settings.fixedQuestionSet=mode==='fixed';if(mode==='hidden')a.settings.showFinalScore=false;
+  const c=clientHarness(mockReceiver('staging'),a,{homework:mode==='homework',rememberRevision:true,revisionMode:'recommended',difficulty:'standard'});
+  await c.begin();assert.equal(c.run('rememberRevision'),false);await c.finish();
+  assert.equal([...c.browser.keys()].some(k=>k.endsWith(':topic-progress-v1')),false);
+ }
+});
+test('correct answers and timed-out answers alone do not generate weakness recommendations',async()=>{
+ const r=mockReceiver('staging'),c=clientHarness(r,cellsRevision,{revisionMode:'timed',revisionTimer:'turbo',difficulty:'standard',rememberRevision:true});
+ await c.begin();const total=c.run('activityQuestions.length');
+ for(let i=0;i<total;i++){
+   if(i%2){c.run('selectedAnswer=activityQuestions[currentQuestionIndex].answer;submitAnswer()');}
+   else c.advance(16000);
+   c.run('nextQuestion()');
+ }
+ await c.settle();assert.equal(c.run('studentResponses.filter(r=>r.timedOut).length'),5);
+ const evidence=JSON.parse(c.run('JSON.stringify(readRevisionHistory())'));
+ assert.ok(evidence.length);assert.ok(evidence[0].topics.every(t=>t.earned===t.available));
+ assert.equal(c.run('recommendedTopics().length'),0);assert.equal(c.run('submissionConfirmed'),true);
 });

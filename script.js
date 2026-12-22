@@ -1,6 +1,6 @@
 // Stabilisation branch: no production receiver or credential is bundled.
 const RESULTS_ENDPOINT = window.SB3K_STAGING_CONFIG?.resultsEndpoint || "";
-const PLATFORM_VERSION = "0.5.5";
+const PLATFORM_VERSION = "0.5.6";
 const IDENTITY_PROTOCOL = "five-digit-v1";
 const validCode = value => typeof value === "string" && /^[0-9]{5}$/.test(value);
 const validClass = value => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9 ._&+\/-]{0,39}$/.test(value) && /[A-Za-z]/.test(value) && value === value.trim();
@@ -12,7 +12,11 @@ let revisionLength = "10";
 let revisionMode = "custom";
 let revisionTopic = "";
 let revisionTimerMode = null;
-const REVISION_MODES = ["custom", "quick", "focus", "mixed", "progressive", "timed"];
+let rememberRevision = false;
+let revisionPlanKind = "";
+const PERSONALISATION_DAYS = 30;
+const PERSONALISATION_LIMIT = 5;
+const REVISION_MODES = ["custom", "quick", "focus", "mixed", "progressive", "timed", "recommended"];
 
 function studentRevisionEnabled() {
     return Boolean(activity) && !assignedClass && activity.mode !== "homework" && supportsDifficulty();
@@ -31,6 +35,10 @@ function revisionTopicChoices() {
     }
     return [...choices].sort((a,b) => a[1].localeCompare(b[1]));
 }
+function personalisationEnabled() {
+    return studentRevisionEnabled() && activity.settings?.showFinalScore !== false
+        && activity.settings?.feedback?.onResultsScreen !== false;
+}
 function renderRevisionMenu() {
     const enabled = studentRevisionEnabled();
     document.getElementById("studentRevisionMenu").classList.toggle("hidden", !enabled);
@@ -40,6 +48,8 @@ function renderRevisionMenu() {
     const timing = document.getElementById("revisionTimer");
     mode.value = revisionMode;
     timing.value = revisionTimerMode ?? "normal";
+    document.getElementById("rememberRevision").checked = rememberRevision;
+    document.getElementById("rememberRevisionOptions").classList.toggle("hidden", !personalisationEnabled());
     topic.replaceChildren();
     for (const [id, name] of revisionTopicChoices()) {
         const option = document.createElement("option");
@@ -64,6 +74,7 @@ function updateRevisionControls() {
     if (progressive) difficulty.value = "progressive";
     document.getElementById("revisionModeHelp").textContent = ({
         custom:"Choose your difficulty and number of questions.",
+        recommended:"Practise topics that need more work, with a mix of other questions. If there is no usable remembered progress, you get mixed revision. Tick the checkbox to remember this attempt. Choose 10 or 20 for targeted practice; All questions uses the full eligible pool.",
         quick:"Ten standard questions, without a timer.",
         focus:"Practise a single topic at your chosen difficulty. If fewer questions are available, you will receive the available questions.",
         mixed:"Draw questions from as many topics in this bank as possible.",
@@ -308,6 +319,7 @@ document
         returnToStart
     );
 
+document.getElementById("clearRevisionHistory").addEventListener("click", clearRevisionHistory);
 for (const id of ["revisionMode", "revisionTimer"]) {
     document.getElementById(id).addEventListener("change", updateRevisionControls);
 }
@@ -387,6 +399,8 @@ async function startActivity() {
     revisionMode = "custom";
     revisionTopic = "";
     revisionTimerMode = null;
+    rememberRevision = personalisationEnabled() && document.getElementById("rememberRevision").checked === true;
+    revisionPlanKind = "";
     if (studentRevisionEnabled()) {
         const selectedMode = document.getElementById("revisionMode").value;
         revisionMode = REVISION_MODES.includes(selectedMode) ? selectedMode : "custom";
@@ -491,7 +505,7 @@ function saveSession() {
             submissionReportingPending,
             homeworkKey,
             revisionDifficulty,
-            revisionLength, revisionMode, revisionTopic, revisionTimerMode
+            revisionLength, revisionMode, revisionTopic, revisionTimerMode, rememberRevision, revisionPlanKind
         });
         sessionStorage.setItem(sessionStorageKey, snapshot);
         if (!assignedClass && selectedActivityId === DEFAULT_ACTIVITY_ID) {
@@ -546,6 +560,8 @@ function restoreSession(persistentKey) {
     revisionMode = studentRevisionEnabled() && REVISION_MODES.includes(saved.revisionMode) ? saved.revisionMode : "custom";
     revisionTopic = revisionMode === "focus" ? saved.revisionTopic ?? "" : "";
     revisionTimerMode = studentRevisionEnabled() && Object.hasOwn(TIMER_MODES, saved.revisionTimerMode) ? saved.revisionTimerMode : null;
+    rememberRevision = personalisationEnabled() && saved.rememberRevision === true;
+    revisionPlanKind = revisionMode === "recommended" && ["targeted", "mixed"].includes(saved.revisionPlanKind) ? saved.revisionPlanKind : "";
     Object.assign(student, saved.student);
     renderActivityHeading();
     saveSession();
@@ -631,6 +647,98 @@ function recordRevisionExposure() {
     }
 }
 
+// Browser-only, opt-in summaries. A five-digit code is an identifier, not authentication.
+function readRevisionHistory() {
+    if (!homeworkKey || !personalisationEnabled()) return [];
+    try {
+        const key = homeworkKey + ":topic-progress-v1";
+        const stored = JSON.parse(localStorage.getItem(key));
+        if (!Array.isArray(stored)) return [];
+        const cutoff = Date.now() - PERSONALISATION_DAYS * 86400000;
+        const valid = stored.filter(a => typeof a?.id === "string" && Number.isFinite(a.at)
+            && a.at >= cutoff && a.at <= Date.now() && Array.isArray(a.topics));
+        const seen = new Set();
+        const recent = valid.sort((a,b) => b.at-a.at).filter(a => {
+            if (seen.has(a.id)) return false;
+            seen.add(a.id); return true;
+        }).slice(0, PERSONALISATION_LIMIT);
+        // Prune when accessed; browsers do not guarantee deletion while the site is closed.
+        if (recent.length !== stored.length) {
+            try {
+                if (recent.length) localStorage.setItem(key, JSON.stringify(recent));
+                else localStorage.removeItem(key);
+            } catch { /* recommendations still use only unexpired evidence */ }
+        }
+        return recent;
+    } catch { return []; }
+}
+
+function recordRevisionHistory() {
+    if (!rememberRevision || !homeworkKey || !personalisationEnabled()
+        || studentResponses.length !== activityQuestions.length || !activityQuestions.length) return false;
+    const completedAt = Date.parse(sessionCompletedAt);
+    if (!Number.isFinite(completedAt) || completedAt < Date.now() - PERSONALISATION_DAYS * 86400000 || completedAt > Date.now()) return false;
+    try {
+        const history = readRevisionHistory();
+        if (history.some(a => a.id === sessionId)) return true;
+        const topics = new Map();
+        for (const response of studentResponses) {
+            // Time pressure is not necessarily a knowledge gap.
+            if (response.timedOut || !Number.isFinite(response.marksAvailable)
+                || response.marksAvailable <= 0 || !Number.isFinite(response.marksAwarded)
+                || response.marksAwarded < 0 || response.marksAwarded > response.marksAvailable) continue;
+            const ids = new Set(revisionTags(response).map(t => t.id));
+            for (const id of ids) {
+                const topic = topics.get(id) ?? {id, earned:0, available:0, questions:0};
+                topic.earned += response.marksAwarded;
+                topic.available += response.marksAvailable;
+                topic.questions++;
+                topics.set(id, topic);
+            }
+        }
+        if (!topics.size) return false;
+        history.push({id:sessionId, at:completedAt, topics:[...topics.values()]});
+        history.sort((a,b) => b.at-a.at);
+        localStorage.setItem(homeworkKey + ":topic-progress-v1", JSON.stringify(history.slice(0, PERSONALISATION_LIMIT)));
+        return true;
+    } catch { return false; }
+}
+
+function recommendedTopics() {
+    const known = new Set(revisionTopicChoices().map(([id]) => id));
+    const evidence = new Map();
+    for (const attempt of readRevisionHistory()) {
+        const seen = new Set();
+        for (const t of attempt.topics) {
+            if (!known.has(t?.id) || seen.has(t.id) || !Number.isFinite(t.earned)
+                || !Number.isFinite(t.available) || !Number.isSafeInteger(t.questions)
+                || t.available <= 0 || t.earned < 0 || t.earned > t.available || t.questions <= 0) continue;
+            seen.add(t.id);
+            const topic = evidence.get(t.id) ?? {id:t.id, earned:0, available:0, questions:0};
+            topic.earned += t.earned;
+            topic.available += t.available;
+            topic.questions += t.questions;
+            evidence.set(t.id, topic);
+        }
+    }
+    return [...evidence.values()].filter(t => t.questions >= 2 && t.available >= 3 && t.earned/t.available < .75)
+        .sort((a,b) => a.earned/a.available - b.earned/b.available || b.available-a.available || a.id.localeCompare(b.id))
+        .slice(0,3).map(t => t.id);
+}
+
+function clearRevisionHistory() {
+    if (!homeworkKey || !personalisationEnabled() || currentQuestionIndex < activityQuestions.length) return;
+    rememberRevision = false;
+    document.getElementById("rememberRevision").checked = false;
+    const status = document.getElementById("revisionHistoryStatus");
+    try {
+        localStorage.removeItem(homeworkKey + ":topic-progress-v1");
+        status.textContent = "Remembered topic progress cleared on this browser. Submitted results are unchanged.";
+        document.getElementById("clearRevisionHistory").classList.add("hidden");
+    } catch { status.textContent = "Could not clear remembered progress. Use your browser's site-data settings."; }
+    saveSession();
+}
+
 function prepareActivityQuestions() {
     activityQuestions =
         cloneData(
@@ -647,6 +755,10 @@ function prepareActivityQuestions() {
             ? [0.3 * count, 0.4 * count, 0.3 * count] : [count];
         const studentMenu = studentRevisionEnabled();
         const families = new Set(), topicCounts = new Map();
+        const recommended = studentMenu && revisionMode === "recommended";
+        const targets = new Set(recommended && personalisationEnabled() ? recommendedTopics() : []);
+        const targeted = q => revisionTags(q).some(tag => targets.has(tag.id));
+        revisionPlanKind = recommended ? "mixed" : "";
         const candidates = revisionMode === "focus" && studentMenu
             ? activityQuestions.filter(q => revisionTags(q).some(tag => tag.id === revisionTopic))
             : activityQuestions;
@@ -662,12 +774,21 @@ function prepareActivityQuestions() {
                 const tags = revisionTags(q);
                 return tags.length ? Math.min(...tags.map(t => topicCounts.get(t.id) ?? 0)) : 0;
             };
+            const targetLimit = Math.ceil(limit * .6);
+            let targetCount = 0;
             while (chosen.length < limit) {
+                const preferTarget = targetCount < targetLimit;
+                const targetPriority = q => Number(targeted(q) !== preferTarget);
                 pool.sort((a,b) => Number(families.has(revisionFamily(a))) - Number(families.has(revisionFamily(b)))
-                    || (revisionMode === "mixed" ? usage(a) - usage(b) : 0)
+                    || (recommended && targets.size && revisionLength !== "all" ? targetPriority(a) - targetPriority(b) : 0)
+                    || (revisionMode === "mixed" || recommended ? usage(a) - usage(b) : 0)
                     || (exposure[a.id] ?? 0) - (exposure[b.id] ?? 0));
                 const q = pool.shift();
                 chosen.push(q);
+                if (recommended && targeted(q)) {
+                    targetCount++;
+                    if (revisionLength !== "all") revisionPlanKind = "targeted";
+                }
                 families.add(revisionFamily(q));
                 for (const tag of revisionTags(q)) topicCounts.set(tag.id, (topicCounts.get(tag.id) ?? 0) + 1);
             }
@@ -820,6 +941,11 @@ function checkQuestionTypes(data) {
 
 
 function showQuestion(index,resuming=false) {
+    const planStatus = document.getElementById("revisionPlanStatus");
+    planStatus.classList.toggle("hidden", revisionMode !== "recommended");
+    planStatus.textContent = revisionPlanKind === "targeted"
+        ? "Recommended practice • targeted questions with general revision"
+        : revisionMode === "recommended" ? "Recommended practice • mixed revision" : "";
     stopQuestionTimer();
     if(!resuming)questionDeadline=null;
     selectedAnswer = null;
@@ -1317,6 +1443,12 @@ function showResults() {
     summary.classList.toggle("hidden",!timerLimit());
     if (!finalResultPacket) recordRevisionExposure();
     sessionCompletedAt ||= new Date().toISOString();
+    const remembered = recordRevisionHistory();
+    const historyStatus = document.getElementById("revisionHistoryStatus");
+    historyStatus.textContent = rememberRevision
+        ? remembered ? "Topic progress remembered on this browser." : "Topic progress was not remembered."
+        : "";
+    document.getElementById("clearRevisionHistory").classList.toggle("hidden", readRevisionHistory().length === 0);
 
     document
         .getElementById(
@@ -2214,6 +2346,9 @@ function returnToStart() {
     finalResultPacket = null;
     submissionInProgress = false;
 
+    rememberRevision = false;
+    revisionPlanKind = "";
+    document.getElementById("rememberRevision").checked = false;
     student.studentId = "";
     student.name = "";
     student.className = "";
