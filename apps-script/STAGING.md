@@ -1,3 +1,13 @@
+# Receiver v0.3.18 / client v0.5.2 — numerical-answer capability candidate
+
+**Staging source only; not deployed or approved for production.** The new `questionType: "number"` responses use canonical JSON arrays `[value]` and `[expected,tolerance]` in the existing answer text columns. The receiver checks finite bounded values, nonnegative tolerance, canonical representation and inclusive decimal-distance marking, with unchanged legacy MCQ/multi-select and short-answer validation. Health advertises `numericAnswerProtocol: 1` alongside `shortAnswerProtocol: 1`. A client retains any result containing numeric answers rather than POST to an older receiver. No sheet columns, queue schema or protocol version changed.
+
+Local regression: **151/151 passing**, including 15-significant-digit parsing, decimal tolerance boundaries, negative and zero answers, scientific notation, browser resume, capability gating, idempotent retry and malicious/inconsistent numerical packet rejection. This is not a live Google Apps Script result.
+
+When authorised to upgrade the separate synthetic-only owner-private staging deployment, verify all pending queue entries DONE, replace Code.gs, run setupQueueWorker (retain exactly one owner trigger), run processSubmissionQueue for the version-bound heartbeat, and deploy privately. Verify version 0.3.18, protocol 2, five-digit identity, both answer capabilities, staging and queueReady. Test mixed-format quizzes, queue processing, reporting and actual school-device concurrency with synthetic identities before any production release. Historical staging evidence below applies only to its stated version.
+
+---
+
 # Receiver v0.3.17 / client v0.5.1 — short-answer capability candidate
 
 **Staging source only; not deployed or approved for production.** Short-answer packets use the optional `questionType: "short_answer"` field and canonical JSON-array strings for the one normalised response and sorted 1–10 accepted alternatives. The receiver verifies exact membership and mark consistency, while previous choice-based packets keep string equality. The health response advertises `shortAnswerProtocol: 1`; the client refuses POST for short-answer packets without that capability and retains the packet for retry. Sheet columns and queue protocol remain unchanged. Free-text entry may contain personal information; use fictional TEST responses only and approve data retention/access before real students.
