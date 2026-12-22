@@ -1,6 +1,6 @@
 // Stabilisation branch: no production receiver or credential is bundled.
 const RESULTS_ENDPOINT = window.SB3K_STAGING_CONFIG?.resultsEndpoint || "";
-const PLATFORM_VERSION = "0.4.13";
+const PLATFORM_VERSION = "0.5.0";
 const IDENTITY_PROTOCOL = "five-digit-v1";
 const validCode = value => typeof value === "string" && /^[0-9]{5}$/.test(value);
 const validClass = value => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9 ._&+\/-]{0,39}$/.test(value) && /[A-Za-z]/.test(value) && value === value.trim();
@@ -103,6 +103,7 @@ async function loadActivity() {
         if (data.activityId !== entry.id) {
             throw new Error("Activity ID does not match the manifest.");
         }
+        checkQuestionTypes(data);
         activity = assignedClass ? { ...data, mode: "homework" } : data;
         renderActivityHeading();
     } catch (error) {
@@ -425,7 +426,7 @@ function restoreSession(persistentKey) {
     document.getElementById("questionArea").classList.remove("hidden");
     showQuestion(currentQuestionIndex);
     document.querySelectorAll(".answer-button").forEach(button => {
-        if (button.textContent === savedAnswer) button.click();
+        if (Array.isArray(savedAnswer) ? savedAnswer.includes(button.textContent) : button.textContent === savedAnswer) button.click();
     });
 
     const response = studentResponses[currentQuestionIndex];
@@ -593,6 +594,21 @@ function shuffleArray(array) {
 }
 
 /* ===== QUESTION ENGINE ===== */
+// Canonical string representation keeps the existing receiver equality contract.
+const isMulti = q => q.type === "multi_select";
+const answerSet = values => JSON.stringify([...values].sort());
+const correctOptions = q => isMulti(q) ? q.answers : [q.answer];
+const selectedOptions = () => Array.isArray(selectedAnswer) ? selectedAnswer : selectedAnswer === null ? [] : [selectedAnswer];
+function checkQuestionTypes(data) {
+    if (!Array.isArray(data.questions) || !data.questions.length) throw Error("No questions");
+    for (const q of data.questions) {
+        if (!["mcq","multi_select"].includes(q.type) || !Array.isArray(q.options) || q.options.length < 2 || q.options.length > 6 ||
+            q.options.some(o=>typeof o!=="string"||!o.trim()) || new Set(q.options).size!==q.options.length ||
+            (isMulti(q) ? !Array.isArray(q.answers)||q.answers.length<2||new Set(q.answers).size!==q.answers.length||q.answers.some(a=>!q.options.includes(a))||"answer" in q
+                        : typeof q.answer!=="string"||!q.options.includes(q.answer)||"answers" in q)) throw Error("Invalid or unsupported question: "+q.id);
+    }
+}
+
 
 function showQuestion(index) {
     selectedAnswer = null;
@@ -659,6 +675,11 @@ function showQuestion(index) {
         );
 
     answerArea.innerHTML = "";
+    if (isMulti(question)) {
+        const instruction = document.createElement("p");
+        instruction.textContent = "Select all correct answers, then submit. All selections must be correct.";
+        answerArea.appendChild(instruction);
+    }
 
     question.options.forEach(
         option => {
@@ -677,9 +698,19 @@ function showQuestion(index) {
                 "answer-button"
             );
 
+            button.setAttribute("aria-pressed","false");
             button.addEventListener(
                 "click",
                 () => {
+                    if (isMulti(question)) {
+                        const previous = selectedOptions();
+                        const on = !previous.includes(option);
+                        selectedAnswer = on ? [...previous,option] : previous.filter(v=>v!==option);
+                        button.classList.toggle("selected",on);
+                        button.setAttribute("aria-pressed",String(on));
+                        saveSession();
+                        return;
+                    }
                     selectedAnswer =
                         option;
 
@@ -689,6 +720,7 @@ function showQuestion(index) {
                         )
                         .forEach(
                             answerButton => {
+                                answerButton.setAttribute("aria-pressed","false");
                                 answerButton
                                     .classList
                                     .remove(
@@ -700,6 +732,7 @@ function showQuestion(index) {
                     button.classList.add(
                         "selected"
                     );
+                    button.setAttribute("aria-pressed","true");
                     saveSession();
                 }
             );
@@ -769,7 +802,7 @@ function submitAnswer() {
 
     if (studentResponses[currentQuestionIndex]) return;
 
-    if (!selectedAnswer) {
+    if (!selectedAnswer || (isMulti(question) && (!Array.isArray(selectedAnswer) || !selectedAnswer.length || new Set(selectedAnswer).size !== selectedAnswer.length || selectedAnswer.some(a=>!question.options.includes(a))))) {
         feedbackBox.textContent =
             "Please select an answer before submitting.";
 
@@ -783,9 +816,9 @@ function submitAnswer() {
         return;
     }
 
-    const isCorrect =
-        selectedAnswer ===
-        question.answer;
+    const submitted = isMulti(question) ? answerSet(selectedAnswer) : selectedAnswer;
+    const expected = isMulti(question) ? answerSet(question.answers) : question.answer;
+    const isCorrect = submitted === expected;
 
     const marksAwarded =
         isCorrect
@@ -813,10 +846,10 @@ function submitAnswer() {
             question.question,
 
         selectedAnswer:
-            selectedAnswer,
+            submitted,
 
         correctAnswer:
-            question.answer,
+            expected,
 
         isCorrect:
             isCorrect,
@@ -874,8 +907,7 @@ function renderAnswerFeedback(question, isCorrect) {
 
             if (
                 showCorrectAnswers &&
-                button.textContent ===
-                    question.answer
+                correctOptions(question).includes(button.textContent)
             ) {
                 button.classList.add(
                     "correct-answer"
@@ -883,10 +915,8 @@ function renderAnswerFeedback(question, isCorrect) {
             }
 
             if (
-                button.textContent ===
-                    selectedAnswer &&
-                selectedAnswer !==
-                    question.answer
+                selectedOptions().includes(button.textContent) &&
+                !correctOptions(question).includes(button.textContent)
             ) {
                 button.classList.add(
                     "incorrect-answer"
@@ -938,9 +968,7 @@ function renderAnswerFeedback(question, isCorrect) {
         if (showCorrectAnswers) {
             feedbackHtml +=
                 "<br>The correct answer is: <strong>" +
-                escapeHtml(
-                    question.answer
-                ) +
+                escapeHtml(correctOptions(question).join("; ")) +
                 "</strong>";
         }
 
