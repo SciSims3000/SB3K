@@ -1,6 +1,6 @@
 // Stabilisation branch: no production receiver or credential is bundled.
 const RESULTS_ENDPOINT = window.SB3K_STAGING_CONFIG?.resultsEndpoint || "";
-const PLATFORM_VERSION = "0.5.1";
+const PLATFORM_VERSION = "0.5.2";
 const IDENTITY_PROTOCOL = "five-digit-v1";
 const validCode = value => typeof value === "string" && /^[0-9]{5}$/.test(value);
 const validClass = value => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9 ._&+\/-]{0,39}$/.test(value) && /[A-Za-z]/.test(value) && value === value.trim();
@@ -429,7 +429,7 @@ function restoreSession(persistentKey) {
         if (Array.isArray(savedAnswer) ? savedAnswer.includes(button.textContent) : button.textContent === savedAnswer) button.click();
     });
 
-    if (isShort(activityQuestions[currentQuestionIndex]) && typeof savedAnswer === "string") {
+    if (isTyped(activityQuestions[currentQuestionIndex]) && typeof savedAnswer === "string") {
         selectedAnswer = savedAnswer;
         document.getElementById("shortAnswerInput").value = savedAnswer;
         saveSession();
@@ -603,6 +603,41 @@ function shuffleArray(array) {
 const isMulti = q => q.type === "multi_select";
 const answerSet = values => JSON.stringify([...values].sort());
 const isShort = q => q.type === "short_answer";
+const isNumber = q => q.type === "number";
+const isTyped = q => isShort(q)||isNumber(q);
+// Numerical answers use up to 15 significant decimal digits, with inclusive absolute tolerance.
+const significantDigits = text => text.split(/[eE]/)[0].replace(/[^0-9]/g,"").replace(/^0+|0+$/g,"").length;
+const validNumber = n => typeof n==="number" && Number.isFinite(n) && (n===0 || (Math.abs(n)>=1e-300 && Math.abs(n)<=1e300)) && significantDigits(String(n))<=15;
+function parseNumberAnswer(raw) {
+    if (typeof raw!=="string" || raw.length>100) return null;
+    const text=raw.trim();
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text) || significantDigits(text)>15) return null;
+    const n=Number(text);
+    return validNumber(n) && (n!==0 || significantDigits(text)===0) ? n : null;
+}
+function decimalWithin(value, expected, tolerance) {
+    if (!validNumber(value)||!validNumber(expected)||!validNumber(tolerance)||tolerance<0) return false;
+    const parts = n => {
+        const [mantissa,exponent="0"]=String(Math.abs(n)).split("e");
+        return {digits:mantissa.replace(".",""),scale:Number(exponent)-(mantissa.split(".")[1]||"").length};
+    };
+    const p=[value,expected,tolerance].map(parts), scale=Math.min(...p.map(n=>n.scale));
+    const strip=s=>s.replace(/^0+(?=\d)/,"");
+    const [a,b,t]=p.map(n=>strip(n.digits+"0".repeat(n.scale-scale)));
+    const cmp=(x,y)=>x.length-y.length || (x===y?0:x>y?1:-1);
+    function arithmetic(x,y,add) {
+        if(!add&&cmp(x,y)<0)[x,y]=[y,x];
+        let carry=0,out="",i=x.length-1,j=y.length-1;
+        while(i>=0||j>=0) {
+            let n=(i>=0?Number(x[i--]):0)+(add?1:-1)*(j>=0?Number(y[j--]):0)+carry;
+            carry=add?Math.floor(n/10):n<0?-1:0;
+            out=String((n+10)%10)+out;
+        }
+        return strip((add&&carry?String(carry):"")+out);
+    }
+    return cmp(arithmetic(a,b,(value<0)!==(expected<0)),t)<=0;
+}
+
 const normalizeShort = v => v.normalize("NFC").trim().replace(/\s+/g," ").toLowerCase().normalize("NFC");
 const validShortText = v => typeof v === "string" && v.length <= 200 && normalizeShort(v).length > 0 && normalizeShort(v).length <= 200;
 const validShortKeys = a => Array.isArray(a) && a.length >= 1 && a.length <= 10 && a.every(validShortText) && new Set(a.map(normalizeShort)).size === a.length;
@@ -611,6 +646,10 @@ const selectedOptions = () => Array.isArray(selectedAnswer) ? selectedAnswer : s
 function checkQuestionTypes(data) {
     if (!Array.isArray(data.questions) || !data.questions.length) throw Error("No questions");
     for (const q of data.questions) {
+        if (isNumber(q)) {
+            if (!validNumber(q.answer)||!validNumber(q.tolerance)||q.tolerance<0||"options" in q||"answers" in q) throw Error("Invalid numerical answer: "+q.id);
+            continue;
+        }
         if (isShort(q)) {
             if (!validShortKeys(q.answers) || "options" in q || "answer" in q) throw Error("Invalid short answer: "+q.id);
             continue;
@@ -694,15 +733,15 @@ function showQuestion(index) {
         answerArea.appendChild(instruction);
     }
 
-    if (isShort(question)) {
+    if (isTyped(question)) {
         const label = document.createElement("label");
-        label.textContent = "Type your answer (do not include personal details).";
+        label.textContent = isNumber(question) ? "Enter a number only (no units). Scientific notation is accepted." : "Type your answer (do not include personal details).";
         label.setAttribute("for","shortAnswerInput");
         answerArea.appendChild(label);
         const input = document.createElement("input");
         input.type = "text";
         input.id = "shortAnswerInput";
-        input.maxLength = 200;
+        input.maxLength = isNumber(question) ? 100 : 200;
         input.autocomplete = "off";
         input.style.width = "100%";
         input.style.fontSize = "1rem";
@@ -830,9 +869,9 @@ function submitAnswer() {
 
     if (studentResponses[currentQuestionIndex]) return;
 
-    if (!selectedAnswer || (isShort(question) && !validShortText(selectedAnswer)) || (isMulti(question) && (!Array.isArray(selectedAnswer) || !selectedAnswer.length || new Set(selectedAnswer).size !== selectedAnswer.length || selectedAnswer.some(a=>!question.options.includes(a))))) {
+    if (!selectedAnswer || (isShort(question) && !validShortText(selectedAnswer)) || (isNumber(question) && parseNumberAnswer(selectedAnswer)===null) || (isMulti(question) && (!Array.isArray(selectedAnswer) || !selectedAnswer.length || new Set(selectedAnswer).size !== selectedAnswer.length || selectedAnswer.some(a=>!question.options.includes(a))))) {
         feedbackBox.textContent =
-            isShort(question) ? "Please enter an answer of 1–200 characters." : "Please select an answer before submitting.";
+            isNumber(question) ? "Please enter a valid number without units (up to 15 significant digits)." : isShort(question) ? "Please enter an answer of 1–200 characters." : "Please select an answer before submitting.";
 
         feedbackBox.className =
             "feedback-box warning";
@@ -844,9 +883,9 @@ function submitAnswer() {
         return;
     }
 
-    const submitted = isShort(question) ? answerSet([normalizeShort(selectedAnswer)]) : isMulti(question) ? answerSet(selectedAnswer) : selectedAnswer;
-    const expected = isShort(question) ? answerSet(question.answers.map(normalizeShort)) : isMulti(question) ? answerSet(question.answers) : question.answer;
-    const isCorrect = isShort(question) ? question.answers.map(normalizeShort).includes(normalizeShort(selectedAnswer)) : submitted === expected;
+    const submitted = isNumber(question) ? JSON.stringify([parseNumberAnswer(selectedAnswer)]) : isShort(question) ? answerSet([normalizeShort(selectedAnswer)]) : isMulti(question) ? answerSet(selectedAnswer) : selectedAnswer;
+    const expected = isNumber(question) ? JSON.stringify([question.answer,question.tolerance]) : isShort(question) ? answerSet(question.answers.map(normalizeShort)) : isMulti(question) ? answerSet(question.answers) : question.answer;
+    const isCorrect = isNumber(question) ? decimalWithin(parseNumberAnswer(selectedAnswer),question.answer,question.tolerance) : isShort(question) ? question.answers.map(normalizeShort).includes(normalizeShort(selectedAnswer)) : submitted === expected;
 
     const marksAwarded =
         isCorrect
@@ -866,7 +905,7 @@ function submitAnswer() {
             currentQuestionIndex + 1,
 
         difficulty: question.difficulty,
-        ...(isShort(question) ? {questionType:"short_answer"} : {}),
+        ...(isTyped(question) ? {questionType:question.type} : {}),
 
         questionId:
             question.id,
@@ -900,7 +939,7 @@ function submitAnswer() {
 function renderAnswerFeedback(question, isCorrect) {
     const feedbackBox = document.getElementById("feedbackBox");
     const submitButton = document.getElementById("submitAnswerButton");
-    if (isShort(question)) document.getElementById("shortAnswerInput").disabled = true;
+    if (isTyped(question)) document.getElementById("shortAnswerInput").disabled = true;
 
     const feedbackSettings =
         activity.settings
@@ -998,7 +1037,7 @@ function renderAnswerFeedback(question, isCorrect) {
         if (showCorrectAnswers) {
             feedbackHtml +=
                 "<br>The correct answer is: <strong>" +
-                escapeHtml(correctOptions(question).join("; ")) +
+                escapeHtml(isNumber(question) ? String(question.answer)+(question.tolerance>0?" (±"+question.tolerance+")":"") : correctOptions(question).join("; ")) +
                 "</strong>";
         }
 
@@ -1292,6 +1331,7 @@ async function submitResultPacket(packet) {
         if (packet.responses.some(r=>r.questionType==="short_answer") && health.shortAnswerProtocol !== 1) {
             throw new Error("Receiver does not yet support short answers");
         }
+        if (packet.responses.some(r=>r.questionType==="number") && health.numericAnswerProtocol !== 1) throw new Error("Receiver does not yet support numerical answers");
         const response = await fetch(RESULTS_ENDPOINT, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
