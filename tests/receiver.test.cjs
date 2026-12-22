@@ -113,7 +113,7 @@ test('schema expansion preserves a blank column and existing data',()=>{
 
 // Exercise the unmodified production client in a minimal browser double. No HTTP
 // request can reach the live endpoint: all fetches are intercepted here.
-function clientHarness(receiver, activity, {homework=false, ackLoss=false, stored, local, difficulty='progressive', length='10', studentCode='00012', assignmentURL,clock={now:Date.now()}}={}) {
+function clientHarness(receiver, activity, {homework=false, ackLoss=false, stored, local, difficulty='progressive', length='10', studentCode='00012', assignmentURL,revisionMode='custom',revisionTopic='',revisionTimer='normal',clock={now:Date.now()}}={}) {
   const elements=new Map(), listeners=new Map(), sent=[];
   const storage=map=>({getItem:key=>map.get(key)??null,setItem:(key,value)=>map.set(key,value),removeItem:key=>map.delete(key)});
   const tab=stored??new Map(), browser=local??new Map();
@@ -147,7 +147,7 @@ function clientHarness(receiver, activity, {homework=false, ackLoss=false, store
   vm.runInContext(readFileSync('script.js','utf8'),context);
   const run=code=>vm.runInContext(code,context);
   return {state,tab,browser,run,get,sent,timers,clock,advance(ms){clock.now+=ms;for(const [id,t] of [...timers])if(t.due<=clock.now&&timers.delete(id))t.fn()},async settle(){await new Promise(resolve=>setImmediate(resolve))},async begin(){
-    await this.settle();get('studentId').value=studentCode;get('studentClass').value='TEST';get('revisionDifficulty').value=difficulty;get('revisionLength').value=length;
+    await this.settle();get('studentId').value=studentCode;get('studentClass').value='TEST';get('revisionDifficulty').value=difficulty;get('revisionLength').value=length;get('revisionMode').value=revisionMode;get('revisionTopic').value=revisionTopic;get('revisionTimer').value=revisionTimer;
     await run('startActivity()');
   },async finish(){
     const n=run('activityQuestions.length');assert.ok(n>0);
@@ -627,4 +627,49 @@ test('timed read-only history does not restart the current deadline',async()=>{
  c.run('selectedAnswer=activityQuestions[0].answer;submitAnswer();nextQuestion()');
  const deadline=c.run('questionDeadline');c.get('previousAnswersSection').open=true;c.advance(1000);
  assert.equal(c.run('questionDeadline'),deadline);assert.equal(c.run('currentQuestionIndex'),1);
+});
+
+const cellsRevision = activities.find(a=>a.activityId === 'year7-cells-revision');
+test('quick revision is ten standard untimed questions, even with other controls set',async()=>{
+ const c=clientHarness(mockReceiver('staging'),cellsRevision,{revisionMode:'quick',difficulty:'hard',length:'20'});
+ await c.begin();assert.equal(c.run('activityQuestions.length'),10);
+ assert.equal(c.run('activityQuestions.every(q=>q.difficulty==="standard")'),true);
+ assert.equal(c.run('timerLimit()'),0);
+ await c.finish();assert.equal(c.run('submissionConfirmed'),true);
+});
+test('topic focus uses the fine-grained tags and restores the exact attempt',async()=>{
+ const topic='year7-cells-revision-microscopy',r=mockReceiver('staging');
+ const c=clientHarness(r,cellsRevision,{revisionMode:'focus',revisionTopic:topic,difficulty:'easy',length:'all'});
+ await c.begin();assert.ok(c.run('activityQuestions.length')>0);
+ assert.equal(c.run('activityQuestions.every(q=>q.difficulty==="easy" && revisionTags(q).some(t=>t.id===revisionTopic))'),true);
+ const ids=c.run('JSON.stringify(activityQuestions.map(q=>q.id))');
+ const resumed=clientHarness(r,cellsRevision,{stored:c.tab,local:c.browser});
+ await resumed.settle();assert.equal(resumed.run('revisionMode'),'focus');assert.equal(resumed.run('revisionTopic'),topic);
+ assert.equal(resumed.run('JSON.stringify(activityQuestions.map(q=>q.id))'),ids);
+});
+test('mixed revision samples multiple topics before repeating a family',async()=>{
+ const c=clientHarness(mockReceiver('staging'),cellsRevision,{revisionMode:'mixed',difficulty:'standard',length:'10'});
+ await c.begin();
+ assert.equal(c.run('activityQuestions.length'),10);
+ assert.ok(c.run('new Set(activityQuestions.flatMap(q=>revisionTags(q).map(t=>t.id))).size')>=4);
+ assert.equal(c.run('new Set(activityQuestions.map(revisionFamily)).size'),10);
+});
+test('progressive revision enforces an increasing 3/4/3 challenge',async()=>{
+ const c=clientHarness(mockReceiver('staging'),cellsRevision,{revisionMode:'progressive',difficulty:'hard',length:'10'});
+ await c.begin();assert.equal(c.run('activityQuestions.map(q=>q.difficulty).join(",")'),'easy,easy,easy,standard,standard,standard,standard,hard,hard,hard');
+});
+test('student timed challenge resumes with its selected timer and sends a valid result',async()=>{
+ const r=mockReceiver('staging'),c=clientHarness(r,cellsRevision,{revisionMode:'timed',revisionTimer:'turbo',difficulty:'standard'});
+ await c.begin();assert.equal(c.run('timerLimit()'),15);
+ const resumed=clientHarness(r,cellsRevision,{stored:c.tab,local:c.browser,clock:c.clock});
+ await resumed.settle();assert.equal(resumed.run('timerLimit()'),15);
+ await resumed.finish();assert.equal(resumed.run('submissionConfirmed'),true);assert.equal(resumed.sent[0].activity.timerMode,'turbo');
+});
+test('homework and fixed teacher assignments cannot be overridden by the student menu',async()=>{
+ for(const fixed of [false,true]){
+  const a=structuredClone(cellsRevision);a.settings.fixedQuestionSet=fixed;a.settings.timerMode='normal';
+  const c=clientHarness(mockReceiver('staging'),a,{homework:!fixed,revisionMode:'timed',revisionTimer:'insane'});
+  await c.begin();assert.equal(c.run('studentRevisionEnabled()'),false);assert.equal(c.run('timerLimit()'),30);
+  if(fixed)assert.equal(c.run('activityQuestions.length'),a.questions.length);
+ }
 });

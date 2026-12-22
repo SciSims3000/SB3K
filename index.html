@@ -83,6 +83,30 @@
         </div>
         <p id="entryHelp" class="entry-help">Enter your five-digit code and class. Staging accepts only fictional TEST codes 00000–00099.</p>
         <div id="revisionOptions" class="identification-option hidden">
+            <div id="studentRevisionMenu" class="hidden">
+                <label for="revisionMode">How would you like to revise?</label>
+                <select id="revisionMode">
+                    <option value="custom">Custom revision</option>
+                    <option value="quick">Quick revision (10 questions)</option>
+                    <option value="focus">Topic focus</option>
+                    <option value="mixed">Mixed topics</option>
+                    <option value="progressive">Progressive challenge</option>
+                    <option value="timed">Timed challenge</option>
+                </select>
+                <div id="revisionTopicOptions" class="hidden">
+                    <label for="revisionTopic">Choose a topic</label>
+                    <select id="revisionTopic"></select>
+                </div>
+                <div id="revisionTimerOptions" class="hidden">
+                    <label for="revisionTimer">Time per question</label>
+                    <select id="revisionTimer">
+                        <option value="normal">Normal — 30 seconds</option>
+                        <option value="turbo">Turbo — 15 seconds</option>
+                        <option value="insane">Insane — 5 seconds</option>
+                    </select>
+                </div>
+                <p id="revisionModeHelp" class="entry-help"></p>
+            </div>
             <label for="revisionDifficulty">Revision difficulty</label>
             <select id="revisionDifficulty">
                 <option value="easy">Easy</option>
@@ -262,7 +286,7 @@
 
     <div class="footer-text">
         <strong>
-            StudyBuddy 3000 Prototype v0.5.4
+            StudyBuddy 3000 Prototype v0.5.5
         </strong>
 
         <span>
@@ -271,8 +295,8 @@
     </div>
 </footer>
 
-<script src="staging-config.js?v=0.5.4"></script>
-<script src="script.js?v=0.5.4"></script>
+<script src="staging-config.js?v=0.5.5"></script>
+<script src="script.js?v=0.5.5"></script>
 
 </body>
 </html>

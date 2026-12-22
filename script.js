@@ -1,6 +1,6 @@
 // Stabilisation branch: no production receiver or credential is bundled.
 const RESULTS_ENDPOINT = window.SB3K_STAGING_CONFIG?.resultsEndpoint || "";
-const PLATFORM_VERSION = "0.5.4";
+const PLATFORM_VERSION = "0.5.5";
 const IDENTITY_PROTOCOL = "five-digit-v1";
 const validCode = value => typeof value === "string" && /^[0-9]{5}$/.test(value);
 const validClass = value => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9 ._&+\/-]{0,39}$/.test(value) && /[A-Za-z]/.test(value) && value === value.trim();
@@ -9,6 +9,75 @@ const validStagingIdentity = student => validCode(student?.studentId) && /^000[0
 const REVISION_LEVELS = ["easy", "standard", "hard"];
 let revisionDifficulty = "standard";
 let revisionLength = "10";
+let revisionMode = "custom";
+let revisionTopic = "";
+let revisionTimerMode = null;
+const REVISION_MODES = ["custom", "quick", "focus", "mixed", "progressive", "timed"];
+
+function studentRevisionEnabled() {
+    return Boolean(activity) && !assignedClass && activity.mode !== "homework" && supportsDifficulty();
+}
+
+// Use the finer bank-specific tags when available; otherwise use syllabus tags.
+function revisionTags(question) {
+    const tags = (question.curriculum ?? []).filter(tag => tag?.id && tag?.name);
+    const specific = tags.filter(tag => !/^SCI-\d+\./.test(tag.id));
+    return specific.length ? specific : tags;
+}
+function revisionTopicChoices() {
+    const choices = new Map();
+    for (const question of activity.questions) {
+        for (const tag of revisionTags(question)) choices.set(tag.id, tag.name);
+    }
+    return [...choices].sort((a,b) => a[1].localeCompare(b[1]));
+}
+function renderRevisionMenu() {
+    const enabled = studentRevisionEnabled();
+    document.getElementById("studentRevisionMenu").classList.toggle("hidden", !enabled);
+    if (!enabled) return;
+    const mode = document.getElementById("revisionMode");
+    const topic = document.getElementById("revisionTopic");
+    const timing = document.getElementById("revisionTimer");
+    mode.value = revisionMode;
+    timing.value = revisionTimerMode ?? "normal";
+    topic.replaceChildren();
+    for (const [id, name] of revisionTopicChoices()) {
+        const option = document.createElement("option");
+        option.value = id;
+        option.textContent = name;
+        topic.appendChild(option);
+    }
+    topic.value = revisionTopic || revisionTopicChoices()[0]?.[0] || "";
+    updateRevisionControls();
+}
+function updateRevisionControls() {
+    if (!studentRevisionEnabled()) return;
+    const mode = document.getElementById("revisionMode").value || "custom";
+    const difficulty = document.getElementById("revisionDifficulty");
+    const length = document.getElementById("revisionLength");
+    const quick = mode === "quick", progressive = mode === "progressive";
+    document.getElementById("revisionTopicOptions").classList.toggle("hidden", mode !== "focus");
+    document.getElementById("revisionTimerOptions").classList.toggle("hidden", mode !== "timed");
+    difficulty.disabled = quick || progressive;
+    length.disabled = quick;
+    if (quick) { difficulty.value = "standard"; length.value = "10"; }
+    if (progressive) difficulty.value = "progressive";
+    document.getElementById("revisionModeHelp").textContent = ({
+        custom:"Choose your difficulty and number of questions.",
+        quick:"Ten standard questions, without a timer.",
+        focus:"Practise a single topic at your chosen difficulty. If fewer questions are available, you will receive the available questions.",
+        mixed:"Draw questions from as many topics in this bank as possible.",
+        progressive:"Start easy, then work up to harder questions.",
+        timed:"Practise answering before the timer runs out."
+    })[mode] ?? "";
+    const seconds = mode === "timed" ? TIMER_MODES[document.getElementById("revisionTimer").value] : mode === "custom" ? TIMER_MODES[activity.settings?.timerMode] : 0;
+    document.getElementById("timerInstructions").textContent = seconds ? "Each question has "+seconds+" seconds. Time continues if you leave or refresh the page." : "Untimed revision.";
+}
+
+function revisionFamily(question) {
+    return (question.question ?? "").toLowerCase().replace(/\b\d+(?:\.\d+)?\b/g, "#").replace(/\s+/g, " ").trim()
+        + "|" + (question.image?.src ?? "");
+}
 
 function supportsDifficulty() {
     return activity.settings?.fixedQuestionSet !== true && REVISION_LEVELS.every(level =>
@@ -24,7 +93,7 @@ const TIMER_MODES = Object.freeze({untimed:0,normal:30,turbo:15,insane:5});
 let questionDeadline = null;
 let questionTimer = null;
 let timerGeneration = 0;
-function timerMode(){return activity?.settings?.timerMode??"untimed"}
+function timerMode(){return revisionTimerMode ?? activity?.settings?.timerMode ?? "untimed"}
 function timerLimit(){return TIMER_MODES[timerMode()]??0}
 function stopQuestionTimer(){
     timerGeneration++;
@@ -213,6 +282,7 @@ function renderActivityHeading() {
         activity.subject + " • " + activity.yearLevel + " • " + activity.topic +
         (assignedClass ? " • Homework • " + assignedClass : "") + (timerLimit() ? " • "+timerMode()[0].toUpperCase()+timerMode().slice(1)+" • "+timerLimit()+" s per question" : "");
     document.getElementById("timerInstructions").textContent=timerLimit()?"Each question has "+timerLimit()+" seconds. Time continues if you leave or refresh the page. Unsubmitted answers earn zero marks.":"Untimed activity.";
+    renderRevisionMenu();
 }
 
 /* ===== EVENT LISTENERS ===== */
@@ -237,6 +307,10 @@ document
         "click",
         returnToStart
     );
+
+for (const id of ["revisionMode", "revisionTimer"]) {
+    document.getElementById(id).addEventListener("change", updateRevisionControls);
+}
 
 /* ===== STUDENT ENTRY ===== */
 
@@ -310,9 +384,33 @@ async function startActivity() {
 
     revisionDifficulty = document.getElementById("revisionDifficulty").value || "standard";
     revisionLength = document.getElementById("revisionLength").value || "10";
+    revisionMode = "custom";
+    revisionTopic = "";
+    revisionTimerMode = null;
+    if (studentRevisionEnabled()) {
+        const selectedMode = document.getElementById("revisionMode").value;
+        revisionMode = REVISION_MODES.includes(selectedMode) ? selectedMode : "custom";
+        if (revisionMode === "quick") { revisionDifficulty = "standard"; revisionLength = "10"; }
+        if (revisionMode === "progressive") revisionDifficulty = "progressive";
+        if (revisionMode === "focus") {
+            revisionTopic = document.getElementById("revisionTopic").value;
+            if (!revisionTopicChoices().some(([id]) => id === revisionTopic)) {
+                errorBox.textContent = "Choose a topic to revise.";
+                return;
+            }
+        }
+        if (revisionMode === "timed") {
+            const chosen = document.getElementById("revisionTimer").value;
+            revisionTimerMode = ["normal", "turbo", "insane"].includes(chosen) ? chosen : "normal";
+        } else if (revisionMode !== "custom") revisionTimerMode = "untimed";
+    }
     resetQuizState();
-    createNewSession();
     prepareActivityQuestions();
+    if (!activityQuestions.length) {
+        errorBox.textContent = "No questions match these choices. Try another topic or difficulty.";
+        return;
+    }
+    createNewSession();
     saveSession();
 
     errorBox.textContent = "";
@@ -393,7 +491,7 @@ function saveSession() {
             submissionReportingPending,
             homeworkKey,
             revisionDifficulty,
-            revisionLength
+            revisionLength, revisionMode, revisionTopic, revisionTimerMode
         });
         sessionStorage.setItem(sessionStorageKey, snapshot);
         if (!assignedClass && selectedActivityId === DEFAULT_ACTIVITY_ID) {
@@ -445,6 +543,9 @@ function restoreSession(persistentKey) {
     homeworkKey = saved.homeworkKey ?? persistentKey;
     revisionDifficulty = saved.revisionDifficulty ?? "standard";
     revisionLength = saved.revisionLength ?? "10";
+    revisionMode = studentRevisionEnabled() && REVISION_MODES.includes(saved.revisionMode) ? saved.revisionMode : "custom";
+    revisionTopic = revisionMode === "focus" ? saved.revisionTopic ?? "" : "";
+    revisionTimerMode = studentRevisionEnabled() && Object.hasOwn(TIMER_MODES, saved.revisionTimerMode) ? saved.revisionTimerMode : null;
     Object.assign(student, saved.student);
     renderActivityHeading();
     saveSession();
@@ -544,12 +645,33 @@ function prepareActivityQuestions() {
         const count = Number(revisionLength);
         const counts = revisionDifficulty === "progressive"
             ? [0.3 * count, 0.4 * count, 0.3 * count] : [count];
+        const studentMenu = studentRevisionEnabled();
+        const families = new Set(), topicCounts = new Map();
+        const candidates = revisionMode === "focus" && studentMenu
+            ? activityQuestions.filter(q => revisionTags(q).some(tag => tag.id === revisionTopic))
+            : activityQuestions;
         activityQuestions = levels.flatMap((level, index) => {
-            const pool = activityQuestions.filter(question => question.difficulty === level);
+            const pool = candidates.filter(question => question.difficulty === level);
             shuffleArray(pool);
             pool.sort((first, second) =>
                 (exposure[first.id] ?? 0) - (exposure[second.id] ?? 0));
-            return revisionLength === "all" ? pool : pool.slice(0, counts[index]);
+            const limit = revisionLength === "all" ? pool.length : Math.min(pool.length, counts[index]);
+            if (!studentMenu) return pool.slice(0, limit);
+            const chosen = [];
+            const usage = q => {
+                const tags = revisionTags(q);
+                return tags.length ? Math.min(...tags.map(t => topicCounts.get(t.id) ?? 0)) : 0;
+            };
+            while (chosen.length < limit) {
+                pool.sort((a,b) => Number(families.has(revisionFamily(a))) - Number(families.has(revisionFamily(b)))
+                    || (revisionMode === "mixed" ? usage(a) - usage(b) : 0)
+                    || (exposure[a.id] ?? 0) - (exposure[b.id] ?? 0));
+                const q = pool.shift();
+                chosen.push(q);
+                families.add(revisionFamily(q));
+                for (const tag of revisionTags(q)) topicCounts.set(tag.id, (topicCounts.get(tag.id) ?? 0) + 1);
+            }
+            return chosen;
         });
     }
 
@@ -2126,6 +2248,7 @@ function returnToStart() {
             "studentEntry"
         )
         .classList.remove("hidden");
+    updateRevisionControls();
 }
 
 /* ===== UTILITIES ===== */
