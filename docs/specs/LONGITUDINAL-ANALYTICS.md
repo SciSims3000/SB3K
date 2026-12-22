@@ -1,5 +1,5 @@
 # Longitudinal Analytics Specification — v2.0
-**23/12/2026 · Synthetic implementation increment; cross-year design proposed**
+**23/12/2026 · Synthetic implementation increment; cross-year reference model**
 
 The existing private prototype reports descriptive progress within code/class; the future system tracks authorised learner continuity, curriculum concepts, participation and retrieval across changing classes and academic years. [Cohort continuity](../COHORT-CONTINUITY.md) describes the agreed educational purpose.
 
@@ -52,3 +52,7 @@ Group each attempt's responses for a source-version/identity/concept; evaluate a
 Compute lag against all authorised matching-identity history, even if a prior practice scope is not selected; report only current observations within the active activity/class/mode/scope filters, irrespective of Latest/All. For each band, show weighted marks, count of concept-linked responses, distinct attempts, same/different difficulty (relative to the immediately prior concept attempt) and seen item/normalised stem versus different stem or unknown stem. The stem heuristic normalises whitespace and numeric quantities; it is not semantic similarity or proof of transfer. A question tagged to two concepts contributes once to each relevant concept, but unique question counts are deduplicated by session and ordinal. Student details include per-concept/source-bank bands; empty results are not zero scores, small denominators are labelled limited. This is not an individual forgetting curve, mastery estimate or causal comparison.
 
 The model is read-only and tested on synthetic receipts, including same-session questions, Sydney date boundaries and daylight saving, scope-hidden priors, cross-class/source/version isolation, same/different stems, missing/late/overlapping clocks, timeouts and replay of late-loaded records. 288 tests pass. Persisted last qualifying dates, approved concept/identity continuity, year rollover, authenticated publication and live school verification are outstanding.
+
+## Offline cross-year checkpoint — 23/12/2026
+
+The [cohort reference model](../../teacher/cohort/README.md) preserves annual participation and weighted marks, class-at-attempt totals, source-version concept totals and prior qualifying retrieval chronology across year boundaries. It resolves fictional approved dated enrolments and requires explicit historical scope grants for cumulative summaries. Ambiguous chronology flags the affected timeline and blocks subsequent lag classification; prior observed counts remain flagged. The model uses receipt proxies, does not implement approved cross-edition equivalence or matched difficulty/family comparisons, and is not yet connected to the verified receiver or teacher dashboard.

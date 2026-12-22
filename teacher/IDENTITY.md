@@ -30,3 +30,7 @@ Five-digit codes identify a record but do not prove who entered it. Production r
 - Resolve the approved authentication, class enrolment, data access and retention requirements before using real student codes. Keep the draft release and production unchanged until these gates pass.
 
 Run the full offline suite from the repository root: `node --test tests/*.test.cjs`.
+
+## Offline cohort continuity — 23/12/2026
+
+The [synthetic cohort model](cohort/README.md) tests stable internal learner IDs resolved from approved effective-dated five-digit code, year, school/cohort/subject and class. It handles class changes and later code reuse without merging distinct learners. Its separate fictional 9xxxx codes are reserved for offline fixtures only, not accepted staging submissions. This is not authentication or school approval; real roster and historical access policies remain pending.

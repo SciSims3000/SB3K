@@ -1,5 +1,5 @@
 # Cohort Data Management Specification — v2.0
-**22/12/2026 · Proposed**
+**23/12/2026 · Offline reference implementation; live storage proposed**
 
 The [cohort continuity addendum](../COHORT-CONTINUITY.md) establishes the logical six linked annual workbooks, compact cumulative opening profile and classroom-facing dashboard. This specification sets operational requirements; no new sheets or real student data are created by these notes.
 
@@ -23,3 +23,7 @@ The [cohort continuity addendum](../COHORT-CONTINUITY.md) establishes the logica
 ## Acceptance criteria
 
 Simulate 240 fictional students (offline generated fixture, no real IDs) and six logical years with multiple shards and class changes. Verify exact attempt/response counts; no duplicated cumulative data; last retrieval carried forward; explicit unknown and sparse evidence; consistent code scope; retry, stale index, partial writes, conflicting receipts, late data and interrupted rollover; no missing accepted packet after restart. Test plan headroom at 1, 2 and 5 sessions/student/week, concurrent intake and bounded query latency. Use separate authorised synthetic staging test for actual Apps Script quotas and school devices after approval. Retention period, access to older class records and archive/deletion operations remain school governance decisions.
+
+## Implementation checkpoint — 23/12/2026
+
+The [offline cohort reference model](../../teacher/cohort/README.md) implements synthetic source partitions, scoped effective enrolments, stable receipt routes within one scope, source manifests, annual delta/weighted closing profiles, version pointers, a simulated checkpoint/restart and explicit downstream regeneration after late evidence. It tests 240 fictional students across six annual records and twelve partitions. The command-line simulator includes illustrative question-row counts at 1, 2 and 5 weekly sessions over 40 weeks. Neither the simulator nor the checkpoint demonstrates actual workbook capacity, concurrent intake, persistent durability or provider query latency. Global cross-scope receipt routing, existing receipt corrections, validated receiver-to-fact adaptation, actual persistent storage, permissions and retention remain implementation gates.
