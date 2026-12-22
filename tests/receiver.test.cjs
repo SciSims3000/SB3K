@@ -121,12 +121,12 @@ function clientHarness(receiver, activity, {homework=false, ackLoss=false, store
     const classes=new Set(), handlers=new Map();
     return {value:'',textContent:'',get innerHTML(){return this._html||''},set innerHTML(v){this._html=v;this.children=[]},style:{},children:[],disabled:false,
       classList:{add:(...v)=>v.forEach(x=>classes.add(x)),remove:(...v)=>v.forEach(x=>classes.delete(x)),contains:x=>classes.has(x),toggle:(x,on)=>on?classes.add(x):classes.delete(x)},
-      addEventListener:(name,fn)=>handlers.set(name,fn),removeEventListener:name=>handlers.delete(name),click(){if(!this.disabled)return handlers.get('click')?.()},
+      addEventListener:(name,fn)=>handlers.set(name,fn),removeEventListener:name=>handlers.delete(name),click(){if(!this.disabled)return handlers.get('click')?.()},typeText(value){if(!this.disabled){this.value=value;handlers.get('input')?.()}},
       appendChild(child){this.children.push(child);child.parentNode=this;return child},replaceChildren(){this.children=[]},setAttribute(){},focus(){},select(){}};
   }
   const get=id=>{if(!elements.has(id))elements.set(id,element());return elements.get(id)};
-  const doc={getElementById:get,querySelector:()=>null,querySelectorAll:s=>s==='.answer-button'?get('answerArea').children.filter(e=>e.classList.contains('answer-button')):[],createElement:element,createTextNode:element};
-  const state={ackLoss,protocol:2};
+  const doc={getElementById:id=>id==='shortAnswerInput'?get('answerArea').children.find(e=>e.id===id)||get(id):get(id),querySelector:()=>null,querySelectorAll:s=>s==='.answer-button'?get('answerArea').children.filter(e=>e.classList.contains('answer-button')):[],createElement:element,createTextNode:element};
+  const state={ackLoss,protocol:2,shortProtocol:1};
   const timers=new Map();let timerId=0;
   const context=vm.createContext({document:doc,window:{SB3K_STAGING_CONFIG:{resultsEndpoint:'https://script.google.com/macros/s/synthetic/exec'},screen:{width:1280,height:800},addEventListener:(n,fn)=>listeners.set(n,fn),setTimeout:(fn,ms)=>{const id=++timerId;timers.set(id,{fn,ms});return id},clearTimeout:id=>timers.delete(id)},
     location:{search:assignmentURL?new URL(assignmentURL).search:'?activity='+activity.activityId+(homework?'&mode=homework&class=TEST':''),href:assignmentURL||'https://example.invalid/'},
@@ -139,7 +139,7 @@ function clientHarness(receiver, activity, {homework=false, ackLoss=false, store
       else if(options?.method==='POST'){
         const p=JSON.parse(options.body);sent.push(p);body=receiver.post(p);
         if(state.ackLoss){state.ackLoss=false;throw Error('synthetic lost acknowledgement')}
-      }else if(url.includes('?sb3k=protocol'))body={...receiver.get(),submissionProtocol:state.protocol};
+      }else if(url.includes('?sb3k=protocol'))body={...receiver.get(),submissionProtocol:state.protocol,shortAnswerProtocol:state.shortProtocol};
       else throw Error('Unexpected fetch '+url);
       return {ok:true,json:async()=>structuredClone(body)};
     }});
@@ -470,4 +470,37 @@ test('multiple-select buttons toggle, restore selection, grade exact set and pre
 test('invalid multiple-select question cannot be started',async()=>{
  const a=structuredClone(activities[0]);a.questions[0].type='multi_select';a.questions[0].answers=['bad','bad'];delete a.questions[0].answer;
  const c=clientHarness(mockReceiver('staging'),a);await c.settle();assert.equal(c.run('activity'),null);assert.equal(c.get('activityTitle').textContent,'Activity unavailable');
+});
+
+test('short answer restores typed text, accepts alternatives ignoring case and whitespace, and gates older receivers',async()=>{
+ const a=structuredClone(activities[0]);a.settings.shuffleQuestions=false;a.settings.feedback.afterEachQuestion=true;
+ a.questions=Array.from({length:3},(_,i)=>({...a.questions[0],id:'short-'+i,type:'short_answer',answers:['Cell membrane','Plasma membrane'],marks:2}));
+ for(const q of a.questions){delete q.answer;delete q.options}
+ const r=mockReceiver('staging'),c=clientHarness(r,a,{homework:true});await c.begin();
+ const type=(client,value)=>client.get('answerArea').children.find(e=>e.id==='shortAnswerInput').typeText(value);
+ type(c,'   ');c.run('submitAnswer()');assert.equal(c.run('studentResponses.length'),0);
+ type(c,'  PLASMA   MEMBRANE  ');
+ const resumed=clientHarness(r,a,{homework:true,local:c.browser});await resumed.begin();
+ const input=resumed.get('answerArea').children.find(e=>e.id==='shortAnswerInput');assert.equal(input.value,'  PLASMA   MEMBRANE  ');
+ resumed.run('submitAnswer()');assert.equal(input.disabled,true);assert.equal(resumed.run('score'),2);
+ resumed.run('nextQuestion()');type(resumed,'Cell membrane');resumed.run('submitAnswer()');assert.equal(resumed.run('score'),4);
+ resumed.run('nextQuestion()');type(resumed,'=1+1');resumed.run('submitAnswer()');resumed.state.shortProtocol=0;resumed.run('nextQuestion()');await resumed.settle();
+ assert.equal(resumed.sent.length,0);assert.equal(resumed.run('submissionConfirmed'),false);assert.ok(resumed.run('finalResultPacket'));
+ resumed.state.shortProtocol=1;await resumed.run('submitResultPacket(finalResultPacket)');
+ assert.equal(resumed.run('submissionConfirmed'),true);const p=resumed.sent[0];
+ assert.equal(p.responses[0].selectedAnswer,'["plasma membrane"]');assert.equal(p.responses[0].correctAnswer,'["cell membrane","plasma membrane"]');
+ assert.equal(p.responses[2].selectedAnswer,'["=1+1"]');assert.equal(p.result.score,4);assert.equal(r.count('Question Responses'),3);
+ assert.equal(r.post(p).saved,true);assert.equal(r.count('Question Responses'),3);
+ const sheet=r.sheets.get('Question Responses'),col=sheet.rows[0].indexOf('Selected Answer');assert.ok(sheet.rows.some(row=>row[col]==='["=1+1"]'));
+});
+test('receiver rejects malformed or contradictory short answers before writing',()=>{
+ for(const [selected,expected,questionType] of [
+ ['["a"]','["a"]','short_answer'], // row was marked false, actual match true
+ ['["x"]','["b","a"]','short_answer'], // noncanonical list
+ ['["X"]','["a","b"]','short_answer'], // nonnormalized response
+ ['["x","y"]','["a"]','short_answer'],
+ ['["x"]','["a","a"]','short_answer'],
+ ['x','["a"]','short_answer'],
+ ['x','a','unsupported']
+ ]){const r=mockReceiver('staging'),p=packet(activities[0]);Object.assign(p.responses[0],{selectedAnswer:selected,correctAnswer:expected,questionType});assert.equal(r.post(p).success,false);assert.equal(r.count('Submission Queue'),0)}
 });
