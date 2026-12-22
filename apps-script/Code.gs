@@ -36,7 +36,9 @@ const SUBMISSION_HEADERS = [
   "Submitted Successfully",
   "Revision Difficulty",
   "Revision Length",
-  "Questions Shown"
+  "Questions Shown",
+  "Timer Mode",
+  "Timed Out Questions"
 ];
 
 const CURRICULUM_HEADERS = [
@@ -78,12 +80,15 @@ const RESPONSE_HEADERS = [
   "Marks Available",
   "Curriculum IDs",
   "Curriculum Names",
-  "Question Difficulty"
+  "Question Difficulty",
+  "Time Limit (Seconds)",
+  "Response Time (Milliseconds)",
+  "Timed Out?"
 ];
 
 // The queue is an append-only intake journal. A row is never deleted or sorted.
 // Packet chunks are cleared only after all reporting rows have been flushed.
-const RECEIVER_VERSION = "0.3.18";
+const RECEIVER_VERSION = "0.3.19";
 const QUEUE_SHEET = "Submission Queue";
 const QUEUE_CHUNK_SIZE = 30000;
 const QUEUE_CHUNKS = 35;
@@ -111,7 +116,7 @@ function doGet() {
   return createJsonResponse({
     success: true, service: "SB3K Results Receiver", version: RECEIVER_VERSION,
     environment: config.environment || "unconfigured", configured: config.configured,
-    submissionProtocol: 2, identityProtocol: "five-digit-v1", shortAnswerProtocol: 1, numericAnswerProtocol: 1, queueReady: config.queueReady,
+    submissionProtocol: 2, identityProtocol: "five-digit-v1", shortAnswerProtocol: 1, numericAnswerProtocol: 1, timedAnswerProtocol: 1, queueReady: config.queueReady,
     message: config.queueReady ? "The SB3K intake queue is ready." : "The SB3K intake queue is not ready.",
     timestamp: new Date().toISOString()
   });
@@ -626,6 +631,8 @@ function buildSubmissionRow(
     "Revision Difficulty": safeValue(packet.revision?.difficulty),
     "Revision Length": safeValue(packet.revision?.length),
     "Questions Shown": safeValue(packet.revision?.questionsShown),
+    "Timer Mode": safeValue(packet.activity?.timerMode),
+    "Timed Out Questions": packet.activity?.timerMode ? packet.responses.filter(r=>r.timedOut).length : "",
 
     "Submitted Successfully":
       "Yes"
@@ -800,6 +807,9 @@ function buildResponseRows(
         curriculumIds,
 
       "Question Difficulty": safeValue(response.difficulty),
+      "Time Limit (Seconds)": safeValue(response.timeLimitSeconds),
+      "Response Time (Milliseconds)": safeValue(response.responseTimeMs),
+      "Timed Out?": response.timedOut===undefined?"":response.timedOut?"Yes":"No",
 
       "Curriculum Names":
         curriculumNames
@@ -896,6 +906,21 @@ function numericAnswerMatches(row) {
     return decimalWithin(selected[0],expected[0],expected[1]);
   } catch {throw Error("Invalid numerical response.");}
 }
+function responseMatches(row) {
+  if(row.timedOut===true){
+    if(row.selectedAnswer!=="[Time expired]")throw Error("Invalid timed-out response.");
+    // Validate typed correct-answer keys even though there was no submitted answer.
+    if(row.questionType==="number"){
+      const key=JSON.parse(row.correctAnswer);
+      if(!Array.isArray(key)||!numericAnswerMatches({...row,selectedAnswer:JSON.stringify([key[0]])}))throw Error("Invalid numerical timeout key.");
+    }else if(row.questionType==="short_answer"){
+      const key=JSON.parse(row.correctAnswer);
+      if(!Array.isArray(key)||!shortAnswerMatches({...row,selectedAnswer:JSON.stringify([key[0]])}))throw Error("Invalid short-answer timeout key.");
+    }
+    return false;
+  }
+  return row.questionType==="number"?numericAnswerMatches(row):row.questionType==="short_answer"?shortAnswerMatches(row):row.selectedAnswer===row.correctAnswer;
+}
 function validatePacket(packet, historical = false) {
   const fail = message => { throw new Error(message); };
   const text = (value, limit = 1000) =>
@@ -917,6 +942,9 @@ function validatePacket(packet, historical = false) {
   if (packet.activity.mode === "homework" && !/^\d{5}$/.test(student.studentId))
     fail("Invalid homework student ID.");
 
+  const timerLimits={normal:30,turbo:15,insane:5};
+  if(packet.activity.timerMode!==undefined&&!Object.prototype.hasOwnProperty.call(timerLimits,packet.activity.timerMode))fail("Invalid timer mode.");
+  const timerLimit=packet.activity.timerMode===undefined?0:timerLimits[packet.activity.timerMode];
   const responses = packet.responses;
   const curriculum = packet.curriculumResults;
   if (!Array.isArray(responses) || responses.length < 1 || responses.length > 500 ||
@@ -929,11 +957,15 @@ function validatePacket(packet, historical = false) {
   const calculated = new Map();
   let earned = 0, available = 0, correct = 0;
   for (const [index, row] of responses.entries()) {
+    if(timerLimit ? (row.timeLimitSeconds!==timerLimit||typeof row.timedOut!=="boolean"||
+      !Number.isSafeInteger(row.responseTimeMs)||row.responseTimeMs<0||row.responseTimeMs>timerLimit*1000||
+      (row.timedOut ? row.responseTimeMs!==timerLimit*1000 : row.responseTimeMs>=timerLimit*1000))
+      : (row.timeLimitSeconds!==undefined||row.responseTimeMs!==undefined||row.timedOut!==undefined))fail("Invalid response timing.");
     if (row.questionNumber !== index + 1 || !text(row.questionId, 200) ||
         row.sessionId !== packet.session.id || typeof row.isCorrect !== "boolean" ||
         typeof row.selectedAnswer !== "string" || typeof row.correctAnswer !== "string" ||
         (row.questionType !== undefined && !["short_answer","number"].includes(row.questionType)) ||
-        row.isCorrect !== (row.questionType === "number" ? numericAnswerMatches(row) : row.questionType === "short_answer" ? shortAnswerMatches(row) : row.selectedAnswer === row.correctAnswer) ||
+        row.isCorrect !== responseMatches(row) ||
         !marks(row.marksAvailable) || row.marksAvailable <= 0 ||
         row.marksAwarded !== (row.isCorrect ? row.marksAvailable : 0) ||
         !Array.isArray(row.curriculum))
