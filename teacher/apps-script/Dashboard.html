@@ -21,7 +21,9 @@ main{max-width:1370px;padding:28px 25px;margin:auto}.intro{display:flex;justify-
 <div id="metrics" class="metrics"></div>
 <div class="panels"><section class="panel concepts"><div class="panel-title"><h2>Curriculum understanding</h2><span>Lowest first</span></div><div id="concepts"></div><p class="note">Marks earned ÷ marks available for each tag. Questions with multiple tags contribute to each relevant concept.</p></section>
 <section class="panel"><div class="panel-title"><h2>Class comparison</h2><span>Selected filters</span></div><div id="classes"></div><div class="callout" id="focus"></div></section></div>
-<section class="panel"><div class="panel-title"><div><h2>Questions to revisit</h2><p>Lowest percentage first. Inspect common incorrect answers before deciding what to reteach.</p></div></div><div class="scroll"><table><thead><tr><th>Question</th><th>Marks earned</th><th>Incorrect</th><th>Most common incorrect answer</th><th></th></tr></thead><tbody id="questions"></tbody></table></div></section>
+<div class="panels"><section class="panel"><div class="panel-title"><h2>Response timing</h2></div><div id="timing"></div><p class="note">Timeout rates use only validated timed responses. Median times exclude timeouts. Untimed, older or inconsistent records are not included in timing statistics.</p></section>
+<section class="panel"><div class="panel-title"><h2>Performance by difficulty</h2></div><div id="difficulty"></div><p class="note">Teacher-assigned difficulty; marks include timeouts. Different questions and timer limits may affect comparisons.</p></section></div>
+<section class="panel"><div class="panel-title"><div><h2>Questions to revisit</h2><p>Lowest percentage first. Review incorrect answers and timeouts separately before deciding what to reteach.</p></div></div><div class="scroll"><table><thead><tr><th>Question</th><th>Marks earned</th><th>Other incorrect</th><th>Timeouts</th><th>Median time</th><th>Most common other incorrect answer</th><th></th></tr></thead><tbody id="questions"></tbody></table></div></section>
 <section class="panel"><div class="panel-title"><div><h2>Student results</h2><p>One row per student and class. Select a student to inspect their included attempts.</p></div><label class="search"><span>Find a student code</span><input id="search" type="search" placeholder="Five-digit code"></label></div><div class="scroll"><table><thead><tr><th>Student code</th><th>Class</th><th>Attempts</th><th>Marks earned</th><th>Last submitted</th><th></th></tr></thead><tbody id="students"></tbody></table></div><p id="studentCount" class="note"></p></section>
 <section class="roster-panel" id="roster-panel" aria-labelledby="roster-heading">
 <div class="roster-head"><div><h2 id="roster-heading">Class manager &amp; completion</h2><p>Match verified homework results by exact five-digit code, class, quiz and version.</p></div><span class="roster-tag">Synthetic only</span></div>
@@ -46,7 +48,7 @@ main{max-width:1370px;padding:28px 25px;margin:auto}.intro{display:flex;justify-
 <footer>SB3K private staging dashboard v0.1 · Owner-only synthetic reporting. Code-only roster is in memory; not authorised for production.</footer>
 </main><dialog id="detail"><div class="dialog-head"><h2 id="detailTitle"></h2><button id="close" class="outline">Close</button></div><div id="detailBody"></div></dialog>
 <script>
-/* Independent, read-only analytics for receiver 0.3.14 report rows. */
+/* Independent, read-only analytics for verified receiver report rows. */
 (function(root){
 'use strict';
 const pct=(earned,available)=>available>0?100*earned/available:null;
@@ -72,6 +74,19 @@ function completed(data){
   }
   return {accepted,excluded,pending:data.queue.filter(r=>r.State==='PENDING').length,curriculum,responses};
 }
+const timerLimits={normal:30,turbo:15,insane:5};
+const difficulty=r=>['easy','standard','hard'].includes(r['Question Difficulty'])?r['Question Difficulty']:'unspecified';
+function timing(row,mode){
+  const limit=timerLimits[mode],ms=row['Response Time (Milliseconds)'],out=row['Timed Out?'];
+  if(!Number.isInteger(limit)||row['Time Limit (Seconds)']!==limit||!Number.isSafeInteger(ms)||ms<0)return null;
+  if(out==='Yes'&&ms===limit*1000&&row['Correct?']==='No'&&row['Marks Awarded']===0&&row['Selected Answer']==='[Time expired]')return {mode,ms,timeout:true};
+  if(out==='No'&&ms<limit*1000)return {mode,ms,timeout:false};
+  return null;
+}
+function median(values){
+  const a=values.slice().sort((a,b)=>a-b),i=Math.floor(a.length/2);
+  return !a.length?null:a.length%2?a[i]:(a[i-1]+a[i])/2;
+}
 function select(model,filters){
   let rows=model.accepted.filter(r=>(!filters.className||r.Class===filters.className)&&(!filters.activity||activityKey(r)===filters.activity)&&(!filters.mode||r.Mode===filters.mode));
   if(filters.attempts!=='all'){
@@ -79,22 +94,32 @@ function select(model,filters){
   }
   rows.sort((a,b)=>chronological(b,a));
   const c=rows.flatMap(r=>model.curriculum.get(session(r))||[]),q=rows.flatMap(r=>model.responses.get(session(r))||[]);
+  const modes=new Map(rows.map(r=>[session(r),r['Timer Mode']]));
+  const measured=new Map(q.map(r=>[r,timing(r,modes.get(session(r)))]));
+  const timedStats=g=>{
+    const valid=g.map(r=>measured.get(r)).filter(Boolean),submitted=valid.filter(t=>!t.timeout),timeouts=valid.length-submitted.length;
+    return {timedCount:valid.length,timeouts,timeoutRate:pct(timeouts,valid.length),unrecorded:g.length-valid.length,submittedTimed:submitted.length,medianMs:median(submitted.map(t=>t.ms))};
+  };
   const aggregate=(g,earned='Marks Awarded',available='Marks Available')=>({earned:sum(g,earned),available:sum(g,available),percent:pct(sum(g,earned),sum(g,available))});
   const concepts=[...group(c,r=>JSON.stringify([r['Curriculum ID'],r['Curriculum Name']])).values()].map(g=>({id:g[0]['Curriculum ID'],name:g[0]['Curriculum Name'],attempts:new Set(g.map(session)).size,...aggregate(g)})).sort((a,b)=>a.percent-b.percent||a.name.localeCompare(b.name));
   const classes=[...group(rows,r=>r.Class).entries()].map(([name,g])=>({name,students:new Set(g.map(identity)).size,attempts:g.length,...aggregate(g,'Score','Total Marks')})).sort((a,b)=>a.name.localeCompare(b.name));
   const questions=[...group(q,r=>JSON.stringify([activityKey(r),r['Question ID']])).values()].map(g=>{
-    const wrong=g.filter(r=>r['Correct?']==='No'),answers=[...group(wrong,r=>r['Selected Answer']).entries()].map(([answer,rs])=>({answer,count:rs.length})).sort((a,b)=>b.count-a.count||String(a.answer).localeCompare(String(b.answer)));
-    return {activity:g[0]['Activity Title'],id:g[0]['Question ID'],question:g[0]['Question Text'],n:g.length,wrong:wrong.length,correctAnswer:g[0]['Correct Answer'],answers,...aggregate(g)};
+    const wrong=g.filter(r=>r['Correct?']==='No'),otherWrong=wrong.filter(r=>!measured.get(r)?.timeout),answers=[...group(otherWrong,r=>r['Selected Answer']).entries()].map(([answer,rs])=>({answer,count:rs.length})).sort((a,b)=>b.count-a.count||String(a.answer).localeCompare(String(b.answer)));
+    return {activity:g[0]['Activity Title'],id:g[0]['Question ID'],question:g[0]['Question Text'],n:g.length,wrong:wrong.length,otherWrong:otherWrong.length,...timedStats(g),correctAnswer:g[0]['Correct Answer'],answers,...aggregate(g)};
   }).sort((a,b)=>a.percent-b.percent||b.n-a.n||a.id.localeCompare(b.id));
+  const timingByMode=['normal','turbo','insane'].map(mode=>({mode,limit:timerLimits[mode],...timedStats(q.filter(r=>modes.get(session(r))===mode))})).filter(t=>t.timedCount||t.unrecorded);
+  const difficulties=['easy','standard','hard','unspecified'].map(level=>{
+    const g=q.filter(r=>difficulty(r)===level);return {level,n:g.length,...aggregate(g),...timedStats(g)};
+  }).filter(d=>d.n);
   const students=[...group(rows,identity).entries()].map(([key,g])=>({key,name:g[0]['Student ID'],className:g[0].Class,id:g[0]['Student ID'],attempts:g.length,latest:g[0]['Received Timestamp'],rows:g,...aggregate(g,'Score','Total Marks')})).sort((a,b)=>a.name.localeCompare(b.name)||a.className.localeCompare(b.className));
-  return {rows,concepts,classes,questions,students,studentCount:students.length,attemptCount:rows.length,...aggregate(rows,'Score','Total Marks')};
+  return {rows,concepts,classes,questions,students,timing:timedStats(q),timingByMode,difficulties,studentCount:students.length,attemptCount:rows.length,...aggregate(rows,'Score','Total Marks')};
 }
 function csv(rows){
   const fields=['Session ID','Received Timestamp','Activity ID','Activity Title','Activity Version','Mode','Student ID','Class','Score','Total Marks','Percentage'];
   const cell=x=>{let v=String(x??'');if(/^[\s\u0000-\u001f]*[=+@-]/.test(v)||/^\d{5}$/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
   return [fields.map(cell).join(','),...rows.map(r=>fields.map(k=>cell(r[k])).join(','))].join('\r\n');
 }
-const api={completed,select,pct,identity,activityKey,session,csv};
+const api={completed,select,pct,identity,activityKey,session,csv,timing};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SB3KAnalytics=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
 
@@ -186,6 +211,7 @@ function bootStaging(data){
 'use strict';
 const A=SB3KAnalytics,$=id=>document.getElementById(id); let model=A.completed(data);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const seconds=ms=>ms===null?'—':(ms/1000).toFixed(1)+' s';
 const percentage=v=>v===null?'—':Math.round(v)+'%';
 const when=v=>new Intl.DateTimeFormat('en-AU',{dateStyle:'medium',timeZone:'Australia/Sydney'}).format(new Date(v));
 function options(el,values,all){el.replaceChildren(new Option(all,''),...values.map(([v,t])=>new Option(t,v)));}
@@ -202,8 +228,11 @@ function render(){
  $('metrics').innerHTML=metric('Students with results',view.studentCount,'Unique student + class; no enrolment roster')+metric('Completed attempts',view.attemptCount,'In the selected filters')+metric('Marks earned',percentage(view.percent),view.earned+' / '+view.available+' available marks')+metric('Concepts below 50%',view.concepts.filter(c=>c.percent!==null&&c.percent<50).length,'Suggested review signal, not a mastery grade');
  $('concepts').innerHTML=view.concepts.length?view.concepts.map(c=>bar(c.name,c.percent,c.id+' · '+c.earned+'/'+c.available+' marks · '+c.attempts+' attempts')).join(''):empty('No curriculum results in this selection.');
  $('classes').innerHTML=view.classes.length?view.classes.map(c=>bar(c.name,c.percent,c.students+' students · '+c.attempts+' attempts')).join(''):empty('No completed class results.');
- const least=view.concepts[0];$('focus').innerHTML=least?'<b>Start with '+esc(least.name)+'</b>'+percentage(least.percent)+' of available marks earned. Review the questions and incorrect responses below before planning further teaching.':'<b>No review signal yet</b>Change the filters to see completed results.';
- $('questions').innerHTML=view.questions.length?view.questions.map((q,i)=>'<tr><td>'+esc(q.question)+'<small>'+esc(q.activity)+' · '+esc(q.id)+'</small></td><td><strong>'+percentage(q.percent)+'</strong><small>'+q.earned+'/'+q.available+' marks</small></td><td>'+q.wrong+' / '+q.n+'</td><td>'+ (q.answers[0]?esc(q.answers[0].answer)+'<small>'+q.answers[0].count+' responses</small>':'—')+'</td><td><button class="textbtn" data-question="'+i+'">Inspect</button></td></tr>').join(''):'<tr><td colspan="5">'+empty('No questions match these filters.')+'</td></tr>';
+ const least=view.concepts[0];$('focus').innerHTML=least?'<b>Start with '+esc(least.name)+'</b>'+percentage(least.percent)+' of available marks earned. Check incorrect answers and timeouts below before planning further teaching; time pressure can affect marks.':'<b>No review signal yet</b>Change the filters to see completed results.';
+ const t=view.timing;
+ $('timing').innerHTML='<p><b>'+t.timedCount+'</b> validated timed responses · '+t.unrecorded+' without validated timing</p>'+ (t.timedCount?'<p><b>'+t.timeouts+'</b> timeouts ('+percentage(t.timeoutRate)+')</p>':empty('No validated timed responses.'))+view.timingByMode.map(m=>bar(m.mode[0].toUpperCase()+m.mode.slice(1)+' ('+m.limit+' s)',m.timeoutRate,m.timeouts+'/'+m.timedCount+' timeouts · median '+seconds(m.medianMs)+' ('+m.submittedTimed+' submitted)'+(m.unrecorded?' · '+m.unrecorded+' unvalidated':''))).join('');
+ $('difficulty').innerHTML=view.difficulties.length?view.difficulties.map(d=>bar(d.level[0].toUpperCase()+d.level.slice(1),d.percent,d.earned+'/'+d.available+' marks · '+d.n+' responses · '+(d.timedCount?d.timeouts+'/'+d.timedCount+' timed out':'no validated timing'))).join(''):empty('No responses in this selection.');
+ $('questions').innerHTML=view.questions.length?view.questions.map((q,i)=>'<tr><td>'+esc(q.question)+'<small>'+esc(q.activity)+' · '+esc(q.id)+'</small></td><td><strong>'+percentage(q.percent)+'</strong><small>'+q.earned+'/'+q.available+' marks</small></td><td>'+q.otherWrong+' / '+q.n+'</td><td>'+(q.timedCount?q.timeouts+' / '+q.timedCount:'—')+'</td><td>'+seconds(q.medianMs)+'<small>'+q.submittedTimed+' timed submissions; mixed limits possible</small></td><td>'+ (q.answers[0]?esc(q.answers[0].answer)+'<small>'+q.answers[0].count+' responses</small>':'—')+'</td><td><button class="textbtn" data-question="'+i+'">Inspect</button></td></tr>').join(''):'<tr><td colspan="7">'+empty('No questions match these filters.')+'</td></tr>';
  $('export').disabled=!view.rows.length;renderStudents();
 }
 function renderStudents(){
@@ -212,8 +241,8 @@ function renderStudents(){
  $('studentCount').textContent=list.length+' of '+view.students.length+' students shown. Search affects only this table; CSV uses the report filters.';
 }
 function show(title,html){$('detailTitle').textContent=title;$('detailBody').innerHTML=html;$('detail').showModal();}
-$('questions').addEventListener('click',ev=>{const b=ev.target.closest('[data-question]');if(!b)return;const q=view.questions[Number(b.dataset.question)];show(q.question,'<p>'+esc(q.activity)+' · '+q.n+' responses · '+percentage(q.percent)+' marks earned</p><div class="detail-item"><h3>Correct answer</h3><p>'+esc(q.correctAnswer)+'</p></div><h3>Incorrect responses</h3>'+(q.answers.length?q.answers.map(a=>bar(a.answer,100*a.count/q.n,a.count+' of '+q.n+' responses')).join(''):empty('No incorrect responses.')));});
-$('students').addEventListener('click',ev=>{const b=ev.target.closest('[data-student]');if(!b)return;const s=view.students[Number(b.dataset.student)];show(s.name+' · '+s.className,s.rows.map(r=>'<div class="detail-item"><h3>'+esc(r['Activity Title'])+' · '+percentage(A.pct(r.Score,r['Total Marks']))+'</h3><p>'+esc(when(r['Received Timestamp']))+' · '+esc(r.Mode)+' · '+r.Score+'/'+r['Total Marks']+' marks</p><details><summary>Curriculum breakdown and incorrect responses</summary>'+ (model.curriculum.get(A.session(r))||[]).map(c=>bar(c['Curriculum Name'],A.pct(c['Marks Awarded'],c['Marks Available']),c['Marks Awarded']+'/'+c['Marks Available']+' marks')).join('')+ (model.responses.get(A.session(r))||[]).filter(q=>q['Correct?']==='No').map(q=>'<div class="detail-item"><b>'+esc(q['Question Text'])+'</b><p>Selected: '+esc(q['Selected Answer'])+'<br>Correct: '+esc(q['Correct Answer'])+'</p></div>').join('')+'</details></div>').join(''));});
+$('questions').addEventListener('click',ev=>{const b=ev.target.closest('[data-question]');if(!b)return;const q=view.questions[Number(b.dataset.question)];show(q.question,'<p>'+esc(q.activity)+' · '+q.n+' responses · '+percentage(q.percent)+' marks earned</p><div class="detail-item"><h3>Correct answer</h3><p>'+esc(q.correctAnswer)+'</p></div><p>'+q.timeouts+' recorded timeouts · '+q.unrecorded+' without validated timing · median '+seconds(q.medianMs)+' (submitted timed answers, mixed limits possible)</p><h3>Other incorrect responses</h3>'+(q.answers.length?q.answers.map(a=>bar(a.answer,100*a.count/q.n,a.count+' of '+q.n+' responses')).join(''):empty('No other incorrect responses.')));});
+$('students').addEventListener('click',ev=>{const b=ev.target.closest('[data-student]');if(!b)return;const s=view.students[Number(b.dataset.student)];show(s.name+' · '+s.className,s.rows.map(r=>'<div class="detail-item"><h3>'+esc(r['Activity Title'])+' · '+percentage(A.pct(r.Score,r['Total Marks']))+'</h3><p>'+esc(when(r['Received Timestamp']))+' · '+esc(r.Mode)+' · '+r.Score+'/'+r['Total Marks']+' marks</p><details><summary>Curriculum breakdown and incorrect responses</summary>'+ (model.curriculum.get(A.session(r))||[]).map(c=>bar(c['Curriculum Name'],A.pct(c['Marks Awarded'],c['Marks Available']),c['Marks Awarded']+'/'+c['Marks Available']+' marks')).join('')+ (model.responses.get(A.session(r))||[]).filter(q=>q['Correct?']==='No').map(q=>'<div class="detail-item"><b>'+esc(q['Question Text'])+'</b><p>'+(A.timing(q,r['Timer Mode'])?.timeout?'Timed out':'Selected: '+esc(q['Selected Answer']))+'<br>Correct: '+esc(q['Correct Answer'])+'</p></div>').join('')+'</details></div>').join(''));});
 $('close').addEventListener('click',()=>$('detail').close());
 for(const id of ['activity','class','mode','attempts'])$(id).addEventListener('change',render);
 $('search').addEventListener('input',renderStudents);

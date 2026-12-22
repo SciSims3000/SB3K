@@ -6,9 +6,9 @@
 const REPORT_LIMITS = {submissions:5000,curriculum:25000,responses:50000,receipts:5000,queue:5000};
 const STAGING_TITLE = 'SB3K STAGING — synthetic only';
 const REPORT_SPECS = {
-  submissions:{name:'Submissions',fields:['Received Timestamp','Session ID','Activity ID','Activity Title','Activity Version','Mode','Student ID','Student Name','Class','Score','Total Marks','Percentage','Questions Correct','Questions Incorrect','Questions Attempted','Curriculum Outcomes','Submitted Successfully']},
+  submissions:{name:'Submissions',fields:['Received Timestamp','Session ID','Activity ID','Activity Title','Activity Version','Mode','Student ID','Student Name','Class','Score','Total Marks','Percentage','Questions Correct','Questions Incorrect','Questions Attempted','Curriculum Outcomes','Submitted Successfully'],optional:['Timer Mode']},
   curriculum:{name:'Curriculum Results',fields:['Session ID','Activity ID','Activity Version','Mode','Student ID','Student Name','Class','Curriculum ID','Curriculum Name','Marks Awarded','Marks Available']},
-  responses:{name:'Question Responses',fields:['Session ID','Activity ID','Activity Title','Activity Version','Mode','Student ID','Student Name','Class','Question Number','Question ID','Question Text','Selected Answer','Correct Answer','Correct?','Marks Awarded','Marks Available']},
+  responses:{name:'Question Responses',fields:['Session ID','Activity ID','Activity Title','Activity Version','Mode','Student ID','Student Name','Class','Question Number','Question ID','Question Text','Selected Answer','Correct Answer','Correct?','Marks Awarded','Marks Available'],optional:['Question Difficulty','Time Limit (Seconds)','Response Time (Milliseconds)','Timed Out?']},
   receipts:{name:'Submission Receipts',fields:['Session ID','Packet Digest']},
   queue:{name:'Submission Queue',fields:['Session ID','Packet Digest','State']}
 };
@@ -41,8 +41,9 @@ function readProjected_(id,metadata,key){
   const values=Sheets.Spreadsheets.Values.get(id,range,{valueRenderOption:'UNFORMATTED_VALUE',dateTimeRenderOption:'SERIAL_NUMBER'}).values||[];
   const headers=(values[0]||[]).map(v=>String(v).trim());
   if(new Set(headers.filter(Boolean)).size!==headers.filter(Boolean).length||spec.fields.some(f=>!headers.includes(f)))throw Error('Report schema does not match.');
-  const indices=spec.fields.map(f=>headers.indexOf(f));
-  return values.slice(1).filter(row=>row[headers.indexOf('Session ID')]).map(row=>Object.fromEntries(spec.fields.map((f,i)=>{
+  const fields=[...spec.fields,...(spec.optional||[]).filter(f=>headers.includes(f))];
+  const indices=fields.map(f=>headers.indexOf(f));
+  return values.slice(1).filter(row=>row[headers.indexOf('Session ID')]).map(row=>Object.fromEntries(fields.map((f,i)=>{
     let v=row[indices[i]]??'';
     // Date serials represent local wall time in the spreadsheet timezone.
     if(f==='Received Timestamp'&&typeof v==='number'){

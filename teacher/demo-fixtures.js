@@ -9,16 +9,19 @@ function makeDemoData(){
   for(let rep=0;rep<repeats;rep++){
    const id='DEMO-'+String(++seq).padStart(4,'0'),date='2026-12-'+String(10+rep*3+ai).padStart(2,'0')+'T'+String(9+ci).padStart(2,'0')+':'+String(i).padStart(2,'0')+':00Z';
    const base={'Session ID':id,'Received Timestamp':date,'Activity ID':a.activityId,'Activity Title':a.title,'Activity Version':a.version,Mode:mode,'Student ID':String(90000+ci*100+i).padStart(5,'0'),'Student Name':'',Class:cl};
+   const timerMode=ci===0?'normal':ci===1?'turbo':'',limit=ci===0?30:15;
    const concepts=new Map();let score=0,total=0,correct=0;
    for(const [qi,q] of a.questions.entries()){
     const chance=Math.max(.16,Math.min(.96,.79-ci*.07+(i%7-3)*.055+rep*.12-(qi===5||qi===8?.40:qi===3?.17:0)));
     const right=rand()<chance,wrong=q.options.filter(v=>v!==q.answer),answer=right?q.answer:wrong[rand()<.7?0:Math.floor(rand()*wrong.length)];
     const marks=right?q.marks:0;score+=marks;total+=q.marks;correct+=Number(right);
-    data.responses.push({...base,'Question Number':qi+1,'Question ID':q.id,'Question Text':q.question,'Selected Answer':answer,'Correct Answer':q.answer,'Correct?':right?'Yes':'No','Marks Awarded':marks,'Marks Available':q.marks});
+    const timeout=Boolean(timerMode)&&!right&&(i+qi+rep)%4===0;
+    const timings=timerMode?{'Time Limit (Seconds)':limit,'Response Time (Milliseconds)':timeout?limit*1000:1000+((i*937+qi*1273+rep*391)%(limit*1000-1000)),'Timed Out?':timeout?'Yes':'No'}:{};
+    data.responses.push({...base,'Question Number':qi+1,'Question ID':q.id,'Question Text':q.question,'Selected Answer':timeout?'[Time expired]':answer,'Correct Answer':q.answer,'Correct?':right?'Yes':'No','Marks Awarded':marks,'Marks Available':q.marks,'Question Difficulty':['easy','standard','hard','unspecified'][qi%4],...timings});
     for(const tag of q.curriculum){if(!concepts.has(tag.id))concepts.set(tag.id,{...base,'Curriculum ID':tag.id,'Curriculum Name':tag.name,'Marks Awarded':0,'Marks Available':0});const c=concepts.get(tag.id);c['Marks Awarded']+=marks;c['Marks Available']+=q.marks;}
    }
    data.curriculum.push(...concepts.values());
-   data.submissions.push({...base,Score:score,'Total Marks':total,Percentage:Math.round(100*score/total),'Questions Correct':correct,'Questions Incorrect':a.questions.length-correct,'Questions Attempted':a.questions.length,'Curriculum Outcomes':concepts.size,'Submitted Successfully':'Yes'});
+   data.submissions.push({...base,'Timer Mode':timerMode,Score:score,'Total Marks':total,Percentage:Math.round(100*score/total),'Questions Correct':correct,'Questions Incorrect':a.questions.length-correct,'Questions Attempted':a.questions.length,'Curriculum Outcomes':concepts.size,'Submitted Successfully':'Yes'});
    data.receipts.push({'Session ID':id,'Packet Digest':'fictional-'+id});data.queue.push({'Session ID':id,State:'DONE'});
   }
  }

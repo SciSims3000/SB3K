@@ -45,3 +45,11 @@ test('generated dashboard scripts parse and no demo dataset or endpoint is embed
 });
 
 test('private reporting accepts new reserved code-only staged records and strips historical synthetic names',()=>{const old=makeRaw(),legacy=setup(old).run();assert.equal(legacy.submissions[0]['Student Name'],'');const d=makeRaw();for(const k of ['submissions','responses','curriculum'])for(const r of d[k]){r['Student ID']='00001';r['Student Name']=''}const out=setup(d).run();assert.equal(out.meta.completed,1);assert.equal(out.submissions[0]['Student ID'],'00001');for(const k of ['submissions','responses','curriculum'])assert.ok(out[k].every(r=>r['Student Name']===''));});
+
+test('optional timing and difficulty fields project without weakening legacy report validation',()=>{
+ const current=setup().run();assert.equal(current.submissions[0]['Timer Mode'],'normal');
+ const r=current.responses[0];assert.equal(r['Time Limit (Seconds)'],30);assert.equal(typeof r['Response Time (Milliseconds)'],'number');assert.equal(r['Question Difficulty'],'easy');
+ const v=A.select(A.completed(current),{attempts:'all'});assert.ok(v.timing.timedCount>0);
+ const d=makeRaw();delete d.submissions[0]['Timer Mode'];for(const row of d.responses)for(const k of ['Question Difficulty','Time Limit (Seconds)','Response Time (Milliseconds)','Timed Out?'])delete row[k];
+ const legacy=setup(d).run();assert.equal(legacy.meta.completed,1);assert.ok(!('Timer Mode' in legacy.submissions[0]));assert.equal(A.select(A.completed(legacy),{attempts:'all'}).timing.timedCount,0);
+});

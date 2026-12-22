@@ -15,3 +15,7 @@ Run tests from the repository root: `node --test tests/*.test.cjs`.
 ## Code-only roster panel
 
 The generated dashboard now includes a synthetic class TEST roster panel. Use exactly five-digit codes as text, excluding names and external IDs. Roster membership is in-memory only: use the dashboard Refresh data button to reconcile the same roster with the latest verified staging snapshot. Reloading the page clears it. No server scope or Code.gs change is required. Redeploy the new Dashboard.html only through the existing owner-only staging deployment; do not modify the student receiver or production.
+
+## Timing and difficulty analytics
+
+The updated Code.gs projects optional timer mode, difficulty, time limit, elapsed milliseconds and timeout flag when the corresponding report columns exist. Older schemas remain supported. The dashboard excludes unvalidated timing from time statistics, but retains existing validated score reports. Update both Code.gs and regenerated Dashboard.html together in the separate owner-only staging project after testing. No additional permissions, student data fields or receiver deployment changes are required.
