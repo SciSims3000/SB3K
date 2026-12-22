@@ -19,3 +19,7 @@ The generated dashboard now includes a synthetic class TEST roster panel. Use ex
 ## Timing and difficulty analytics
 
 The updated Code.gs projects optional timer mode, difficulty, time limit, elapsed milliseconds and timeout flag when the corresponding report columns exist. Older schemas remain supported. The dashboard excludes unvalidated timing from time statistics, but retains existing validated score reports. Update both Code.gs and regenerated Dashboard.html together in the separate owner-only staging project after testing. No additional permissions, student data fields or receiver deployment changes are required.
+
+## Individual revision plans
+
+The regenerated Dashboard.html adds a read-only, code-and-class scoped revision plan derived entirely from the filtered, verified reports. No Code.gs change, storage, additional scopes or network requests are needed for this feature. Review prompts use descriptive thresholds and flag limited evidence; the teacher remains responsible for choosing activities. Do not share the dashboard or use real data before governance approval.

@@ -53,3 +53,10 @@ test('optional timing and difficulty fields project without weakening legacy rep
  const d=makeRaw();delete d.submissions[0]['Timer Mode'];for(const row of d.responses)for(const k of ['Question Difficulty','Time Limit (Seconds)','Response Time (Milliseconds)','Timed Out?'])delete row[k];
  const legacy=setup(d).run();assert.equal(legacy.meta.completed,1);assert.ok(!('Timer Mode' in legacy.submissions[0]));assert.equal(A.select(A.completed(legacy),{attempts:'all'}).timing.timedCount,0);
 });
+
+test('private staged revision plans use the projected report and remain code-only',()=>{
+ const out=setup().run(),v=A.select(A.completed(out),{attempts:'all'}),p=v.students[0].revision;
+ assert.equal(p.coveredAttempts,1);assert.ok(p.concepts.length>0);assert.equal(p.invalidRows,0);
+ assert.ok(p.focus.length<=3);assert.ok(p.focus.every(c=>c.limited));assert.ok(!JSON.stringify(p).includes('Synthetic Student'));
+ const html=fs.readFileSync('teacher/apps-script/Dashboard.html','utf8');assert.match(html,/Suggested revision plan/);assert.match(html,/revisionPlan/);
+});

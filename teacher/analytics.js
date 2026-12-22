@@ -37,6 +37,33 @@ function median(values){
   const a=values.slice().sort((a,b)=>a-b),i=Math.floor(a.length/2);
   return !a.length?null:a.length%2?a[i]:(a[i-1]+a[i])/2;
 }
+// A revision prompt is descriptive, not a prediction of mastery.
+function revisionPlan(rows,model){
+  const evidence=[],usable=new Set();
+  let invalidRows=0,timeouts=0,timedCount=0;
+  for(const r of rows){
+    const id=session(r);
+    for(const c of model.curriculum.get(id)||[]){
+      const earned=c['Marks Awarded'],available=c['Marks Available'];
+      const valid=['Curriculum ID','Curriculum Name'].every(k=>typeof c[k]==='string'&&c[k].trim())&&
+        ['Session ID','Activity ID','Activity Version','Mode','Student ID','Class'].every(k=>String(c[k]??'')===String(r[k]??''))&&
+        Number.isFinite(earned)&&Number.isFinite(available)&&available>0&&earned>=0&&earned<=available&&
+        earned<=Number(r.Score)&&available<=Number(r['Total Marks']);
+      if(!valid){invalidRows++;continue;}
+      evidence.push(c);usable.add(id);
+    }
+    for(const q of model.responses.get(id)||[]){
+      const t=timing(q,r['Timer Mode']);if(t){timedCount++;if(t.timeout)timeouts++;}
+    }
+  }
+  const concepts=[...group(evidence,c=>JSON.stringify([c['Curriculum ID'],c['Curriculum Name']])).values()].map(g=>{
+    const earned=sum(g,'Marks Awarded'),available=sum(g,'Marks Available'),percent=pct(earned,available),attempts=new Set(g.map(session)).size;
+    return {id:g[0]['Curriculum ID'],name:g[0]['Curriculum Name'],earned,available,percent,attempts,
+      limited:attempts<2||available<3,priority:percent<50?'review':percent<75?'consolidate':'maintain'};
+  }).sort((a,b)=>a.percent-b.percent||b.available-a.available||a.id.localeCompare(b.id)||a.name.localeCompare(b.name));
+  const flagged=concepts.filter(c=>c.priority!=='maintain');
+  return {concepts,focus:flagged.slice(0,3),flagged:flagged.length,coveredAttempts:usable.size,attemptCount:rows.length,invalidRows,timeouts,timedCount};
+}
 function select(model,filters){
   let rows=model.accepted.filter(r=>(!filters.className||r.Class===filters.className)&&(!filters.activity||activityKey(r)===filters.activity)&&(!filters.mode||r.Mode===filters.mode));
   if(filters.attempts!=='all'){
@@ -61,7 +88,7 @@ function select(model,filters){
   const difficulties=['easy','standard','hard','unspecified'].map(level=>{
     const g=q.filter(r=>difficulty(r)===level);return {level,n:g.length,...aggregate(g),...timedStats(g)};
   }).filter(d=>d.n);
-  const students=[...group(rows,identity).entries()].map(([key,g])=>({key,name:g[0]['Student ID'],className:g[0].Class,id:g[0]['Student ID'],attempts:g.length,latest:g[0]['Received Timestamp'],rows:g,...aggregate(g,'Score','Total Marks')})).sort((a,b)=>a.name.localeCompare(b.name)||a.className.localeCompare(b.className));
+  const students=[...group(rows,identity).entries()].map(([key,g])=>({key,name:g[0]['Student ID'],className:g[0].Class,id:g[0]['Student ID'],attempts:g.length,latest:g[0]['Received Timestamp'],rows:g,revision:revisionPlan(g,model),...aggregate(g,'Score','Total Marks')})).sort((a,b)=>a.name.localeCompare(b.name)||a.className.localeCompare(b.className));
   return {rows,concepts,classes,questions,students,timing:timedStats(q),timingByMode,difficulties,studentCount:students.length,attemptCount:rows.length,...aggregate(rows,'Score','Total Marks')};
 }
 function csv(rows){

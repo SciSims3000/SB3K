@@ -41,11 +41,11 @@ test('dashboard renders filters, handles empty results and opens inspection dial
  function el(id){if(!els.has(id))els.set(id,{id,value:id==='attempts'?'latest':'',innerHTML:'',textContent:'',events:{},replaceChildren(...children){this.children=children;this.value=children[0]?.value||'';},addEventListener(k,v){this.events[k]=v;},showModal(){this.open=true;},close(){this.open=false;}});return els.get(id);}
  const context=vm.createContext({console,document:{getElementById:el},Option:function(text,value){this.text=text;this.value=value;},Intl,Date});
  for(const file of ['analytics.js','demo-fixtures.js','dashboard.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../teacher',file),'utf8'),context,{filename:file});
- assert.match(el('metrics').innerHTML,/Students with results/);assert.match(el('timing').innerHTML,/validated timed responses/);assert.match(el('difficulty').innerHTML,/Hard/);assert.match(el('questions').innerHTML,/data-question="0"/);assert.match(el('students').innerHTML,/90001/);
+ assert.match(el('metrics').innerHTML,/Students with results/);assert.match(el('timing').innerHTML,/validated timed responses/);assert.match(el('difficulty').innerHTML,/Hard/);assert.match(el('questions').innerHTML,/data-question="0"/);assert.match(el('students').innerHTML,/90001/);assert.match(el('students').innerHTML,/Revision &amp; attempts/);
  el('class').value='7B';el('class').events.change();assert.match(el('students').innerHTML,/90101/);assert.doesNotMatch(el('students').innerHTML,/90001/);
  el('questions').events.click({target:{closest:()=>({dataset:{question:'0'}})}});assert.equal(el('detail').open,true);assert.match(el('detailBody').innerHTML,/Correct answer/);
  el('close').events.click();assert.equal(el('detail').open,false);
- el('students').events.click({target:{closest:()=>({dataset:{student:'0'}})}});assert.match(el('detailBody').innerHTML,/Curriculum breakdown/);
+ el('students').events.click({target:{closest:()=>({dataset:{student:'0'}})}});assert.match(el('detailBody').innerHTML,/Curriculum breakdown/);assert.match(el('detailBody').innerHTML,/Suggested revision plan/);assert.match(el('detailBody').innerHTML,/Limited evidence/);
  el('search').value='not-a-demo-student';el('search').events.input();assert.match(el('students').innerHTML,/No students/);
  el('class').value='No class';el('class').events.change();assert.equal(el('export').disabled,true);assert.match(el('questions').innerHTML,/No questions/);
  el('reset').events.click();assert.equal(el('export').disabled,false);
@@ -74,4 +74,46 @@ test('difficulty weighted marks reconcile to total and legacy records remain vis
  const d=makeDemoData();for(const r of d.submissions)delete r['Timer Mode'];for(const r of d.responses)for(const k of ['Question Difficulty','Time Limit (Seconds)','Response Time (Milliseconds)','Timed Out?'])delete r[k];
  const legacy=A.select(A.completed(d),base);assert.equal(legacy.earned,v.earned);assert.equal(legacy.timing.timedCount,0);assert.equal(legacy.timing.timeoutRate,null);assert.equal(legacy.timing.medianMs,null);
  assert.equal(legacy.difficulties.length,1);assert.equal(legacy.difficulties[0].level,'unspecified');
+});
+
+function planFixture(){
+ const d={submissions:[],curriculum:[],responses:[],receipts:[],queue:[]};
+ function add(id,cl,code,day,marks,mode='practice',version='1'){
+  const base={'Session ID':id,'Activity ID':'revision','Activity Version':version,'Activity Title':'Revision',Mode:mode,Class:cl,'Student ID':code,'Student Name':'','Received Timestamp':'2026-12-'+day+'T00:00:00Z'};
+  const total=marks.reduce((a,m)=>a+m[2],0),score=marks.reduce((a,m)=>a+m[1],0);
+  d.submissions.push({...base,'Submitted Successfully':'Yes','Questions Attempted':1,'Curriculum Outcomes':marks.length,Score:score,'Total Marks':total||1});
+  d.responses.push({...base,'Question Number':1,'Question ID':'q','Question Text':'Question','Correct?':score===total?'Yes':'No','Marks Awarded':score,'Marks Available':total||1});
+  d.curriculum.push(...marks.map(([tag,earned,available])=>({...base,'Curriculum ID':tag,'Curriculum Name':'Concept '+tag,'Marks Awarded':earned,'Marks Available':available})));
+  d.receipts.push({'Session ID':id});d.queue.push({'Session ID':id,State:'DONE'});
+ }
+ add('old','A','00001','01',[['X',3,4],['Y',1,2]]);
+ add('latest','A','00001','02',[['X',0,2],['Y',1,2],['Z',3,4],['W',1,5],['V',0,1]]);
+ add('other','B','00001','03',[['X',5,5]]);
+ add('different','A','00002','03',[['X',4,4]]);
+ add('practice','A','00001','03',[['X',1,2]],'homework');
+ add('untagged','A','00003','03',[]);
+ return d;
+}
+test('revision priorities are weighted, ordered, capped at three and use only filtered attempts',()=>{
+ const m=A.completed(planFixture()),v=A.select(m,{className:'A',mode:'practice',attempts:'latest'}),s=v.students.find(s=>s.id==='00001'),p=s.revision;
+ assert.equal(p.coveredAttempts,1);assert.equal(p.flagged,4);
+ assert.deepEqual(p.focus.map(c=>c.id),['X','V','W']);assert.ok(p.focus.every(c=>c.priority==='review'&&c.limited));
+ assert.equal(p.concepts.find(c=>c.id==='Y').priority,'consolidate');assert.equal(p.concepts.find(c=>c.id==='Z').priority,'maintain');
+ const all=A.select(m,{className:'A',mode:'practice',attempts:'all'}).students.find(s=>s.id==='00001').revision;
+ const x=all.concepts.find(c=>c.id==='X');assert.equal(x.percent,50);assert.equal(x.attempts,2);assert.equal(x.priority,'consolidate');assert.equal(x.limited,false);
+ const byClass=A.select(m,{className:'B',attempts:'all'}).students[0].revision;assert.equal(byClass.concepts[0].percent,100);assert.equal(byClass.flagged,0);
+ assert.equal(v.students.find(s=>s.id==='00003').revision.concepts.length,0);
+ const homework=A.select(m,{className:'A',mode:'homework',attempts:'all'}).students[0].revision;assert.equal(homework.concepts[0].percent,50);
+});
+test('missing, inconsistent or invalid curriculum rows do not create zero mark recommendations',()=>{
+ const d=planFixture(),r=d.curriculum.find(r=>r['Session ID']==='latest'&&r['Curriculum ID']==='X');r['Class']='B';
+ const y=d.curriculum.find(r=>r['Session ID']==='latest'&&r['Curriculum ID']==='Y');y['Marks Awarded']='';
+ const z=d.curriculum.find(r=>r['Session ID']==='latest'&&r['Curriculum ID']==='Z');z['Marks Available']=999;
+ const p=A.select(A.completed(d),{className:'A',mode:'practice',attempts:'latest'}).students.find(s=>s.id==='00001').revision;
+ assert.equal(p.invalidRows,3);assert.ok(!p.concepts.some(c=>['X','Y','Z'].includes(c.id)));assert.equal(p.coveredAttempts,1);
+});
+test('excluded pending and incomplete attempts never feed individual revision evidence',()=>{
+ const d=planFixture();d.queue.find(r=>r['Session ID']==='latest').State='PENDING';
+ const p=A.select(A.completed(d),{className:'A',mode:'practice',attempts:'latest'}).students.find(s=>s.id==='00001').revision;
+ assert.equal(p.attemptCount,1);assert.equal(p.concepts.find(c=>c.id==='X').percent,75);assert.equal(p.flagged,1);
 });
