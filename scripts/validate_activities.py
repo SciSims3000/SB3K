@@ -1,4 +1,4 @@
-"""Validate the SB3K catalogue and the multiple-choice activities it lists."""
+"""Validate the SB3K catalogue and the question activities it lists."""
 
 import json
 import sys
@@ -39,18 +39,24 @@ def validate_question(question, seen_ids):
         raise ValueError(f"duplicate question ID {question_id}")
     seen_ids.add(question_id)
     required_text(question, "question")
-    if question.get("type") != "mcq":
-        raise ValueError("type must be mcq")
+    if question.get("type") not in ("mcq", "multi_select"):
+        raise ValueError("type must be mcq or multi_select")
 
     options = question.get("options")
     if (
         not isinstance(options, list)
-        or len(options) < 2
+        or not 2 <= len(options) <= 6
         or any(not isinstance(option, str) or not option.strip() for option in options)
         or len(set(options)) != len(options)
     ):
         raise ValueError("options must contain at least two distinct non-empty strings")
-    if required_text(question, "answer") not in options:
+    if question["type"] == "multi_select":
+        answers = question.get("answers")
+        if ("answer" in question or not isinstance(answers, list) or len(answers) < 2
+                or any(not isinstance(a, str) or a not in options for a in answers)
+                or len(set(answers)) != len(answers)):
+            raise ValueError("answers must contain at least two distinct options")
+    elif "answers" in question or required_text(question, "answer") not in options:
         raise ValueError("answer must match an option exactly")
 
     marks = question.get("marks")
