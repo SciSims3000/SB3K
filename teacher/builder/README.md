@@ -90,3 +90,15 @@ Short answers work in previews, imported JSON, local drafts, the activity librar
 Results store the normalised response in a one-item JSON-array string and the sorted accepted alternatives as a JSON-array string (both safe from leading spreadsheet formula interpretation). Receivers must advertise `shortAnswerProtocol: 1` (receiver v0.3.17+). The client retains results locally instead of posting short-answer packets to an older receiver. The receiver checks matching and mark consistency; it is not server-authoritative grading. Reports show response text and accepted alternatives without adding new sheet columns. Free-text responses can contain identifying information; students must not type personal details. Use only synthetic TEST responses in staging, and obtain approved data governance and live school-device testing before classroom use.
 
 Verification: `node --test tests/teacher-short-answer.test.cjs tests/receiver.test.cjs`.
+
+## Numerical-answer questions (v0.5.2 staging)
+
+Choose **Numerical answer**, then enter the expected number and its absolute tolerance (zero means exact). The JSON uses `"type": "number", "answer": 9.8, "tolerance": 0.1` with the usual question metadata and no `options` or `answers`. In this example 9.7 through 9.9 inclusive earns full marks, including 9.8 entered as `9.8e0`. The student must enter a number only: give the expected units in the question prompt. Commas, units, expressions, hexadecimal, non-finite values and blank responses are not accepted.
+
+The number and tolerance must be finite, with at most 15 significant decimal digits and nonzero absolute magnitudes between 1e-300 and 1e300 inclusive; negative tolerance is invalid. The same inclusive decimal comparison is applied in the editor preview, player and receiver, without floating-point subtraction at the tolerance boundary. No partial marks, relative tolerance, automatic unit conversion, or significant-figure scoring are implied. Switching to/from numerical type resets incompatible answer fields.
+
+Numerical questions work in imported JSON, drafts, local library, generation and reviewed publishing. Answer-position statistics exclude numerical questions. CSV/TSV import still creates MCQs only.
+
+Results encode the numerical response as `[value]` and the key as `[expected,tolerance]` in existing answer text columns; the receiver validates the canonical numeric arrays and mark consistency. Receiver v0.3.18 advertises `numericAnswerProtocol: 1`; the player does not POST numerical responses to an older receiver and retains results for retry. Marking is still client-side formative assessment; the receiver checks consistency, not authenticity. Real data and production use remain gated.
+
+Verification: `node --test tests/teacher-numerical.test.cjs tests/receiver.test.cjs`.
