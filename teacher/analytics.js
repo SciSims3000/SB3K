@@ -64,6 +64,29 @@ function revisionPlan(rows,model){
   const flagged=concepts.filter(c=>c.priority!=='maintain');
   return {concepts,focus:flagged.slice(0,3),flagged:flagged.length,coveredAttempts:usable.size,attemptCount:rows.length,invalidRows,timeouts,timedCount};
 }
+// Group the already-filtered individual evidence, not raw sessions or the top-three cap.
+function interventionGroups(students){
+  const classes=new Map(),groups=new Map(),flaggedStudents=new Set();
+  let withoutEvidence=0;
+  for(const s of students){
+    classes.set(s.className,(classes.get(s.className)||0)+1);
+    if(!s.revision.concepts.length)withoutEvidence++;
+    for(const c of s.revision.concepts){
+      const key=JSON.stringify([s.className,c.id,c.name]);
+      if(!groups.has(key))groups.set(key,{className:s.className,id:c.id,name:c.name,assessed:0,members:[]});
+      const g=groups.get(key);g.assessed++;
+      if(c.priority!=='maintain'){
+        g.members.push({code:s.id,priority:c.priority,earned:c.earned,available:c.available,percent:c.percent,attempts:c.attempts,limited:c.limited});
+        flaggedStudents.add(s.key);
+      }
+    }
+  }
+  const result=[...groups.values()].filter(g=>g.members.length).map(g=>{
+    const members=g.members.sort((a,b)=>a.percent-b.percent||b.available-a.available||a.code.localeCompare(b.code));
+    return {...g,members,flagged:members.length,revisit:members.filter(m=>m.priority==='review').length,consolidate:members.filter(m=>m.priority==='consolidate').length,limited:members.filter(m=>m.limited).length,unassessed:classes.get(g.className)-g.assessed};
+  }).sort((a,b)=>a.className.localeCompare(b.className)||b.revisit-a.revisit||b.flagged-a.flagged||a.id.localeCompare(b.id)||a.name.localeCompare(b.name));
+  return {groups:result,flaggedStudents:flaggedStudents.size,withoutEvidence,memberCount:result.reduce((n,g)=>n+g.flagged,0)};
+}
 function select(model,filters){
   let rows=model.accepted.filter(r=>(!filters.className||r.Class===filters.className)&&(!filters.activity||activityKey(r)===filters.activity)&&(!filters.mode||r.Mode===filters.mode));
   if(filters.attempts!=='all'){
@@ -89,7 +112,7 @@ function select(model,filters){
     const g=q.filter(r=>difficulty(r)===level);return {level,n:g.length,...aggregate(g),...timedStats(g)};
   }).filter(d=>d.n);
   const students=[...group(rows,identity).entries()].map(([key,g])=>({key,name:g[0]['Student ID'],className:g[0].Class,id:g[0]['Student ID'],attempts:g.length,latest:g[0]['Received Timestamp'],rows:g,revision:revisionPlan(g,model),...aggregate(g,'Score','Total Marks')})).sort((a,b)=>a.name.localeCompare(b.name)||a.className.localeCompare(b.className));
-  return {rows,concepts,classes,questions,students,timing:timedStats(q),timingByMode,difficulties,studentCount:students.length,attemptCount:rows.length,...aggregate(rows,'Score','Total Marks')};
+  return {rows,concepts,classes,questions,students,interventions:interventionGroups(students),timing:timedStats(q),timingByMode,difficulties,studentCount:students.length,attemptCount:rows.length,...aggregate(rows,'Score','Total Marks')};
 }
 function csv(rows){
   const fields=['Session ID','Received Timestamp','Activity ID','Activity Title','Activity Version','Mode','Student ID','Class','Score','Total Marks','Percentage'];

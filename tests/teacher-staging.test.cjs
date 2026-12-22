@@ -60,3 +60,11 @@ test('private staged revision plans use the projected report and remain code-onl
  assert.ok(p.focus.length<=3);assert.ok(p.focus.every(c=>c.limited));assert.ok(!JSON.stringify(p).includes('Synthetic Student'));
  const html=fs.readFileSync('teacher/apps-script/Dashboard.html','utf8');assert.match(html,/Suggested revision plan/);assert.match(html,/revisionPlan/);assert.match(html,/id="revision-tags" readonly/);
 });
+
+test('private intervention groups contain only eligible projected code identities and tag evidence',()=>{
+ const out=setup().run(),v=A.select(A.completed(out),{attempts:'all'});
+ assert.ok(v.interventions.groups.length>0);
+ for(const g of v.interventions.groups){assert.equal(g.className,'TEST');assert.ok(g.members.every(m=>/^\d{5}$/.test(m.code)));assert.equal(g.assessed,1);assert.equal(g.flagged,1);}
+ assert.doesNotMatch(JSON.stringify(v.interventions),/Synthetic Student|Session ID|Received Timestamp/);
+ const html=fs.readFileSync('teacher/apps-script/Dashboard.html','utf8');assert.match(html,/Class intervention groups/);assert.match(html,/data-intervention/);
+});

@@ -43,11 +43,13 @@ test('dashboard renders filters, handles empty results and opens inspection dial
  for(const file of ['analytics.js','demo-fixtures.js','dashboard.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../teacher',file),'utf8'),context,{filename:file});
  assert.match(el('metrics').innerHTML,/Students with results/);assert.match(el('timing').innerHTML,/validated timed responses/);assert.match(el('difficulty').innerHTML,/Hard/);assert.match(el('questions').innerHTML,/data-question="0"/);assert.match(el('students').innerHTML,/90001/);assert.match(el('students').innerHTML,/Revision &amp; attempts/);
  el('class').value='7B';el('class').events.change();assert.match(el('students').innerHTML,/90101/);assert.doesNotMatch(el('students').innerHTML,/90001/);
+ assert.match(el('interventions').innerHTML,/7B/);assert.doesNotMatch(el('interventions').innerHTML,/7A/);assert.match(el('interventions').innerHTML,/data-intervention="0"/);
+ el('interventions').events.click({target:{closest:()=>({dataset:{intervention:'0'}})}});assert.equal(el('detail').open,true);assert.match(el('detailTitle').textContent,/7B/);assert.match(el('detailBody').innerHTML,/Student code/);assert.doesNotMatch(el('detailBody').innerHTML,/90001/);assert.match(el('detailBody').innerHTML,/id="revision-tags"/);el('close').events.click();
  el('questions').events.click({target:{closest:()=>({dataset:{question:'0'}})}});assert.equal(el('detail').open,true);assert.match(el('detailBody').innerHTML,/Correct answer/);
  el('close').events.click();assert.equal(el('detail').open,false);
  el('students').events.click({target:{closest:()=>({dataset:{student:'0'}})}});assert.match(el('detailBody').innerHTML,/Curriculum breakdown/);assert.match(el('detailBody').innerHTML,/Suggested revision plan/);assert.match(el('detailBody').innerHTML,/Limited evidence/);
  el('search').value='not-a-demo-student';el('search').events.input();assert.match(el('students').innerHTML,/No students/);
- el('class').value='No class';el('class').events.change();assert.equal(el('export').disabled,true);assert.match(el('questions').innerHTML,/No questions/);
+ el('class').value='No class';el('class').events.change();assert.equal(el('export').disabled,true);assert.match(el('questions').innerHTML,/No questions/);assert.match(el('interventions').innerHTML,/No intervention groups/);
  el('reset').events.click();assert.equal(el('export').disabled,false);
 });
 
@@ -129,4 +131,33 @@ test('revision handoff contains only requested curriculum IDs and no student ide
  assert.deepEqual(JSON.parse(target),['SCI-7.1.1','SCI-7.1.3']);
  assert.ok(!target.includes('00001')&&!target.includes('TEST')&&!target.includes('private'));
  const empty=vm.runInContext('revisionHtml({focus:[],concepts:[],flagged:0,coveredAttempts:0,attemptCount:1,invalidRows:0,timeouts:0,timedCount:0})',c);assert.doesNotMatch(empty,/id="revision-tags"/);
+});
+
+test('intervention groups use all flagged tags, class identity, unique students and correct evidence denominators',()=>{
+ const d=planFixture();
+ const score=(id,earned)=>{d.submissions.find(r=>r['Session ID']===id).Score=earned;d.responses.find(r=>r['Session ID']===id)['Marks Awarded']=earned;d.curriculum.find(r=>r['Session ID']===id)['Marks Awarded']=earned};
+ score('different',2);score('other',0);
+ const m=A.completed(d),v=A.select(m,{mode:'practice',attempts:'latest'}),i=v.interventions;
+ const a=i.groups.find(g=>g.className==='A'&&g.id==='X'),b=i.groups.find(g=>g.className==='B'&&g.id==='X');
+ assert.deepEqual(a.members.map(m=>m.code),['00001','00002']);assert.deepEqual([a.revisit,a.consolidate,a.flagged,a.assessed,a.unassessed,a.limited],[1,1,2,2,1,2]);
+ assert.deepEqual(b.members.map(m=>m.code),['00001']);assert.equal(b.assessed,1);
+ assert.ok(i.groups.some(g=>g.id==='Y'&&g.className==='A')); // Fourth individual priority, beyond the top-three handoff.
+ assert.ok(!i.groups.some(g=>g.id==='Z'));assert.equal(i.flaggedStudents,3);assert.equal(i.memberCount,6);assert.equal(i.withoutEvidence,1);
+ const latest=A.select(m,{className:'A',mode:'practice',attempts:'latest'}).interventions;
+ const all=A.select(m,{className:'A',mode:'practice',attempts:'all'}).interventions;
+ const x=all.groups.find(g=>g.id==='X');assert.equal(x.revisit,0);assert.equal(x.consolidate,2);assert.equal(x.assessed,2);assert.equal(x.members.find(m=>m.code==='00001').attempts,2);assert.equal(x.limited,1);
+ assert.ok(latest.groups.every(g=>g.className==='A'));assert.equal(latest.flaggedStudents,2);
+ assert.equal(A.select(m,{className:'Not a class'}).interventions.groups.length,0);
+});
+test('pending rows, invalid evidence, and tag name conflicts cannot inflate another group',()=>{
+ const d=planFixture();d.queue.find(r=>r['Session ID']==='latest').State='PENDING';
+ const g=A.select(A.completed(d),{className:'A',mode:'practice',attempts:'latest'}).interventions;
+ assert.ok(!g.groups.some(r=>['V','W','X'].includes(r.id)));assert.equal(g.groups.find(r=>r.id==='Y').flagged,1);
+ const d2=planFixture(),old=d2.curriculum.find(r=>r['Session ID']==='old'&&r['Curriculum ID']==='X');
+ old['Curriculum Name']='Different definition';
+ d2.curriculum.find(r=>r['Session ID']==='latest'&&r['Curriculum ID']==='Y')['Marks Available']=999;
+ const g2=A.select(A.completed(d2),{className:'A',mode:'practice',attempts:'all'}).interventions;
+ assert.equal(g2.groups.find(r=>r.id==='X'&&r.name==='Concept X').members[0].percent,0);
+ assert.equal(g2.groups.find(r=>r.id==='Y').members[0].attempts,1); // Old valid evidence only.
+ assert.ok(!g2.groups.some(r=>r.name==='Different definition')); // 75% is not flagged.
 });
