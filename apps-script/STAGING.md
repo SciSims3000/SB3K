@@ -1,3 +1,15 @@
+# Receiver v0.3.19 / client v0.5.3 — timed challenge candidate
+
+**Staging source only; not deployed or approved for production.** Teacher-selected Normal (30 s), Turbo (15 s), Insane (5 s) and default Untimed modes use saved per-question deadlines. A timed packet supplies `activity.timerMode` and per-response `timeLimitSeconds`, `responseTimeMs`, `timedOut`. The receiver checks limits, elapsed values, timeout marker, correctness and zero marks. It treats timeouts as incorrect scored questions, not unattempted exclusions from curriculum denominators. Health advertises `timedAnswerProtocol: 1` as well as both typed-answer capabilities. The client retains timed results without POST when capability is unavailable.
+
+New columns are appended through existing header-aware reporting: Submissions expands from 32 to 34 fields (Timer Mode, Timed Out Questions); Question Responses expands from 20 to 23 (Time Limit (Seconds), Response Time (Milliseconds), Timed Out?). Old rows stay intact; new untimed rows leave these fields blank. The current private dashboard projection does not consume the extra fields. No queue schema or protocol-2 change.
+
+Local regression: **157/157 passing**, including all three deadlines, untimed compatibility, expiry on resume and late submission, no-feedback advance, mixed timed types, timing-data validation, receiver capability gate and retry, sheet column expansion and old-row preservation. Not a live Apps Script result or actual browser timing validation.
+
+When authorised, upgrade the separate owner-only staging receiver with all pending queue entries DONE, replace Code.gs, run setupQueueWorker (retain exactly one owner trigger), run processSubmissionQueue to refresh the version-bound heartbeat and deploy privately. Verify version 0.3.19, protocol 2, five-digit identity, all three capability flags, staging and queueReady. Test synthetic mixed-mode timed/untimed sessions and new header readback before any production release. Client clock is not authoritative. School-device tests, class load/recovery and data governance remain required.
+
+---
+
 # Receiver v0.3.18 / client v0.5.2 — numerical-answer capability candidate
 
 **Staging source only; not deployed or approved for production.** The new `questionType: "number"` responses use canonical JSON arrays `[value]` and `[expected,tolerance]` in the existing answer text columns. The receiver checks finite bounded values, nonnegative tolerance, canonical representation and inclusive decimal-distance marking, with unchanged legacy MCQ/multi-select and short-answer validation. Health advertises `numericAnswerProtocol: 1` alongside `shortAnswerProtocol: 1`. A client retains any result containing numeric answers rather than POST to an older receiver. No sheet columns, queue schema or protocol version changed.
