@@ -4,7 +4,7 @@
   "subject": "Science",
   "yearLevel": "Year 7",
   "topic": "Solutions and mixtures",
-  "version": "1.1",
+  "version": "1.2",
   "mode": "practice",
   "settings": {
     "shuffleQuestions": true,
@@ -3034,6 +3034,426 @@
       "answer": "78 g",
       "marks": 1,
       "feedback": "Subtract the evaporated water from the initial total mass."
+    },
+    {
+      "id": "q121",
+      "type": "mcq",
+      "difficulty": "easy",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.2",
+          "name": "Properties of water"
+        }
+      ],
+      "question": "What property allows liquid water to take the shape of the base of a container?",
+      "options": [
+        "It flows because its particles can move past one another",
+        "Its particles expand to fill the entire container like a gas",
+        "Its particles have fixed positions",
+        "Its particles have no attraction to each other"
+      ],
+      "answer": "It flows because its particles can move past one another",
+      "marks": 1,
+      "feedback": "Liquid water flows while retaining approximately the same volume."
+    },
+    {
+      "id": "q122",
+      "type": "mcq",
+      "difficulty": "easy",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.2",
+          "name": "Properties of water"
+        }
+      ],
+      "question": "At normal atmospheric pressure, at about what temperature does pure water freeze?",
+      "options": [
+        "50 °C",
+        "100 °C",
+        "4 °C",
+        "0 °C"
+      ],
+      "answer": "0 °C",
+      "marks": 1,
+      "feedback": "Pure water freezes at approximately 0 °C at normal atmospheric pressure."
+    },
+    {
+      "id": "q123",
+      "type": "mcq",
+      "difficulty": "easy",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.2",
+          "name": "Properties of water"
+        }
+      ],
+      "question": "Why does an ice cube float in a glass of liquid water?",
+      "options": [
+        "Ice is less dense than liquid water",
+        "Ice is warmer than the liquid",
+        "Ice attracts air more strongly than liquid water",
+        "Ice has no mass"
+      ],
+      "answer": "Ice is less dense than liquid water",
+      "marks": 1,
+      "feedback": "The solid structure occupies more volume per unit mass, making ice less dense than liquid water."
+    },
+    {
+      "id": "q124",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.2",
+          "name": "Properties of water"
+        }
+      ],
+      "question": "Water beads up on a waxed surface. Which property helps the droplets remain together?",
+      "options": [
+        "Water's ability to conduct sound",
+        "Cohesion between water molecules",
+        "The absence of forces between water molecules",
+        "Magnetism between water molecules"
+      ],
+      "answer": "Cohesion between water molecules",
+      "marks": 1,
+      "feedback": "Attraction between water molecules contributes to surface tension and droplet formation."
+    },
+    {
+      "id": "q125",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.2",
+          "name": "Properties of water"
+        }
+      ],
+      "question": "A thin paper towel draws water upward from a shallow dish. Which explanation best describes this?",
+      "options": [
+        "Water turns into ice inside the towel",
+        "Gravity reverses direction inside paper",
+        "Water particles become smaller in paper",
+        "Adhesion to fibres and cohesion between water molecules support capillary movement"
+      ],
+      "answer": "Adhesion to fibres and cohesion between water molecules support capillary movement",
+      "marks": 1,
+      "feedback": "Capillary movement involves water sticking to surfaces and attracting other water molecules."
+    },
+    {
+      "id": "q126",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.2",
+          "name": "Properties of water"
+        }
+      ],
+      "question": "Why does pure water generally dissolve table salt but not cooking oil?",
+      "options": [
+        "Oil is too heavy for water to dissolve",
+        "Water interacts favourably with charged ions but poorly with non-polar oil molecules",
+        "Water dissolves only solid substances",
+        "Salt is lighter than oil in every sample"
+      ],
+      "answer": "Water interacts favourably with charged ions but poorly with non-polar oil molecules",
+      "marks": 1,
+      "feedback": "Water is polar, allowing it to interact with salt ions; non-polar oils do not mix readily with water."
+    },
+    {
+      "id": "q127",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.2",
+          "name": "Properties of water"
+        }
+      ],
+      "question": "Two identical cups contain the same mass of water and sand. They absorb the same amount of heat without loss. The water warms less. What does this indicate?",
+      "options": [
+        "Sand must have frozen",
+        "Water absorbs no heat",
+        "Water has a greater specific heat capacity than sand",
+        "Water has a lower mass than the sand"
+      ],
+      "answer": "Water has a greater specific heat capacity than sand",
+      "marks": 1,
+      "feedback": "A smaller temperature rise for equal mass and energy input indicates greater specific heat capacity."
+    },
+    {
+      "id": "q128",
+      "type": "mcq",
+      "difficulty": "hard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.2",
+          "name": "Properties of water"
+        }
+      ],
+      "question": "A sealed rigid container filled completely with liquid water cracks when frozen. Why?",
+      "options": [
+        "The freezing process produces extra water mass",
+        "Water expands as it freezes, increasing pressure on the container",
+        "Water particles disappear when frozen",
+        "Ice contracts and creates a vacuum that always cracks the container"
+      ],
+      "answer": "Water expands as it freezes, increasing pressure on the container",
+      "marks": 1,
+      "feedback": "Water normally expands when it freezes, and confined expansion can exert a large force."
+    },
+    {
+      "id": "q129",
+      "type": "mcq",
+      "difficulty": "hard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.2",
+          "name": "Properties of water"
+        }
+      ],
+      "question": "A student compares equal drops of pure water and water with detergent on identical waxed surfaces. The detergent mixture spreads farther. What is the most likely explanation?",
+      "options": [
+        "Detergent makes water freeze at room temperature",
+        "Detergent increases gravity on the drop",
+        "Detergent eliminates all attraction between particles",
+        "Detergent reduces water's surface tension"
+      ],
+      "answer": "Detergent reduces water's surface tension",
+      "marks": 1,
+      "feedback": "Surfactants reduce surface tension, allowing the liquid to spread more readily."
+    },
+    {
+      "id": "q130",
+      "type": "mcq",
+      "difficulty": "hard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.2",
+          "name": "Properties of water"
+        }
+      ],
+      "question": "A lake freezes at the surface in winter but liquid water remains underneath. Which property helps explain this?",
+      "options": [
+        "Ice is denser and rises because it is colder",
+        "Fresh water cannot freeze below the surface",
+        "Ice is less dense than liquid water and floats, forming a surface layer",
+        "Water changes into gas before it can freeze"
+      ],
+      "answer": "Ice is less dense than liquid water and floats, forming a surface layer",
+      "marks": 1,
+      "feedback": "Floating ice forms an insulating layer, allowing liquid water to remain underneath."
+    },
+    {
+      "id": "q131",
+      "type": "mcq",
+      "difficulty": "easy",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.5",
+          "name": "Solutions and mixtures in context"
+        }
+      ],
+      "question": "A recycling facility passes mixed rubbish beneath a strong magnet. Which material can it separate most effectively?",
+      "options": [
+        "Glass bottles",
+        "Steel cans",
+        "Aluminium foil",
+        "Plastic containers"
+      ],
+      "answer": "Steel cans",
+      "marks": 1,
+      "feedback": "A magnet attracts ferromagnetic steel, unlike the other listed materials."
+    },
+    {
+      "id": "q132",
+      "type": "mcq",
+      "difficulty": "easy",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.5",
+          "name": "Solutions and mixtures in context"
+        }
+      ],
+      "question": "A camper pours muddy water through a cloth. Which substance is most likely to remain on the cloth?",
+      "options": [
+        "Large suspended soil particles",
+        "Dissolved oxygen",
+        "Dissolved salt ions",
+        "Water molecules"
+      ],
+      "answer": "Large suspended soil particles",
+      "marks": 1,
+      "feedback": "Cloth filtration can trap larger suspended particles but does not remove dissolved substances or guarantee safe water."
+    },
+    {
+      "id": "q133",
+      "type": "mcq",
+      "difficulty": "easy",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.5",
+          "name": "Solutions and mixtures in context"
+        }
+      ],
+      "question": "Why is stirring useful when preparing a powdered drink?",
+      "options": [
+        "It turns every ingredient into a new element",
+        "It prevents all solids from ever settling",
+        "It increases the mass of the water",
+        "It helps the soluble powder dissolve more quickly"
+      ],
+      "answer": "It helps the soluble powder dissolve more quickly",
+      "marks": 1,
+      "feedback": "Stirring helps bring fresh solvent into contact with soluble particles, increasing the dissolving rate."
+    },
+    {
+      "id": "q134",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.5",
+          "name": "Solutions and mixtures in context"
+        }
+      ],
+      "question": "A desalination plant needs to remove dissolved salts from seawater. Why is an ordinary sand filter insufficient?",
+      "options": [
+        "Sand filters cannot remove any suspended particles",
+        "Dissolved salt ions pass through the spaces between sand grains",
+        "Salt ions are larger than sand grains",
+        "All salt evaporates at room temperature"
+      ],
+      "answer": "Dissolved salt ions pass through the spaces between sand grains",
+      "marks": 1,
+      "feedback": "Sand filters can remove suspended material but cannot reliably separate dissolved salt ions."
+    },
+    {
+      "id": "q135",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.5",
+          "name": "Solutions and mixtures in context"
+        }
+      ],
+      "question": "An oil spill forms a floating layer on water. Which method best removes most of that layer first?",
+      "options": [
+        "Skimming the oil from the surface",
+        "Evaporating the entire body of water",
+        "Using a magnet to attract the oil",
+        "Adding more oil to dilute the spill"
+      ],
+      "answer": "Skimming the oil from the surface",
+      "marks": 1,
+      "feedback": "Skimming removes floating oil because it is less dense than water and does not mix readily with it."
+    },
+    {
+      "id": "q136",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.5",
+          "name": "Solutions and mixtures in context"
+        }
+      ],
+      "question": "A forensic scientist uses paper chromatography to compare two inks. What observation supports the inks containing different dyes?",
+      "options": [
+        "They use the same solvent",
+        "They are placed on the same paper",
+        "They form different patterns of separated coloured spots under the same conditions",
+        "They start from the same pencil line"
+      ],
+      "answer": "They form different patterns of separated coloured spots under the same conditions",
+      "marks": 1,
+      "feedback": "Different spot patterns can provide evidence of different dye mixtures under controlled conditions."
+    },
+    {
+      "id": "q137",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.5",
+          "name": "Solutions and mixtures in context"
+        }
+      ],
+      "question": "A water-treatment facility allows suspended particles to settle before filtration. Why use both processes?",
+      "options": [
+        "Filtration makes settling impossible",
+        "Combining the processes guarantees removal of every microorganism",
+        "Settling removes all dissolved salts",
+        "Settling removes many large particles, reducing the load on the filter"
+      ],
+      "answer": "Settling removes many large particles, reducing the load on the filter",
+      "marks": 1,
+      "feedback": "Sedimentation reduces suspended material before filtration; further treatment may still be required for safe drinking water."
+    },
+    {
+      "id": "q138",
+      "type": "mcq",
+      "difficulty": "hard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.5",
+          "name": "Solutions and mixtures in context"
+        }
+      ],
+      "question": "A saltworks uses sunlight and wind to produce salt from seawater. Which process produces the solid salt?",
+      "options": [
+        "Salt evaporates first and then falls back into the pond",
+        "Seawater splits into hydrogen and oxygen",
+        "Water evaporates and dissolved salts crystallise as concentration increases",
+        "Water freezes and changes into salt"
+      ],
+      "answer": "Water evaporates and dissolved salts crystallise as concentration increases",
+      "marks": 1,
+      "feedback": "As solvent evaporates, dissolved salt becomes concentrated and can crystallise."
+    },
+    {
+      "id": "q139",
+      "type": "mcq",
+      "difficulty": "hard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.5",
+          "name": "Solutions and mixtures in context"
+        }
+      ],
+      "question": "A mixture of gravel, sand and dissolved salt in water must yield a separate gravel fraction, a sand fraction and dry salt. Which sequence is best?",
+      "options": [
+        "Sieve out gravel, filter out sand, then evaporate the filtrate",
+        "Filter out dissolved salt, then sieve out water",
+        "Evaporate first, then use a magnet and decant",
+        "Decant once, then use chromatography on the gravel"
+      ],
+      "answer": "Sieve out gravel, filter out sand, then evaporate the filtrate",
+      "marks": 1,
+      "feedback": "Sieving separates by particle size, filtration removes suspended sand, and evaporation recovers dissolved salt."
+    },
+    {
+      "id": "q140",
+      "type": "mcq",
+      "difficulty": "hard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.5",
+          "name": "Solutions and mixtures in context"
+        }
+      ],
+      "question": "A student compares a 2 g per 100 mL salt solution with a 6 g per 300 mL solution. What is true about their concentrations?",
+      "options": [
+        "The second is three times as concentrated",
+        "They cannot be compared without knowing the container shape",
+        "They are equal because each contains 2 g per 100 mL",
+        "The first is three times as concentrated"
+      ],
+      "answer": "They are equal because each contains 2 g per 100 mL",
+      "marks": 1,
+      "feedback": "Both ratios simplify to 2 g per 100 mL, so the mass-per-volume concentrations match."
     }
   ]
 }

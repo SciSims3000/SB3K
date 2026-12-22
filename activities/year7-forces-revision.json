@@ -4,7 +4,7 @@
   "subject": "Science",
   "yearLevel": "Year 7",
   "topic": "Forces",
-  "version": "1.2",
+  "version": "1.3",
   "mode": "practice",
   "settings": {
     "shuffleQuestions": true,
@@ -3078,6 +3078,426 @@
       "answer": "63 N left",
       "marks": 1,
       "feedback": "Add the two rightward pushes, subtract friction, then balance the remaining rightward force with an equal leftward force."
+    },
+    {
+      "id": "q121",
+      "type": "mcq",
+      "difficulty": "easy",
+      "curriculum": [
+        {
+          "id": "SCI-7.2.2",
+          "name": "Magnets in everyday life"
+        }
+      ],
+      "question": "A fridge magnet sticks to which surface most reliably?",
+      "options": [
+        "A copper saucepan",
+        "An aluminium baking tray",
+        "A glass window",
+        "A steel fridge door"
+      ],
+      "answer": "A steel fridge door",
+      "marks": 1,
+      "feedback": "Steel commonly contains iron and is attracted to a magnet; not all metals are magnetic."
+    },
+    {
+      "id": "q122",
+      "type": "mcq",
+      "difficulty": "easy",
+      "curriculum": [
+        {
+          "id": "SCI-7.2.2",
+          "name": "Magnets in everyday life"
+        }
+      ],
+      "question": "What happens when two north poles of bar magnets face each other?",
+      "options": [
+        "They attract",
+        "They repel",
+        "They lose their magnetism immediately",
+        "They produce no force"
+      ],
+      "answer": "They repel",
+      "marks": 1,
+      "feedback": "Like magnetic poles repel; unlike poles attract."
+    },
+    {
+      "id": "q123",
+      "type": "mcq",
+      "difficulty": "easy",
+      "curriculum": [
+        {
+          "id": "SCI-7.2.2",
+          "name": "Magnets in everyday life"
+        }
+      ],
+      "question": "Why can a compass needle turn without being touched?",
+      "options": [
+        "It responds to Earth's magnetic field",
+        "Earth's rotation drags the needle around",
+        "Air pressure pushes its north end",
+        "It follows Earth's gravitational field"
+      ],
+      "answer": "It responds to Earth's magnetic field",
+      "marks": 1,
+      "feedback": "A compass needle is a small magnet that aligns with the local magnetic field."
+    },
+    {
+      "id": "q124",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.2.2",
+          "name": "Magnets in everyday life"
+        }
+      ],
+      "question": "A magnetic cupboard catch holds a steel plate. Placing a thick cardboard spacer between them weakens the catch. Why?",
+      "options": [
+        "Cardboard reverses the gravitational force",
+        "Cardboard permanently removes the magnet's poles",
+        "Magnetic attraction is generally weaker at greater separation",
+        "Steel becomes non-magnetic when covered"
+      ],
+      "answer": "Magnetic attraction is generally weaker at greater separation",
+      "marks": 1,
+      "feedback": "Increasing the gap generally reduces magnetic attraction."
+    },
+    {
+      "id": "q125",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.2.2",
+          "name": "Magnets in everyday life"
+        }
+      ],
+      "question": "A scrapyard crane uses an electromagnet rather than a permanent magnet. What is the main advantage?",
+      "options": [
+        "The attraction can be switched off to release the steel",
+        "The magnet works without electrical energy",
+        "The crane can attract all types of metal equally",
+        "The steel becomes weightless when lifted"
+      ],
+      "answer": "The attraction can be switched off to release the steel",
+      "marks": 1,
+      "feedback": "The current through an electromagnet can be switched on to lift magnetic scrap and off to release it."
+    },
+    {
+      "id": "q126",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.2.2",
+          "name": "Magnets in everyday life"
+        }
+      ],
+      "question": "Which change would usually strengthen a simple electromagnet with an iron core, if the current and other conditions stay the same?",
+      "options": [
+        "Adding more turns of wire around the core",
+        "Moving the coil farther from the core",
+        "Replacing the iron core with a wooden core",
+        "Removing most turns from the coil"
+      ],
+      "answer": "Adding more turns of wire around the core",
+      "marks": 1,
+      "feedback": "More turns carrying the same current generally produce a stronger magnetic field."
+    },
+    {
+      "id": "q127",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.2.2",
+          "name": "Magnets in everyday life"
+        }
+      ],
+      "question": "A student wants to compare the attraction of two fridge magnets. Which method is fairest?",
+      "options": [
+        "Test one at room temperature and heat the other",
+        "Measure the force needed to pull each from the same steel plate",
+        "Count how many different objects each can attract without controlling size",
+        "Test one on steel and the other on glass"
+      ],
+      "answer": "Measure the force needed to pull each from the same steel plate",
+      "marks": 1,
+      "feedback": "The same steel plate and measurement procedure control important variables so magnet strength can be compared."
+    },
+    {
+      "id": "q128",
+      "type": "mcq",
+      "difficulty": "hard",
+      "curriculum": [
+        {
+          "id": "SCI-7.2.2",
+          "name": "Magnets in everyday life"
+        }
+      ],
+      "question": "A speaker contains a permanent magnet and a coil carrying a changing electric current. What causes the speaker cone to vibrate?",
+      "options": [
+        "The current repeatedly changes the mass of the cone",
+        "The changing magnetic interaction moves the coil and cone",
+        "The permanent magnet heats and cools the cone each cycle",
+        "Gravity switches direction when the current changes"
+      ],
+      "answer": "The changing magnetic interaction moves the coil and cone",
+      "marks": 1,
+      "feedback": "A changing current changes the magnetic force on the coil, moving the attached cone and producing sound."
+    },
+    {
+      "id": "q129",
+      "type": "mcq",
+      "difficulty": "hard",
+      "curriculum": [
+        {
+          "id": "SCI-7.2.2",
+          "name": "Magnets in everyday life"
+        }
+      ],
+      "question": "A magnet attracts an unmagnetised iron nail at either pole. Which explanation is most accurate?",
+      "options": [
+        "The nail turns either pole into a south pole",
+        "The magnet removes Earth's gravity from the nail",
+        "The magnet induces magnetic alignment in the nail, producing attraction",
+        "The nail has a permanent north pole at both ends"
+      ],
+      "answer": "The magnet induces magnetic alignment in the nail, producing attraction",
+      "marks": 1,
+      "feedback": "A nearby magnet can align magnetic domains in iron, producing an induced attraction."
+    },
+    {
+      "id": "q130",
+      "type": "mcq",
+      "difficulty": "hard",
+      "curriculum": [
+        {
+          "id": "SCI-7.2.2",
+          "name": "Magnets in everyday life"
+        }
+      ],
+      "question": "A student records that a magnet lifts 12 paperclips with no gap, 7 across one sheet of card and 3 across two sheets. What is the best conclusion?",
+      "options": [
+        "Magnetic force halves whenever distance doubles",
+        "All magnets lift exactly 12 paperclips at zero gap",
+        "Cardboard blocks all magnetic fields",
+        "For this setup, increasing separation reduced the number lifted"
+      ],
+      "answer": "For this setup, increasing separation reduced the number lifted",
+      "marks": 1,
+      "feedback": "The results support a decrease in lifting ability with distance but do not establish an exact mathematical relationship."
+    },
+    {
+      "id": "q131",
+      "type": "mcq",
+      "difficulty": "easy",
+      "curriculum": [
+        {
+          "id": "SCI-7.2.3",
+          "name": "Simple machines in everyday life"
+        }
+      ],
+      "question": "Which simple machine is a sloping ramp used to move a box onto a truck?",
+      "options": [
+        "A pulley",
+        "A lever",
+        "A wheel and axle",
+        "An inclined plane"
+      ],
+      "answer": "An inclined plane",
+      "marks": 1,
+      "feedback": "An inclined plane spreads the lifting work over a longer distance."
+    },
+    {
+      "id": "q132",
+      "type": "mcq",
+      "difficulty": "easy",
+      "curriculum": [
+        {
+          "id": "SCI-7.2.3",
+          "name": "Simple machines in everyday life"
+        }
+      ],
+      "question": "A spade is used to lift soil. What type of simple machine is the handle acting as?",
+      "options": [
+        "A screw",
+        "A lever",
+        "A pulley",
+        "An inclined plane"
+      ],
+      "answer": "A lever",
+      "marks": 1,
+      "feedback": "When used to pivot and lift, the spade acts as a lever."
+    },
+    {
+      "id": "q133",
+      "type": "mcq",
+      "difficulty": "easy",
+      "curriculum": [
+        {
+          "id": "SCI-7.2.3",
+          "name": "Simple machines in everyday life"
+        }
+      ],
+      "question": "Which simple machine forms the cutting edge of a knife?",
+      "options": [
+        "A wedge",
+        "A wheel and axle",
+        "A pulley",
+        "A lever"
+      ],
+      "answer": "A wedge",
+      "marks": 1,
+      "feedback": "A wedge converts a pushing force into forces that separate material."
+    },
+    {
+      "id": "q134",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.2.3",
+          "name": "Simple machines in everyday life"
+        }
+      ],
+      "question": "Why does a long-handled spanner make it easier to loosen a tight bolt?",
+      "options": [
+        "It makes the bolt lighter",
+        "It removes the friction from the thread",
+        "It decreases the length of the bolt",
+        "It increases the turning effect for the same applied force"
+      ],
+      "answer": "It increases the turning effect for the same applied force",
+      "marks": 1,
+      "feedback": "Applying force farther from the pivot increases the turning effect."
+    },
+    {
+      "id": "q135",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.2.3",
+          "name": "Simple machines in everyday life"
+        }
+      ],
+      "question": "A fixed pulley mounted above a flagpole helps raise a flag mainly by doing what?",
+      "options": [
+        "Halving the flag's mass",
+        "Making the rope shorter",
+        "Changing the direction of the pulling force",
+        "Eliminating the work needed to raise the flag"
+      ],
+      "answer": "Changing the direction of the pulling force",
+      "marks": 1,
+      "feedback": "A single ideal fixed pulley changes force direction without increasing its magnitude."
+    },
+    {
+      "id": "q136",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.2.3",
+          "name": "Simple machines in everyday life"
+        }
+      ],
+      "question": "A screw is used to fasten two pieces of wood. Which feature helps convert turning into forward movement?",
+      "options": [
+        "Its flat head alone",
+        "The magnetism of its shaft",
+        "Its helical thread",
+        "The colour of its coating"
+      ],
+      "answer": "Its helical thread",
+      "marks": 1,
+      "feedback": "The thread is an inclined plane wrapped around a cylinder, converting turning into axial motion."
+    },
+    {
+      "id": "q137",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.2.3",
+          "name": "Simple machines in everyday life"
+        }
+      ],
+      "question": "Why is a doorknob positioned far from a door's hinges?",
+      "options": [
+        "The handle pulls the hinges towards itself",
+        "The door weighs less at its outer edge",
+        "A greater distance from the pivot increases the turning effect",
+        "The hinges stop exerting friction"
+      ],
+      "answer": "A greater distance from the pivot increases the turning effect",
+      "marks": 1,
+      "feedback": "For the same force, a larger distance from the hinge produces a larger turning effect."
+    },
+    {
+      "id": "q138",
+      "type": "mcq",
+      "difficulty": "hard",
+      "curriculum": [
+        {
+          "id": "SCI-7.2.3",
+          "name": "Simple machines in everyday life"
+        }
+      ],
+      "question": "Two ideal ramps raise identical boxes to the same height. Ramp A is longer and less steep than ramp B. Which comparison is correct?",
+      "options": [
+        "Both require the same pushing force regardless of slope",
+        "Ramp A requires less pushing force over a greater distance",
+        "Ramp A requires more force over a shorter distance",
+        "Ramp A requires less total work against gravity"
+      ],
+      "answer": "Ramp A requires less pushing force over a greater distance",
+      "marks": 1,
+      "feedback": "Ignoring friction, the longer ramp reduces the required force but increases travel distance; work against gravity is unchanged."
+    },
+    {
+      "id": "q139",
+      "type": "mcq",
+      "difficulty": "hard",
+      "curriculum": [
+        {
+          "id": "SCI-7.2.3",
+          "name": "Simple machines in everyday life"
+        }
+      ],
+      "question": "A lever has its load 20 cm from the pivot and the applied force 60 cm from the pivot. What force balances a 90 N load, assuming an ideal lever?",
+      "options": [
+        "270 N",
+        "180 N",
+        "90 N",
+        "30 N"
+      ],
+      "answer": "30 N",
+      "marks": 1,
+      "feedback": "Balancing turning effects gives 90 × 20 = force × 60, so the applied force is 30 N."
+    },
+    {
+      "id": "q140",
+      "type": "mcq",
+      "difficulty": "hard",
+      "curriculum": [
+        {
+          "id": "SCI-7.2.3",
+          "name": "Simple machines in everyday life"
+        }
+      ],
+      "question": "An ideal pulley system has two vertical rope segments supporting the moving load. What pull is needed to lift a 200 N load steadily?",
+      "options": [
+        "100 N",
+        "200 N",
+        "50 N",
+        "400 N"
+      ],
+      "answer": "100 N",
+      "marks": 1,
+      "feedback": "Two supporting rope segments share the load equally, so each carries 100 N when friction and pulley weight are ignored."
     }
   ]
 }

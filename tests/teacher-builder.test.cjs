@@ -7,7 +7,7 @@ const plain=x=>JSON.parse(JSON.stringify(x));
 const fixture=()=>JSON.parse(fs.readFileSync(path.join(__dirname,'../activities/demo-science-7-1.json'),'utf8'));
 test('all existing activities import and export losslessly',()=>{
  const files=fs.readdirSync(path.join(__dirname,'../activities')).filter(f=>f.endsWith('.json')&&f!=='manifest.json');
- let n=0;for(const f of files){const raw=fs.readFileSync(path.join(__dirname,'../activities',f),'utf8'),a=B.parse(raw);n+=a.questions.length;assert.deepEqual(JSON.parse(B.serialise(a)),JSON.parse(raw),f)}assert.equal(n,506);
+ let n=0;for(const f of files){const raw=fs.readFileSync(path.join(__dirname,'../activities',f),'utf8'),a=B.parse(raw);n+=a.questions.length;assert.deepEqual(JSON.parse(B.serialise(a)),JSON.parse(raw),f)}assert.equal(n,556);
 });
 test('new quiz is a draft, blank export blocked',()=>{const a=B.newActivity();a.questions.push(B.newQuestion(a));assert.ok(B.validate(a).length);assert.throws(()=>B.serialise(a));});
 test('question duplicate is independent, id unique, reorder preserves answer',()=>{const a=fixture(),original=plain(a.questions[0]);let i=B.duplicate(a,0);assert.equal(i,1);assert.notEqual(a.questions[i].id,original.id);a.questions[i].curriculum[0].name='Changed';assert.deepEqual(a.questions[0],original);i=B.move(a,i,1);assert.equal(i,2);assert.equal(a.questions[i].answer,original.answer);assert.equal(new Set(a.questions.map(q=>q.id)).size,a.questions.length);});

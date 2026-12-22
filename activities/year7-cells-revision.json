@@ -4,7 +4,7 @@
   "subject": "Science",
   "yearLevel": "Year 7",
   "topic": "Cells and classification",
-  "version": "1.1",
+  "version": "1.2",
   "mode": "practice",
   "settings": {
     "shuffleQuestions": true,
@@ -2842,6 +2842,216 @@
       "answer": "The second group’s method",
       "marks": 1,
       "feedback": "Counting several randomly selected fields reduces sampling bias and shows variation."
+    },
+    {
+      "id": "q121",
+      "type": "mcq",
+      "difficulty": "easy",
+      "curriculum": [
+        {
+          "id": "SCI-7.3.3",
+          "name": "Cells and classification in context"
+        }
+      ],
+      "question": "A pathologist examines a thin tissue sample under a microscope. What can this help them investigate?",
+      "options": [
+        "The exact age of the person from cell colour alone",
+        "The person's complete medical history",
+        "The total mass of the person's skeleton",
+        "Whether cells show unusual shapes or organisation"
+      ],
+      "answer": "Whether cells show unusual shapes or organisation",
+      "marks": 1,
+      "feedback": "Microscopy allows scientists to inspect cell structures and patterns in tissue."
+    },
+    {
+      "id": "q122",
+      "type": "mcq",
+      "difficulty": "easy",
+      "curriculum": [
+        {
+          "id": "SCI-7.3.3",
+          "name": "Cells and classification in context"
+        }
+      ],
+      "question": "A gardener finds an unfamiliar insect damaging leaves. Why is identifying its species useful?",
+      "options": [
+        "It reveals the insect's exact age",
+        "It helps select appropriate control methods",
+        "It shows that every insect in the garden is harmful",
+        "It proves the insect cannot reproduce"
+      ],
+      "answer": "It helps select appropriate control methods",
+      "marks": 1,
+      "feedback": "Classification and identification help link an organism to known ecological behaviours and suitable management strategies."
+    },
+    {
+      "id": "q123",
+      "type": "mcq",
+      "difficulty": "easy",
+      "curriculum": [
+        {
+          "id": "SCI-7.3.3",
+          "name": "Cells and classification in context"
+        }
+      ],
+      "question": "Why are yeast cells used in bread making?",
+      "options": [
+        "They release carbon dioxide as they metabolise sugars",
+        "They form flour by dividing into starch grains",
+        "They produce oxygen through photosynthesis",
+        "They make dough rise by absorbing all the water"
+      ],
+      "answer": "They release carbon dioxide as they metabolise sugars",
+      "marks": 1,
+      "feedback": "Yeast can ferment sugars, releasing carbon dioxide that expands pockets in dough."
+    },
+    {
+      "id": "q124",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.3.3",
+          "name": "Cells and classification in context"
+        }
+      ],
+      "question": "A plant growing in low light develops pale leaves. Which cell structure is most directly associated with the reduced green colour?",
+      "options": [
+        "Nuclei",
+        "Mitochondria",
+        "Chloroplasts",
+        "Cell walls"
+      ],
+      "answer": "Chloroplasts",
+      "marks": 1,
+      "feedback": "Chloroplasts contain chlorophyll, which gives most leaves their green colour and absorbs light for photosynthesis."
+    },
+    {
+      "id": "q125",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.3.3",
+          "name": "Cells and classification in context"
+        }
+      ],
+      "question": "A freshwater monitoring team records the types of aquatic invertebrates present. Why is this more informative than counting all animals together?",
+      "options": [
+        "All groups respond identically to water quality",
+        "The largest group always indicates clean water",
+        "Different groups can have different tolerances to pollution",
+        "Counting species removes the need for other water tests"
+      ],
+      "answer": "Different groups can have different tolerances to pollution",
+      "marks": 1,
+      "feedback": "The types of organisms present can provide evidence about environmental conditions, alongside other measurements."
+    },
+    {
+      "id": "q126",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.3.3",
+          "name": "Cells and classification in context"
+        }
+      ],
+      "question": "A researcher compares cells from cheek tissue and onion epidermis. Which feature supports identifying the onion cells as plant cells?",
+      "options": [
+        "A nucleus inside each cell",
+        "A rigid cell wall surrounding each cell",
+        "Cytoplasm containing dissolved substances",
+        "A cell membrane surrounding cytoplasm"
+      ],
+      "answer": "A rigid cell wall surrounding each cell",
+      "marks": 1,
+      "feedback": "Plant cells have a rigid cell wall; animal cheek cells lack one."
+    },
+    {
+      "id": "q127",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.3.3",
+          "name": "Cells and classification in context"
+        }
+      ],
+      "question": "Why do scientists use scientific names rather than only common names when tracking an invasive species across countries?",
+      "options": [
+        "Common names are always identical worldwide",
+        "A scientific name shows that an organism is invasive",
+        "Scientific names reduce confusion between different organisms with similar common names",
+        "Scientific names tell scientists exactly where each organism was found"
+      ],
+      "answer": "Scientific names reduce confusion between different organisms with similar common names",
+      "marks": 1,
+      "feedback": "Standardised names allow researchers to identify and communicate about the same species more consistently."
+    },
+    {
+      "id": "q128",
+      "type": "mcq",
+      "difficulty": "hard",
+      "curriculum": [
+        {
+          "id": "SCI-7.3.3",
+          "name": "Cells and classification in context"
+        }
+      ],
+      "question": "Two animals have similar streamlined bodies, but one has gills and the other breathes air through lungs and feeds milk to its young. Which conclusion best fits the evidence?",
+      "options": [
+        "Both must be fish because they swim",
+        "Both must be mammals because they live in water",
+        "Their different breathing structures prove that one is not an animal",
+        "Similar body shape alone is not enough to place them in the same vertebrate class"
+      ],
+      "answer": "Similar body shape alone is not enough to place them in the same vertebrate class",
+      "marks": 1,
+      "feedback": "Classification uses multiple characteristics; similar environments can favour similar body shapes in different groups."
+    },
+    {
+      "id": "q129",
+      "type": "mcq",
+      "difficulty": "hard",
+      "curriculum": [
+        {
+          "id": "SCI-7.3.3",
+          "name": "Cells and classification in context"
+        }
+      ],
+      "question": "A sample of pond water contains green single-celled organisms. What additional evidence would best support the claim that they photosynthesise?",
+      "options": [
+        "They produce more oxygen in light than in darkness under controlled conditions",
+        "They move faster when the microscope is adjusted",
+        "They settle to the bottom when left undisturbed",
+        "They appear round under low magnification"
+      ],
+      "answer": "They produce more oxygen in light than in darkness under controlled conditions",
+      "marks": 1,
+      "feedback": "A controlled comparison of oxygen production in light and darkness provides evidence for photosynthesis."
+    },
+    {
+      "id": "q130",
+      "type": "mcq",
+      "difficulty": "hard",
+      "curriculum": [
+        {
+          "id": "SCI-7.3.3",
+          "name": "Cells and classification in context"
+        }
+      ],
+      "question": "A conservation team surveys two equal-sized habitats. One has 40 individuals belonging to 2 species; the other has 40 individuals belonging to 8 species. What can be concluded from these data alone?",
+      "options": [
+        "The second habitat has greater observed species richness",
+        "The first habitat has no ecological value",
+        "The second habitat must have more individuals per species",
+        "The second habitat has exactly four times the total biodiversity"
+      ],
+      "answer": "The second habitat has greater observed species richness",
+      "marks": 1,
+      "feedback": "Species richness is the number of species observed; biodiversity also depends on other factors such as relative abundance."
     }
   ]
 }

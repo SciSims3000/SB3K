@@ -71,10 +71,10 @@ function packet(activity, index=1){
   const score=responses.reduce((s,r)=>s+r.marksAwarded,0),totalMarks=responses.reduce((s,r)=>s+r.marksAvailable,0),correct=responses.filter(r=>r.isCorrect).length;
   return {schemaVersion:'1.1',platformVersion:'0.4.9',session:{id},activity:{id:activity.activityId,mode:'practice'},student:{studentId:'00012',name:'',className:'TEST',identificationMethod:'studentId'},responses,curriculumResults:[...curriculum.values()].map(c=>({...c,percentage:Math.round(100*c.marksAwarded/c.marksAvailable)})),result:{score,totalMarks,percentage:Math.round(100*score/totalMarks),questionsCorrect:correct,questionsIncorrect:responses.length-correct,questionsAttempted:responses.length,curriculumOutcomes:curriculum.size}};
 }
-test('all seven activities and 506 questions produce accepted packets',()=>{
+test('all seven activities and 556 questions produce accepted packets',()=>{
   const r=mockReceiver();let total=0;
   activities.forEach((a,i)=>{const p=packet(a,i+1);total+=p.responses.length;assert.equal(r.post(p).saved,true,a.activityId)});
-  assert.equal(total,506);assert.equal(r.count('Submissions'),7);assert.equal(r.count('Question Responses'),506);assert.equal(r.get().submissionProtocol,2)
+  assert.equal(total,556);assert.equal(r.count('Submissions'),7);assert.equal(r.count('Question Responses'),556);assert.equal(r.get().submissionProtocol,2)
 });
 test('identical retries, including reordered object keys, are idempotent',()=>{
   const r=mockReceiver(),p=packet(activities[0]);
