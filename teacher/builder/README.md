@@ -112,3 +112,21 @@ Timed responses record the mode at activity level and each question's time limit
 This is a formative challenge, not an invigilated or tamper-proof timer. Client clocks and packet data are not independent verification, and the timer is not an accessibility accommodation. Test on actual school-managed devices before real use.
 
 Verification: `node --test tests/teacher-timer.test.cjs tests/receiver.test.cjs`.
+
+## Classroom quiz presets (teacher workflow)
+
+Open **Quiz generator & presets** from the teacher workspace, or **Generate quiz from bank** inside the editor. Select a starting preset:
+
+| Preset | Questions |
+|---|---:|
+| Quick check | 10 |
+| Lesson review | 20 |
+| Topic revision | 30 |
+| Extended revision | 50 |
+| Custom assessment | Teacher-selected |
+
+Named presets propose a distinct activity ID and title, curriculum coverage selection, any difficulty, untimed play and immediate feedback with answers and explanations. Existing curriculum-tag selections are retained. Adjust the question count, difficulty, selection strategy, curriculum filters, timing and immediate feedback independently; editing any field changes the preset label to Custom and invalidates the previous preview. Choosing Custom leaves the currently configured fields intact. The generator never silently shrinks a preset when too few eligible questions are available.
+
+Custom generation can inherit the bank's timing and feedback settings or explicitly override them for the new quiz only. Withhold per-question feedback disables immediate feedback; it is not an exam-security setting. The preview displays the effective timing, feedback and maximum answer time (excluding feedback, navigation and loading), plus the existing selected questions, marks and curriculum coverage. Source metadata, settings, questions and library revision history remain unchanged. Saving creates a separate local activity; publishing still follows the authorised review workflow. Timed quizzes require a compatible player and receiver.
+
+Verification: `node --test tests/teacher-presets.test.cjs tests/teacher-generator.test.cjs`. This is an authoring update; the student player and receiver versions are unchanged.
