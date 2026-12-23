@@ -19,8 +19,8 @@ function render(){
  if(!registry){content.append(el('h1',{},home.kind==='student'?'My subjects · '+home.code:'My classes'),el('p',{},'This profile has no administrator access.'),el('div',{class:'grid'},home.classes.map(c=>el('div',{class:'card'},el('h3',{},c.id),names[c.subject]))));if(!home.classes.length)content.append(el('p',{},'No classes assigned.'));return;}
  content.append(el('h1',{},'School workspace'),el('p',{},'Manage staff access, class structures and student enrolments · '+date(registry.date)),
  el('div',{class:'cards'},[['Active staff',registry.staff.filter(s=>s.active).length],['Subjects',registry.subjects.length],['Classes',registry.classes.length],['Students',registry.learners.length]].map(([label,value])=>el('div',{class:'card'},el('b',{},value),label))),
- el('nav',{class:'tabs','aria-label':'Administration'},['Staff access','Subjects & classes','Student enrolments','Audit history'].map(t=>button(t,()=>{tab=t;render();},tab===t?'selected':''))));
- if(tab==='Staff access')staff();if(tab==='Subjects & classes')classes();if(tab==='Student enrolments')enrolments();if(tab==='Audit history')audit();
+ el('nav',{class:'tabs','aria-label':'Administration'},['Staff access','Subjects & classes','Student enrolments','Sheet sources','Audit history'].map(t=>button(t,()=>{tab=t;render();},tab===t?'selected':''))));
+ if(tab==='Staff access')staff();if(tab==='Subjects & classes')classes();if(tab==='Student enrolments')enrolments();if(tab==='Sheet sources')sheetSources();if(tab==='Audit history')audit();
 }
 function staff(){
  const grants=id=>registry.grants.filter(g=>g.accountId===id);
@@ -51,6 +51,9 @@ function enrolments(){
  const refresh=()=>{from.replaceChildren(...registry.enrolments.filter(e=>e.learnerId===learner.value&&e.from<=effective.value&&effective.value<=e.to).map(e=>el('option',{value:e.classId},e.classId)));refreshTo();};
  learner.addEventListener('change',refresh);effective.addEventListener('change',refresh);from.addEventListener('change',refreshTo);refresh();
  content.append(panel('Schedule class change',el('p',{},'Moves the student within one subject. Other subjects and earlier records remain unchanged.'),el('div',{class:'grid'},field('Student',learner),field('Effective date',effective),field('Current class on that date',from),field('New class',to)),el('p',{},'Review the new class and date before saving.'),button('Schedule transfer',()=>{if(!to.value)return msg('Choose another class within the same subject.',true);if(confirm('Schedule this fictional class transfer?'))mutate('transfer',{learnerId:learner.value,fromClass:from.value,toClass:to.value,effective:effective.value});})));
+}
+function sheetSources(){
+ content.append(panel('Registered subject spreadsheets',el('p',{},'One approved source per subject in this fictional preview. Disable importing without removing editions already published. Real school source IDs will be configured after approval.'),table(['Source','Subject','Status','Manage'],registry.sheetSources.map(s=>[s.title,names[s.subject],el('span',{class:'badge'+(s.enabled?'':' off')},s.enabled?'Enabled':'Disabled'),button(s.enabled?'Disable import':'Enable import',()=>{if(confirm((s.enabled?'Disable':'Enable')+' this fictional spreadsheet source?'))mutate('sheet-source-toggle',{sourceId:s.id,enabled:!s.enabled});},s.enabled?'danger':'secondary')]))));
 }
 function audit(){content.append(panel('Recent registry changes',registry.audit.length?table(['Revision','Date','Actor','Action','Target'],registry.audit.map(a=>[a.revision,date(a.date),a.actor,a.action,a.target])):el('p',{},'No changes yet.')));}
 $('login').addEventListener('click',async()=>{try{await api('demo-login',{profile:$('profile').value});selected=null;resetWorkspace();await load();msg('Fictional profile switched.');}catch(e){msg(e.message,true);}});

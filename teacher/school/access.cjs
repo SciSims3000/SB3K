@@ -1,6 +1,7 @@
 'use strict';
 // School-wide authorisation reference. Server-only. No deployment or real records.
 const crypto=require('node:crypto'),S=require('../scheduler/scheduler.js'),R=require('../scheduler/retrieval.js'),{activity,calendar}=require('./questions.cjs'),{parseBank,template}=require('./bank-import.cjs');
+const {demoSources,digest:sourceDigest}=require('./sheet-sources.cjs');
 const clone=x=>JSON.parse(JSON.stringify(x));
 const shuffle=xs=>{const a=[...xs];for(let i=a.length-1;i>0;i--){const j=crypto.randomInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
 const deny=()=>{throw Error('Access denied.');};
@@ -70,7 +71,36 @@ class SchoolAccess{
  library(session){const a=this.#account(session),sub=new Set(this.#classes(a).map(c=>c.subject));if(a.kind!=='staff'||!sub.size)deny();return clone(this.#state.banks.filter(b=>sub.has(b.subject)));}
  teacherWorkspace(session){
   const a=this.#account(session),classes=this.#classes(a);if(!classes.length)deny();
-  return clone({date:this.#date(),classes:classes.map(c=>({...c,plan:this.#state.plans.find(p=>p.classId===c.id)||{classId:c.id,revision:0,rows:[]},report:this.report(session,c.id)})),banks:this.library(session).map(b=>{const x=activity(b);return {id:b.id,subject:b.subject,version:b.version,title:x.title,questions:x.questions.length,sections:[...S.catalog([x]).get(b.id).topics].map(([id,name])=>({id,name})),owner:b.owner||null,canEdit:b.owner===a.id};}),template});
+  return clone({date:this.#date(),classes:classes.map(c=>({...c,plan:this.#state.plans.find(p=>p.classId===c.id)||{classId:c.id,revision:0,rows:[]},report:this.report(session,c.id)})),banks:this.library(session).map(b=>{const x=activity(b);return {id:b.id,subject:b.subject,version:b.version,title:x.title,questions:x.questions.length,sections:[...S.catalog([x]).get(b.id).topics].map(([id,name])=>({id,name})),owner:b.owner||null,sourceId:b.sourceId||null,canEdit:b.owner===a.id&&!b.sourceId};}),template,sheetSources:this.listSheetSources(session)});
+ }
+ listSheetSources(session){
+  const a=this.#account(session),sub=new Set(this.#classes(a).map(c=>c.subject));
+  return clone(demoSources.filter(s=>sub.has(s.subject)).map(s=>({id:s.id,subject:s.subject,title:s.title,enabled:!(this.#state.disabledSheetSources||[]).includes(s.id),latestVersion:this.#state.banks.filter(b=>b.sourceId===s.id).at(-1)?.version||null})));
+ }
+ sheetSource(session,id){
+  const a=this.#account(session),source=demoSources.find(s=>s.id===id);
+  if(!source||!this.#classes(a).some(c=>c.subject===source.subject)||(this.#state.disabledSheetSources||[]).includes(id))deny();
+  const latest=this.#state.banks.filter(b=>b.sourceId===id).at(-1);
+  return {source:clone(source),latestVersion:latest?.version||null,latestDigest:latest?.sourceDigest||null,registryRevision:this.#state.revision};
+ }
+ setSheetSource(session,{sourceId,enabled,expected}){
+  const a=this.#account(session);this.#admin(a);
+  if(expected!==this.#state.revision)invalid('Registry changed; refresh.');
+  if(!demoSources.some(s=>s.id===sourceId)||typeof enabled!=='boolean')invalid('Invalid registered source.');
+  const next=clone(this.#state),disabled=new Set(next.disabledSheetSources||[]);if(enabled)disabled.delete(sourceId);else disabled.add(sourceId);next.disabledSheetSources=[...disabled];next.revision++;
+  next.audit.push({actor:a.id,target:sourceId,action:enabled?'enable-sheet-source':'disable-sheet-source',date:this.#date(),revision:next.revision});this.#commit(next);return {revision:next.revision};
+ }
+ // Trusted SheetPublisher calls after preview and re-read. No direct HTTP route.
+ publishSheetEdition(session,{sourceId,expected,registryRevision,text,sourceRevision}){
+  const a=this.#account(session),access=this.sheetSource(session,sourceId),source=access.source;
+  if(access.registryRevision!==registryRevision||access.latestVersion!==expected)invalid('Source permissions or edition changed; preview again.');
+  const p=parseBank(text);if(p.errors.length)invalid(p.errors.join(' '));
+  const hash=sourceDigest({title:source.title,questions:p.questions}),id='SYNTH-SHEET-BANK-'+source.subject;
+  if(access.latestDigest===hash)return {id,version:access.latestVersion,unchanged:true};
+  const next=clone(this.#state);if(next.banks.length>=150)invalid('Synthetic bank limit.');
+  const version=(next.banks.filter(b=>b.sourceId===sourceId).length+1)+'.0';
+  next.banks.push({id,subject:source.subject,cohort:'SYNTH-2027',version,title:source.title,owner:null,sourceId,sourceRevision,sourceDigest:hash,sections:[...new Set(p.questions.map(q=>q.curriculum[0].id))],questions:p.questions});
+  next.audit.push({actor:a.id,target:sourceId,action:'publish-sheet-edition-'+version,date:this.#date(),revision:next.revision});this.#commit(next);return {id,version,unchanged:false};
  }
  validateBank(session,{subject,text}){
   const a=this.#account(session);if(!this.#classes(a).some(c=>c.subject===subject))deny();
@@ -145,7 +175,7 @@ class SchoolAccess{
  myHistory(session){const l=this.#learner(this.#account(session));return clone(this.#state.results.filter(r=>r.learnerId===l.id).map(({learnerId,...r})=>r));}
  registry(session){
   this.#admin(this.#account(session));
-  return clone({...this.staffRegister(session),classes:this.#state.classes,subjects,learners:this.#state.learners.map(({id,code,cohort})=>({id,code,cohort})),enrolments:this.#state.enrolments,audit:this.#state.audit.slice(-100).reverse(),date:this.#date()});
+  return clone({...this.staffRegister(session),classes:this.#state.classes,subjects,learners:this.#state.learners.map(({id,code,cohort})=>({id,code,cohort})),enrolments:this.#state.enrolments,audit:this.#state.audit.slice(-100).reverse(),sheetSources:demoSources.map(s=>({id:s.id,title:s.title,subject:s.subject,enabled:!(this.#state.disabledSheetSources||[]).includes(s.id)})),date:this.#date()});
  }
  addClass(session,{id,subject,expected}){
   const a=this.#account(session);this.#admin(a);

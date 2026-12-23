@@ -1,0 +1,75 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {SchoolAccess,fixture,issuer,domain}=require('../teacher/school/access.cjs'),{RegistryStore}=require('../teacher/school/store.cjs');
+const {SheetPublisher,demoSources,demoRead,googleRead,rowsToText,readSnapshot}=require('../teacher/school/sheet-sources.cjs');
+const {headers}=require('../teacher/school/bank-import.cjs');
+const verify=async id=>({iss:issuer,sub:'fixture-'+id,hd:domain,email_verified:true});
+const music=demoSources.find(s=>s.subject==='music'),science=demoSources.find(s=>s.subject==='science');
+const setup=()=>{const app=new SchoolAccess(fixture(),{verify});return {app,login:id=>app.signIn(id)};};
+test('subject teacher previews and publishes; peer can import a new edition; class remains pinned',async()=>{
+ const {app,login}=setup(),a=await login('teacher-MusLa'),b=await login('teacher-MusLb'),student=await login('student-a'),sci=await login('teacher-SciL');
+ let response=await demoRead(music);const publisher=new SheetPublisher(app,async()=>structuredClone(response));
+ assert.deepEqual(app.listSheetSources(a).map(s=>s.id),[music.id]);
+ await assert.rejects(publisher.preview(sci,{sourceId:music.id}),/denied/);await assert.rejects(publisher.preview(student,{sourceId:music.id}),/denied/);
+ const p=await publisher.preview(a,{sourceId:music.id});assert.equal(p.questions.length,3);assert.equal(app.teacherWorkspace(a).banks.length,1);
+ await assert.rejects(publisher.publish(b,{sourceId:music.id,token:p.token}),/Preview/);
+ const first=await publisher.publish(a,{sourceId:music.id,token:p.token});assert.equal(first.version,'1.0');assert.ok(app.teacherWorkspace(b).banks.some(b=>b.id===first.id));
+ app.release(a,{classId:'MusLa',bankId:first.id,version:'1.0',section:'intro',date:'2027-02-01',expected:0});
+ assert.equal(app.studentWorkspace(student).classes.find(c=>c.id==='MusLa').available,2);
+ response.rows[1][3]='What does musical tempo describe?';response.revision='fixture-2';
+ const peer=await publisher.preview(b,{sourceId:music.id});const second=await publisher.publish(b,{sourceId:music.id,token:peer.token});assert.equal(second.version,'2.0');
+ assert.equal(app.teacherWorkspace(a).classes[0].plan.rows[0].version,'1.0');assert.equal(app.studentWorkspace(student).classes.find(c=>c.id==='MusLa').available,2);
+ await assert.rejects(publisher.publish(b,{sourceId:music.id,token:peer.token}),/Preview/);
+ assert.throws(()=>app.publishBank(a,{subject:'music',title:'Untrusted',text:rowsToText(response.rows),bankId:first.id,expectedVersion:'2.0'}),/denied/);
+ const unchanged=await publisher.preview(a,{sourceId:music.id});assert.equal(unchanged.unchanged,true);assert.equal((await publisher.publish(a,{sourceId:music.id,token:unchanged.token})).unchanged,true);
+ assert.equal(app.teacherWorkspace(a).banks.filter(b=>b.id===first.id).length,2);
+});
+test('unreviewed, changed, malformed, expired and revoked source reviews cannot publish',async()=>{
+ const {app,login}=setup(),a=await login('teacher-SciL'),admin=await login('administrator');
+ let response=await demoRead(science),time=0;const pub=new SheetPublisher(app,async()=>structuredClone(response),{now:()=>time});
+ await assert.rejects(pub.publish(a,{sourceId:science.id,token:'fake'}),/Preview/);
+ let p=await pub.preview(a,{sourceId:science.id});response.rows[1][3]='Changed';await assert.rejects(pub.publish(a,{sourceId:science.id,token:p.token}),/changed since preview/);
+ p=await pub.preview(a,{sourceId:science.id});time=600001;await assert.rejects(pub.publish(a,{sourceId:science.id,token:p.token}),/Preview/);
+ response.rows[1][8]='Z';p=await pub.preview(a,{sourceId:science.id});assert.ok(p.errors.length);assert.equal(p.token,undefined);
+ response.rows[1][8]='A';p=await pub.preview(a,{sourceId:science.id});app.setSheetSource(admin,{sourceId:science.id,enabled:false,expected:1});
+ await assert.rejects(pub.publish(a,{sourceId:science.id,token:p.token}),/denied/);await assert.rejects(pub.preview(a,{sourceId:science.id}),/denied/);
+ app.setSheetSource(admin,{sourceId:science.id,enabled:true,expected:2});p=await pub.preview(a,{sourceId:science.id});
+ app.setTeachingGrants(admin,{accountId:'teacher-SciL',expected:3,grants:[]});await assert.rejects(pub.publish(a,{sourceId:science.id,token:p.token}),/denied/);
+ assert.equal(app.registry(admin).sheetSources.find(s=>s.id===science.id).enabled,true);
+});
+test('concurrent teachers cannot publish from stale edition reviews',async()=>{
+ const {app,login}=setup(),a=await login('teacher-MusLa'),b=await login('teacher-MusLb'),p=new SheetPublisher(app);
+ const x=await p.preview(a,{sourceId:music.id}),y=await p.preview(b,{sourceId:music.id});
+ const r=await Promise.allSettled([p.publish(a,{sourceId:music.id,token:x.token}),p.publish(b,{sourceId:music.id,token:y.token})]);
+ assert.equal(r.filter(x=>x.status==='fulfilled').length,1);assert.equal(r.filter(x=>x.status==='rejected').length,1);
+});
+test('Google read-only adapter pins approved Drive, folder, spreadsheet and tab, rejects formulas/change',async()=>{
+ const source={id:'approved-music',subject:'music',title:'Shared Music',fileId:'file',driveId:'drive',parentId:'folder',sheetId:5,tab:'Questions'};
+ const raw=await demoRead(music);
+ let meta={id:'file',mimeType:'application/vnd.google-apps.spreadsheet',trashed:false,driveId:'drive',parents:['folder'],version:'17'},reads=0,change=false;
+ const cells=()=>raw.rows.map(row=>({values:row.map(v=>({userEnteredValue:typeof v==='number'?{numberValue:v}:{stringValue:v}}))}));
+ let rowData=cells(),tabId=5;
+ const drive={files:{get:async q=>{assert.equal(q.fileId,'file');assert.equal(q.supportsAllDrives,true);reads++;return {data:{...meta,version:change&&reads%2===0?'18':meta.version}};}}};
+ const sheets={spreadsheets:{get:async q=>{assert.deepEqual(q.ranges,["'Questions'!A1:M502"]);assert.match(q.fields,/userEnteredValue/);assert.equal(q.spreadsheetId,'file');return {data:{spreadsheetId:'file',sheets:[{properties:{sheetId:tabId,title:'Questions',sheetType:'GRID'},data:[{rowData}]}]}};}}};
+ const read=googleRead({drive,sheets,approvedSources:[source]});
+ const snapshot=readSnapshot(source,await read(source));assert.equal(snapshot.questions.length,3);assert.equal(snapshot.revision,'17');assert.equal(reads,2);
+ await assert.rejects(read({...source,fileId:'other'}),/not registered/);
+ meta.parents=['wrong'];await assert.rejects(read(source),/approved location/);meta.parents=['folder'];
+ tabId=6;await assert.rejects(read(source),/worksheet unavailable/);tabId=5;
+ rowData=cells();rowData[1].values[3]={userEnteredValue:{formulaValue:'=1+1'},effectiveValue:{numberValue:2}};await assert.rejects(read(source),/Formula/);
+ rowData=cells();rowData[1].values[3]={effectiveValue:{stringValue:'computed'}};await assert.rejects(read(source),/Computed/);
+ rowData=cells();reads=0;change=true;await assert.rejects(read(source),/changed during read/);
+});
+test('row bounds, quote round-trip and invalid formulas',async()=>{
+ const raw=await demoRead(music);raw.rows[1][3]='A "quoted" question, with a tab\tand newline\nnext';
+ const p=readSnapshot(music,raw);assert.equal(p.questions[0].question,raw.rows[1][3]);
+ const extra=structuredClone(raw.rows);extra[1].push('extra');assert.throws(()=>rowsToText(extra),/12 template columns/);
+ const overflow=[headers,...Array(501).fill(raw.rows[1])];assert.throws(()=>rowsToText(overflow),/500 questions/);
+ raw.rows[1][3]='=IMPORTXML("x","y")';assert.ok(readSnapshot(music,raw).errors.length);
+});
+test('published source editions and source disable persist across restart',async t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sb3k-sheet-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));const file=path.join(dir,'registry.sqlite');
+ let store=new RegistryStore(file),app=new SchoolAccess(store.load(),{verify,persist:(n,p)=>store.save(n,p)}),teacher=await app.signIn('teacher-SciL'),admin=await app.signIn('administrator'),pub=new SheetPublisher(app);
+ const p=await pub.preview(teacher,{sourceId:science.id});const result=await pub.publish(teacher,{sourceId:science.id,token:p.token});app.setSheetSource(admin,{sourceId:science.id,enabled:false,expected:1});store.close();
+ store=new RegistryStore(file);t.after(()=>store.close());app=new SchoolAccess(store.load(),{verify,persist:(n,p)=>store.save(n,p)});teacher=await app.signIn('teacher-SciL');assert.ok(app.teacherWorkspace(teacher).banks.some(b=>b.id===result.id));assert.equal(app.listSheetSources(teacher)[0].enabled,false);
+});

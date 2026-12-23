@@ -6,7 +6,7 @@ function createServer(file,port=8770){
  const store=new RegistryStore(file),profiles=fixture().accounts.map(({id,kind})=>({id,kind}));
  const initial=store.load();let committed=JSON.stringify(initial);
  const app=new SchoolAccess(initial,{verify:async id=>profiles.some(p=>p.id===id)?{iss:issuer,sub:'fixture-'+id,hd:domain,email_verified:true}:null,persist:(next,prior)=>{store.save(next,prior);committed=JSON.stringify(next);}});
- const sessions=new Map();
+ const sessions=new Map(),publisher=new (require('./sheet-sources.cjs').SheetPublisher)(app);
  const assets={'/':['admin.html','text/html; charset=utf-8'],'/admin.js':['admin.js','text/javascript; charset=utf-8'],'/admin.css':['admin.css','text/css; charset=utf-8'],'/workspace.js':['workspace.js','text/javascript; charset=utf-8']};
  const server=http.createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
@@ -30,14 +30,14 @@ function createServer(file,port=8770){
      if(sessions.size>=1000)return reply(503,{error:'Demo session capacity reached.'});
      const id=crypto.randomBytes(32).toString('hex');sessions.set(id,{s,expires:Date.now()+3600000});res.setHeader('Set-Cookie','sb3k_demo='+id+'; HttpOnly; SameSite=Strict; Path=/; Max-Age=3600');return reply(200,app.home(s));
     }
-    if(!session||session.expires<=Date.now())return reply(401,{error:'Choose a fictional profile.'});
+    if(!session||session.expires<=Date.now()){if(session){app.signOut(session.s);sessions.delete(sid);}return reply(401,{error:'Choose a fictional profile.'});}
     const s=session.s;
     if(req.url==='/api/logout'){app.signOut(s);sessions.delete(sid);res.setHeader('Set-Cookie','sb3k_demo=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');return reply(200,{ok:true});}
-    const actions={'/api/grants':()=>app.setTeachingGrants(s,data),'/api/staff-active':()=>app.setStaffActive(s,data),'/api/classes':()=>app.addClass(s,data),'/api/transfer':()=>app.transferStudent(s,data),'/api/bank-validate':()=>app.validateBank(s,data),'/api/bank-publish':()=>app.publishBank(s,data),'/api/bank-copy':()=>app.copyBank(s,data),'/api/release-preview':()=>app.previewRelease(s,data),'/api/release-publish':()=>app.release(s,data),'/api/practice-start':()=>app.startPractice(s,data),'/api/practice-submit':()=>app.submitPractice(s,data)};
-    if(Object.hasOwn(actions,req.url))return reply(200,actions[req.url]());
+    const actions={'/api/sheet-source-toggle':()=>app.setSheetSource(s,data),'/api/sheet-preview':()=>publisher.preview(s,data),'/api/sheet-publish':()=>publisher.publish(s,data),'/api/grants':()=>app.setTeachingGrants(s,data),'/api/staff-active':()=>app.setStaffActive(s,data),'/api/classes':()=>app.addClass(s,data),'/api/transfer':()=>app.transferStudent(s,data),'/api/bank-validate':()=>app.validateBank(s,data),'/api/bank-publish':()=>app.publishBank(s,data),'/api/bank-copy':()=>app.copyBank(s,data),'/api/release-preview':()=>app.previewRelease(s,data),'/api/release-publish':()=>app.release(s,data),'/api/practice-start':()=>app.startPractice(s,data),'/api/practice-submit':()=>app.submitPractice(s,data)};
+    if(Object.hasOwn(actions,req.url))return reply(200,await actions[req.url]());
    }
    if(req.method==='GET'){
-    if(!session||session.expires<=Date.now())return reply(401,{error:'Choose a fictional profile.'});
+    if(!session||session.expires<=Date.now()){if(session){app.signOut(session.s);sessions.delete(sid);}return reply(401,{error:'Choose a fictional profile.'});}
     if(req.url==='/api/home')return reply(200,app.home(session.s));
     if(req.url==='/api/registry')return reply(200,app.registry(session.s));
     if(req.url==='/api/teacher-workspace')return reply(200,app.teacherWorkspace(session.s));

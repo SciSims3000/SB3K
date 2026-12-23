@@ -9,6 +9,7 @@ function renderWorkspace(){if(home.kind==='student'){renderStudent();return;}
 }
 function teacherLibrary(){
  const banks=workspace.banks;
+ sheetImport();
  content.append(panel('Subject question library',el('p',{},'Published editions are shared with authorised teachers in the subject. Existing class releases keep their pinned edition.'),
  table(['Bank','Subject','Edition','Questions','Action'],banks.map(b=>[b.title,prettySubject(b.subject),b.version,b.questions,button(b.canEdit?'Edit new edition':'Copy into new bank',async()=>{try{const copy=await api('bank-copy',{bankId:b.id,version:b.version});bankEdit={subject:b.subject,title:copy.title+(b.canEdit?'':' (copy)'),text:copy.text,bankId:b.canEdit?b.id:null,expectedVersion:b.canEdit?b.version:null};render();}catch(e){msg(e.message,true);}},'secondary')]))));
  const subjects=[...new Set(workspace.classes.map(c=>c.subject))],subject=select(subjects.map(s=>[s,prettySubject(s)])),title=el('input',{placeholder:'Bank title',maxlength:'120'}),paste=el('textarea',{rows:'10',placeholder:'Paste the question rows and headings from your spreadsheet.'});
@@ -17,6 +18,28 @@ function teacherLibrary(){
  const payload=()=>({subject:subject.value,title:title.value,text:paste.value,bankId:bankEdit?.bankId||null,expectedVersion:bankEdit?.expectedVersion||null});
  for(const n of [subject,title,paste])n.addEventListener('input',()=>{publish.disabled=true;result.textContent='Validate after editing.';});
  content.append(panel(bankEdit?.bankId?'Publish a new edition':'Create a question bank',el('div',{class:'grid'},field('Subject',subject),field('Bank title',title)),el('p',{},'Paste the 12-column tab-separated or CSV template. Use only fictional content in this preview.'),button('Copy spreadsheet template',async()=>{try{await navigator.clipboard.writeText(workspace.template);msg('Template copied.');}catch{paste.value=workspace.template;msg('Template placed in editor.');}},'secondary'),field('Spreadsheet rows',paste),el('div',{class:'row'},button('Validate questions',async()=>{try{const v=await api('bank-validate',payload());result.textContent=v.errors.length?v.errors.join(' '):v.questions+' questions · '+v.sections.join(', ');publish.disabled=Boolean(v.errors.length)||!title.value.trim();}catch(e){result.textContent=e.message;publish.disabled=true;}},'secondary'),publish,button('Clear editor',()=>{bankEdit=null;render();},'secondary')),result));
+}
+function sheetImport(){
+ const list=workspace.sheetSources||[];
+ if(!list.length)return;
+ const source=select(list.map(s=>[s.id,s.title+(s.enabled?'':' (disabled)')]));
+ const review=el('div',{'aria-live':'polite'});let current=null;
+ const publish=button('Publish reviewed sheet',async()=>{
+  if(!current||!confirm('Publish this reviewed spreadsheet as a shared bank edition? Existing schedules will stay pinned.'))return;
+  publish.disabled=true;try{const r=await api('sheet-publish',{sourceId:current.sourceId,token:current.token});await load();msg(r.unchanged?'No changes: the existing edition '+r.version+' is current.':'Shared spreadsheet edition '+r.version+' published.');}catch(e){review.replaceChildren(el('p',{},e.message));current=null;}
+ });
+ publish.disabled=true;
+ const read=button('Read & review spreadsheet',async()=>{
+  const selected=source.value;review.replaceChildren(el('p',{},'Reading the registered source…'));current=null;publish.disabled=true;read.disabled=true;
+  try{const r=await api('sheet-preview',{sourceId:selected});if(source.value!==selected)return;
+   if(r.errors.length){review.replaceChildren(el('p',{},'Please correct the spreadsheet before publishing.'),el('ul',{},r.errors.map(e=>el('li',{},e))));return;}
+   current=r;review.replaceChildren(el('h3',{},r.questions.length+' questions ready to review'),el('p',{},r.unchanged?'Content matches the current edition.':r.latestVersion?'A new edition can be published.':'This will create the first shared spreadsheet edition.'),
+    el('details',{},el('summary',{},'Review all questions and correct answers'),table(['Section','Question','Options','Correct answer','Feedback'],r.questions.map(q=>[q.curriculum[0].name,q.question,el('ul',{},q.options.map(o=>el('li',{},o))),q.answer,q.feedback]))));
+   publish.disabled=false;
+  }catch(e){review.replaceChildren(el('p',{},e.message));}finally{read.disabled=false;}
+ },'secondary');
+ source.addEventListener('change',()=>{current=null;publish.disabled=true;review.replaceChildren();});
+ content.append(panel('Import shared Google spreadsheet',el('p',{},'No copy and paste required. Select your subject’s registered spreadsheet, review the questions, then publish a version. This preview uses simulated Google Sheets data.'),field('Registered spreadsheet',source),el('div',{class:'row'},read,publish),review));
 }
 function classSelect(){const c=select(workspace.classes.map(c=>[c.id,c.id+' · '+prettySubject(c.subject)]));c.value=classChoice||workspace.classes[0].id;c.addEventListener('change',()=>{classChoice=c.value;render();});return c;}
 function teacherSchedule(){
