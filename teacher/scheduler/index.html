@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Curriculum release scheduler | SB3K</title>
+<style>
+:root{color-scheme:light;--navy:#102e4b;--teal:#087c82;--ink:#17334a;--muted:#526b7c;--line:#d6e2e8;--bg:#eef4f7}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}header{background:var(--navy);color:white;padding:20px max(20px,calc((100% - 1200px)/2));display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}header a{color:#e2f0f0}main{max-width:1240px;margin:auto;padding:24px 20px 48px}h1{font-size:clamp(26px,4vw,36px);line-height:1.15;margin:0 0 8px}h2{font-size:20px;margin:0 0 14px}p{margin:0 0 12px}.muted{color:var(--muted)}.notice{padding:12px 15px;background:#e9f5f3;color:#155d62;border-radius:8px;margin:14px 0}.toolbar,.fields,.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.toolbar{justify-content:space-between}.card{border:1px solid var(--line);background:white;border-radius:12px;padding:18px;margin:14px 0;min-width:0}.fields>label{display:grid;gap:4px;flex:1;min-width:130px;font-weight:600;font-size:14px}input,select,button{font:inherit;border:1px solid #b8cbd6;border-radius:7px;padding:9px 11px;background:white;color:var(--ink);min-width:0}input,select{width:100%}button{font-weight:650;cursor:pointer}button.primary{background:var(--teal);border-color:var(--teal);color:white}button:disabled{opacity:.5;cursor:not-allowed}button:hover:not(:disabled){filter:brightness(.96)}:focus-visible{outline:3px solid #39a9ae;outline-offset:2px}table{border-collapse:collapse;width:100%;font-size:14px}th{text-align:left;background:#edf4f7}th,td{padding:9px;border-bottom:1px solid var(--line);vertical-align:top}td button{font-size:13px;padding:5px 9px}.scroll{overflow-x:auto;margin-top:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.stat{background:#edf4f7;border-radius:8px;padding:12px;display:grid}.stat strong{font-size:24px;line-height:1.2}.tag{display:inline-block;padding:3px 8px;background:#e7f0f3;border-radius:5px;font-size:13px}.tag.available{background:#d5efe8;color:#155d62}.error{color:#a33d22;white-space:pre-line}.hidden,[hidden]{display:none!important}footer{margin-top:20px;color:var(--muted)}@media(max-width:600px){main{padding:18px 12px}.fields>label{min-width:100%}.stats{grid-template-columns:1fr}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header><div><strong>StudyBuddy 3000</strong> · Teacher workspace</div><a href="../workspace/index.html">Back to workspace</a></header>
+<main>
+<h1>Curriculum release scheduler</h1>
+<p class="muted">Plan when each class can begin revising a subsection. Earlier released topics remain eligible.</p>
+<p class="notice">Synthetic prototype only. Dates and release settings are saved in this browser, not published to students. No real student or class records.</p>
+<p id="loadStatus" role="status">Loading curriculum banks…</p>
+<section id="editor" hidden>
+<div class="toolbar"><div class="actions"><button id="sample">Load fictional example</button><button id="save" class="primary">Save local schedule</button><button id="export">Export JSON</button></div><span id="revision" class="muted"></span></div>
+<p id="message" role="status"></p>
+<section class="card">
+<h2>Class and preview date</h2>
+<div class="fields"><label>Class<select id="group"></select></label><label>Preview as of<input id="asOf" type="date" required></label></div>
+<form id="groupForm" class="fields" style="margin-top:12px"><label>New fictional class code<input id="groupCode" placeholder="TEST-C" required pattern="TEST(-[A-Z0-9]{1,12})?"></label><button>Add Year 7 class</button></form>
+</section>
+<div id="groupEditor" hidden>
+<section class="card">
+<h2>Teaching calendar</h2>
+<p class="muted">Enter teaching weeks for this class. Leave school holidays and other breaks as gaps. Example dates are illustrative, not official NSW term dates.</p>
+<form id="weekForm" class="fields">
+<label>Year<input id="year" type="number" min="2000" max="2099" value="2027" required></label>
+<label>Term<input id="term" type="number" min="1" max="4" value="1" required></label>
+<label>Week<input id="week" type="number" min="1" max="20" value="1" required></label>
+<label>Starts<input id="start" type="date" required></label><label>Ends<input id="end" type="date" required></label><button>Add / update week</button>
+</form>
+<div class="scroll"><table><thead><tr><th>Year</th><th>Term</th><th>Week</th><th>Dates</th><th>Action</th></tr></thead><tbody id="weeks"></tbody></table></div>
+</section>
+<section class="card">
+<h2>Subsection release schedule</h2>
+<p class="muted">Select an existing activity and a curriculum subsection. Scheduled or manually released material becomes available on the effective date; held or archived material remains excluded.</p>
+<form id="releaseForm" class="fields">
+<label>Question bank<select id="bank" required></select></label>
+<label>Subsection<select id="topic" required></select></label>
+<label>Effective release date<input id="releaseDate" type="date" required></label>
+<label>Status<select id="status"><option value="scheduled">Scheduled</option><option value="released">Manual release</option><option value="held">Hold</option><option value="archived">Archive</option></select></label>
+<label>Continuous retrieval<select id="continuous"><option value="yes">Include</option><option value="no">Exclude</option></select></label>
+<button class="primary">Add / update release</button>
+</form>
+<div class="scroll"><table><thead><tr><th>Question bank</th><th>Subsection</th><th>Release date</th><th>State at preview date</th><th>Continuous retrieval</th><th>Actions</th></tr></thead><tbody id="releases"></tbody></table></div>
+</section>
+<section class="card">
+<h2>Eligibility preview</h2>
+<p id="calendarStatus" class="muted"></p><p id="validation" class="error" role="alert"></p>
+<div id="preview"><div class="stats"><div class="stat"><span>Available questions</span><strong id="available">0</strong></div><div class="stat"><span>Continuous retrieval eligible</span><strong id="eligible">0</strong></div><div class="stat"><span>Released banks with questions</span><strong id="bankCount">0</strong></div></div>
+<div class="scroll"><table><thead><tr><th>Bank (version)</th><th>Available</th><th>Continuous retrieval</th></tr></thead><tbody id="bankPreview"></tbody></table></div></div>
+</section>
+<section class="card" id="retrievalCard">
+<h2>Continuous retrieval preview</h2>
+<p class="muted">Preview a mixed-bank revision set from the current class schedule. Choose content scope separately from difficulty and length. Personal targets below are fictional examples only.</p>
+<form id="retrievalForm">
+<div class="fields">
+<label>Content scope<select id="retrievalScope">
+<option value="continuous">Continuous retrieval</option><option value="week">This week</option><option value="fortnight">This and previous teaching week</option><option value="term">This term</option><option value="year">This year</option><option value="all">Everything released</option><option value="topic">Specific subsection</option></select></label>
+<label>Difficulty<select id="retrievalDifficulty"><option value="any">Mixed difficulty</option><option value="easy">Easy</option><option value="standard">Standard</option><option value="hard">Hard</option></select></label>
+<label>Questions<select id="retrievalCount"><option value="10">10</option><option value="20" selected>20</option><option value="all">All eligible</option></select></label>
+</div>
+<div class="fields" id="retrievalTopicFields" hidden style="margin-top:12px"><label>Question bank<select id="retrievalBank"></select></label><label>Subsection<select id="retrievalTopic"></select></label></div>
+<div id="retrievalWeights" style="margin-top:12px">
+<div class="fields"><label>Current week %<input id="weightCurrent" type="number" min="0" max="100" step="1" value="50" required></label><label>Earlier this term %<input id="weightEarlier" type="number" min="0" max="100" step="1" value="25" required></label><label>Older learning %<input id="weightPrevious" type="number" min="0" max="100" step="1" value="15" required></label><label>Personal target %<input id="weightPersonal" type="number" min="0" max="100" step="1" value="10" required></label></div>
+<div class="fields" style="margin-top:12px"><label>Fictional personal target (optional)<select id="retrievalTarget"></select></label></div>
+</div>
+<div class="actions" style="margin-top:12px"><button class="primary" type="submit">Generate preview</button></div>
+</form>
+<p id="retrievalStatus" role="status" style="margin-top:12px"></p>
+<div id="retrievalOutput" hidden>
+<div class="scroll"><table><thead><tr><th>Category</th><th>Target questions</th><th>Actual questions</th></tr></thead><tbody id="retrievalAllocation"></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>#</th><th>Question bank</th><th>Release date</th><th>Allocation</th><th>Question</th></tr></thead><tbody id="retrievalQuestions"></tbody></table></div>
+</div>
+</section>
+</div>
+</section>
+<footer>Schedule preview is not access control and does not change the student player, receiver or production deployment.</footer>
+</main>
+<script src="scheduler.js"></script><script src="retrieval.js"></script><script src="ui.js"></script>
+</body>
+</html>

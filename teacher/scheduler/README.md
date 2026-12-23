@@ -1,0 +1,31 @@
+# Curriculum release scheduler — prototype v1
+
+Open the Teacher workspace and choose **Plan releases**. The scheduler uses the existing public practice-bank catalogue, but does not publish, change student eligibility or call the receiver yet.
+
+1. Load the fictional example (TEST-A and TEST-B) or add a synthetic Year 7 group.
+2. Add teaching-week start and end dates for each term; leave holidays and weekends as gaps where appropriate. The example is illustrative, not an official NSW calendar.
+3. Select question bank and subsection, set an effective release date, select **Scheduled** or **Manual release**, and choose whether the subsection participates in continuous retrieval. A manual release takes effect on its explicitly entered date; to release immediately, use today's date. Hold or archive a row to exclude it.
+4. Choose a preview date and class. The table shows when content becomes available and how many questions are eligible for cumulative retrieval. Earlier releases remain eligible through holidays and later terms. Questions with multiple fine-grained tags require every relevant subsection to be released; items without tags or marked retired/disabled/archived are excluded. Bank-specific fine tags take precedence over broad canonical tags, matching the current student topic selector.
+5. Save local schedule or export a synthetic JSON draft. A saved revision increments on changes. The plan is browser-local only, not a teacher account or published schedule.
+
+The pure model provides validated class/calendar schedules and an eligibility snapshot containing versioned bank ID, question ID, topic IDs, effective release date (latest required topic), teaching week, continuous-retrieval flag, schedule revision and as-of date. The next work package will consume this model for weighted cross-bank selection, without modifying existing fixed assignments.
+
+Unknown/mismatched banks, duplicate rows, overlapping weeks, incompatible schema, unknown class and invalid dates fail closed. A bank version change requires reviewing and saving its release row again. The preview uses Australia/Sydney for the default date and explicit calendar dates for classification. It is not access control: public question assets are already public. Future publishing and private source content require a controlled serving path. No real class/roster/student data is accepted in the synthetic prototype, and no live deployment or reporting fields are changed.
+
+Validation: `node --test tests/release-scheduler.test.cjs tests/teacher-workspace.test.cjs`.
+
+## Continuous retrieval preview — prototype v1
+
+Below the eligibility preview, generate a real mixed-bank question set using the separate content scope, difficulty and question count controls. The fictional May 2027 example includes current-week Cells and Classification, prior-week Forces, and earlier-term Observing the Universe. An optional fictional personal target demonstrates the personal allocation; it is not read from a student record.
+
+- Default continuous distribution is 50% current week, 25% earlier this term, 15% older released learning and 10% personal targets. Weights are whole percentages totalling 100. The preview reports intended and actual allocation, the count of distinct normalised question families, and each selected question's bank and release date.
+- Personal slots are allocated first so a question cannot accidentally fill both a personal and an age category. If a category has no eligible content or runs short, redistribute proportionally among other positive-weight eligible categories. A zero-weight category is excluded from allocation (a question may still qualify for a positive-weight personal slot), and the system reports a shortfall if necessary. All eligible ignores weighting.
+- Scope and difficulty are separate. Week/fortnight/term are based on the configured teaching calendar. Fortnight means current and previous configured teaching week, even across a break; term includes the date range from the first to last configured teaching week in that term. Outside a configured teaching week the week/fortnight/term scopes are empty, and continuous retrieval treats available learning as older. Year uses the release date's calendar year. Everything released and specific subsection remain within the same synthetic class schedule. A subsection selection includes only eligible questions that have that fine-grained tag.
+- Only questions returned by a freshly validated eligibility snapshot are sampled. The release date is the latest required subsection release. Continuous retrieval excludes rows opted out of that mode. Composite keys preserve bank ID, bank version and question ID. Sampling favours distinct question families (simple numeric normalisation, not semantic duplicate detection), topic balance and lower exposure when evidence is supplied. The generated order is randomised and each question is cloned.
+- The teacher-facing preview neither submits results nor publishes a release schedule. A separate synthetic student preview now exercises the real player and local versioned packet generation; controlled delivery and mixed dashboard projection remain outstanding. Teacher weights are editable in the preview, not yet persisted or published as part of a class schedule.
+
+Run `node --test tests/continuous-retrieval.test.cjs` for the allocation, scope, sparse-pool, identity, question-family and release-validation scenarios.
+
+## Student retrieval preview (player v0.5.8)
+
+From Teacher workspace choose **Student retrieval preview**, or open [the local preview route](../../index.html?preview=continuous). Enter any fictional code 00000–00099 and class TEST. Choose scope, difficulty and 10 or 20 questions. The illustrative 12/05/2027 schedule pins Observing the Universe 1.2, Forces 1.4 and Cells 1.3; the classification subsection is held. Current/earlier/older learning is drawn using the existing retrieval engine (personal history is not used). The player shows formative answer feedback and category-specific correct/attempted counts. Refresh resumes the exact selected set in the same tab; Choose new revision clears it. No Google Sheets submission or browser-wide history is created. The synthetic packet is verified end-to-end only in a mocked receiver test with explicit owner fixture registration.

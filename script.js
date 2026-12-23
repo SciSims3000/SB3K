@@ -1,15 +1,100 @@
-const RESULTS_ENDPOINT =
-    "https://script.google.com/macros/s/AKfycbyxn8eNICoQrmQei-WsbTm8HqE4WQFz-dX1eTmgkbp4eu5mhFZAWwL6NAMlvHbSUhqzOg/exec";
-
-const PLATFORM_VERSION =
-    "0.4.8";
+// Stabilisation branch: no production receiver or credential is bundled.
+const RESULTS_ENDPOINT = window.SB3K_STAGING_CONFIG?.resultsEndpoint || "";
+const PLATFORM_VERSION = "0.5.8";
+const IDENTITY_PROTOCOL = "five-digit-v1";
+const validCode = value => typeof value === "string" && /^[0-9]{5}$/.test(value);
+const validClass = value => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9 ._&+\/-]{0,39}$/.test(value) && /[A-Za-z]/.test(value) && value === value.trim();
+const validStagingIdentity = student => validCode(student?.studentId) && /^000[0-9]{2}$/.test(student.studentId) && student.className === "TEST" && student.name === "" && student.identificationMethod === "studentId";
 
 const REVISION_LEVELS = ["easy", "standard", "hard"];
 let revisionDifficulty = "standard";
 let revisionLength = "10";
+let revisionMode = "custom";
+let revisionTopic = "";
+let revisionTimerMode = null;
+let rememberRevision = false;
+let revisionPlanKind = "";
+const PERSONALISATION_DAYS = 30;
+const PERSONALISATION_LIMIT = 5;
+const REVIEW_INTERVALS = Object.freeze([1, 3, 7, 14]);
+const DAY_MS = 86400000;
+const REVISION_MODES = ["custom", "quick", "focus", "mixed", "progressive", "timed", "recommended", "spaced"];
+
+function studentRevisionEnabled() {
+    return Boolean(activity) && !assignedClass && activity.mode !== "homework" && supportsDifficulty();
+}
+
+// Use the finer bank-specific tags when available; otherwise use syllabus tags.
+function revisionTags(question) {
+    const tags = (question.curriculum ?? []).filter(tag => tag?.id && tag?.name);
+    const specific = tags.filter(tag => !/^SCI-\d+\./.test(tag.id));
+    return specific.length ? specific : tags;
+}
+function revisionTopicChoices() {
+    const choices = new Map();
+    for (const question of activity.questions) {
+        for (const tag of revisionTags(question)) choices.set(tag.id, tag.name);
+    }
+    return [...choices].sort((a,b) => a[1].localeCompare(b[1]));
+}
+function personalisationEnabled() {
+    return studentRevisionEnabled() && activity.settings?.showFinalScore !== false
+        && activity.settings?.feedback?.onResultsScreen !== false;
+}
+function renderRevisionMenu() {
+    const enabled = studentRevisionEnabled();
+    document.getElementById("studentRevisionMenu").classList.toggle("hidden", !enabled);
+    if (!enabled) return;
+    const mode = document.getElementById("revisionMode");
+    const topic = document.getElementById("revisionTopic");
+    const timing = document.getElementById("revisionTimer");
+    mode.value = revisionMode;
+    timing.value = revisionTimerMode ?? "normal";
+    document.getElementById("rememberRevision").checked = rememberRevision;
+    document.getElementById("rememberRevisionOptions").classList.toggle("hidden", !personalisationEnabled());
+    topic.replaceChildren();
+    for (const [id, name] of revisionTopicChoices()) {
+        const option = document.createElement("option");
+        option.value = id;
+        option.textContent = name;
+        topic.appendChild(option);
+    }
+    topic.value = revisionTopic || revisionTopicChoices()[0]?.[0] || "";
+    updateRevisionControls();
+}
+function updateRevisionControls() {
+    if (!studentRevisionEnabled()) return;
+    const mode = document.getElementById("revisionMode").value || "custom";
+    const difficulty = document.getElementById("revisionDifficulty");
+    const length = document.getElementById("revisionLength");
+    const quick = mode === "quick", progressive = mode === "progressive";
+    document.getElementById("revisionTopicOptions").classList.toggle("hidden", mode !== "focus");
+    document.getElementById("revisionTimerOptions").classList.toggle("hidden", mode !== "timed");
+    difficulty.disabled = quick || progressive;
+    length.disabled = quick;
+    if (quick) { difficulty.value = "standard"; length.value = "10"; }
+    if (progressive) difficulty.value = "progressive";
+    document.getElementById("revisionModeHelp").textContent = ({
+        custom:"Choose your difficulty and number of questions.",
+        recommended:"Practise topics that need more work, with a mix of other questions. If there is no usable remembered progress, you get mixed revision. Tick the checkbox to remember this attempt. Choose 10 or 20 for targeted practice; All questions uses the full eligible pool.",
+        spaced:"Revisit topics when they are due, with varied practice in between. Remember this attempt to update the schedule. Choose 10 or 20 questions for targeted practice.",
+        quick:"Ten standard questions, without a timer.",
+        focus:"Practise a single topic at your chosen difficulty. If fewer questions are available, you will receive the available questions.",
+        mixed:"Draw questions from as many topics in this bank as possible.",
+        progressive:"Start easy, then work up to harder questions.",
+        timed:"Practise answering before the timer runs out."
+    })[mode] ?? "";
+    const seconds = mode === "timed" ? TIMER_MODES[document.getElementById("revisionTimer").value] : mode === "custom" ? TIMER_MODES[activity.settings?.timerMode] : 0;
+    document.getElementById("timerInstructions").textContent = seconds ? "Each question has "+seconds+" seconds. Time continues if you leave or refresh the page." : "Untimed revision.";
+}
+
+function revisionFamily(question) {
+    return (question.question ?? "").toLowerCase().replace(/\b\d+(?:\.\d+)?\b/g, "#").replace(/\s+/g, " ").trim()
+        + "|" + (question.image?.src ?? "");
+}
 
 function supportsDifficulty() {
-    return REVISION_LEVELS.every(level =>
+    return activity.settings?.fixedQuestionSet !== true && REVISION_LEVELS.every(level =>
         activity.questions.some(question => question.difficulty === level));
 }
 
@@ -18,6 +103,36 @@ let activityQuestions = [];
 
 let currentQuestionIndex = 0;
 let selectedAnswer = null;
+const TIMER_MODES = Object.freeze({untimed:0,normal:30,turbo:15,insane:5});
+let questionDeadline = null;
+let questionTimer = null;
+let timerGeneration = 0;
+function timerMode(){return revisionTimerMode ?? activity?.settings?.timerMode ?? "untimed"}
+function timerLimit(){return TIMER_MODES[timerMode()]??0}
+function stopQuestionTimer(){
+    timerGeneration++;
+    if(questionTimer!==null)window.clearTimeout(questionTimer);
+    questionTimer=null;
+    document.getElementById("questionTimer").classList.add("hidden");
+}
+function armQuestionTimer(){
+    stopQuestionTimer();
+    const limit=timerLimit();
+    if(!limit||studentResponses[currentQuestionIndex])return;
+    if(!Number.isFinite(questionDeadline))questionDeadline=Date.now()+limit*1000;
+    saveSession();
+    const generation=timerGeneration,index=currentQuestionIndex,id=sessionId;
+    const el=document.getElementById("questionTimer");el.classList.remove("hidden");
+    function tick(){
+        if(generation!==timerGeneration||index!==currentQuestionIndex||id!==sessionId||studentResponses[index])return;
+        const remaining=questionDeadline-Date.now(), seconds=Math.max(0,Math.ceil(remaining/1000));
+        el.textContent="Time remaining: "+seconds+" s";
+        el.setAttribute("data-urgent",String(seconds<=Math.min(5,limit/3)));
+        if(remaining<=0){questionTimer=null;submitAnswer();return}
+        questionTimer=window.setTimeout(tick,Math.min(250,remaining));
+    }
+    tick();
+}
 let score = 0;
 
 let sessionId = "";
@@ -27,12 +142,20 @@ let sessionCompletedAt = "";
 let finalResultPacket = null;
 let submissionInProgress = false;
 let submissionConfirmed = false;
-const LEGACY_SESSION_KEY = "sb3k-session-v1";
+let submissionReportingPending = false;
+let submissionRetryTimer = null;
+let automaticRetryCount = 0;
+const MAX_AUTOMATIC_RETRIES = 5;
+const LEGACY_SESSION_KEY = "sb3k-code-session-v2";
 const DEFAULT_ACTIVITY_ID = "demo-science-7-1";
 const activityParams = new URLSearchParams(location.search);
-let selectedActivityId = activityParams.get("activity");
-const assignedClass = selectedActivityId && activityParams.get("mode") === "homework"
-    ? (activityParams.get("class") ?? "").trim().slice(0, 40)
+const mixedPreview = activityParams.get("preview") === "continuous";
+const invalidPreviewLink = mixedPreview && ["activity","mode","class"].some(key=>activityParams.has(key));
+let mixedPreviewBanks = null;
+let mixedSnapshot = null;
+let selectedActivityId = mixedPreview ? "mixed-bank-practice" : activityParams.get("activity");
+const assignedClass = !mixedPreview && selectedActivityId && activityParams.get("mode") === "homework"
+    ? (activityParams.get("class") ?? "").trim()
     : "";
 let sessionStorageKey;
 let homeworkKey;
@@ -76,10 +199,17 @@ function updateVisiblePlatformVersion() {
 
 /* ===== ACTIVITY LOADING ===== */
 
-loadActivity();
-
 async function loadActivity() {
     try {
+        if (mixedPreview) {
+            if(invalidPreviewLink) throw Error("Invalid preview link.");
+            sessionStorageKey = getSessionStorageKey() + ":synthetic-preview";
+            if (restoreSession()) return;
+            await loadMixedPreviewBanks();
+            activity = emptyMixedPreviewActivity();
+            renderActivityHeading();
+            return;
+        }
         const manifest = await fetchJson("activities/manifest.json");
         const entries = manifest.activities;
         const entry = selectedActivityId === null
@@ -97,12 +227,14 @@ async function loadActivity() {
         if (data.activityId !== entry.id) {
             throw new Error("Activity ID does not match the manifest.");
         }
+        if(data.settings?.timerMode!==undefined&&!Object.prototype.hasOwnProperty.call(TIMER_MODES,data.settings.timerMode))throw Error("Unsupported timer mode");
+        checkQuestionTypes(data);
         activity = assignedClass ? { ...data, mode: "homework" } : data;
         renderActivityHeading();
     } catch (error) {
         selectedActivityId ??= DEFAULT_ACTIVITY_ID;
         sessionStorageKey ??= getSessionStorageKey();
-        if (!activity && restoreSession()) return;
+        if (!invalidPreviewLink && !activity && restoreSession()) return;
 
         document.getElementById("activityTitle").textContent = "Activity unavailable";
         document.getElementById("activityInfo").textContent =
@@ -111,6 +243,67 @@ async function loadActivity() {
     }
 }
 
+async function loadMixedPreviewBanks(){
+    if(mixedPreviewBanks)return mixedPreviewBanks;
+    const model=globalThis.SB3KMixedPreview;
+    if(!model)throw Error("Preview model unavailable.");
+    const banks=await Promise.all(model.sources.map(s=>fetchJson("activities/"+s.id+".json")));
+    model.plan(banks); // fail closed if a pinned bank changed
+    mixedPreviewBanks=banks;
+    return banks;
+}
+function emptyMixedPreviewActivity(){
+    return {activityId:"mixed-bank-practice",title:"Continuous Retrieval",subject:"Science",yearLevel:"Year 7",topic:"Fictional release schedule",mode:"practice",version:"2.0",settings:{fixedQuestionSet:true},questions:[]};
+}
+async function startMixedPreview(code,group,errorBox){
+    if(invalidPreviewLink || group!=="TEST" || !/^000[0-9]{2}$/.test(code))return;
+    identifyingStudent=true;
+    try{
+        const banks=await loadMixedPreviewBanks(), model=globalThis.SB3KMixedPreview;
+        const options={scope:document.getElementById("mixedScope").value||"continuous",
+            difficulty:document.getElementById("mixedDifficulty").value||"any",
+            count:Number(document.getElementById("mixedCount").value||20)};
+        const chosen=model.select(banks,options);
+        const nextActivity=model.activity(chosen,banks);
+        checkQuestionTypes(nextActivity);
+        resetQuizState();
+        Object.assign(student,{studentId:code,name:"",className:"TEST",identificationMethod:"studentId"});
+        activity=nextActivity;
+        homeworkKey=null;rememberRevision=false;revisionMode="custom";revisionTimerMode=null;
+        createNewSession();
+        mixedSnapshot=model.snapshot(chosen,sessionId,code);
+        activityQuestions=cloneData(activity.questions);
+        saveSession();
+        errorBox.textContent="";
+        document.getElementById("studentEntry").classList.add("hidden");
+        document.getElementById("resultsArea").classList.add("hidden");
+        document.getElementById("questionArea").classList.remove("hidden");
+        showQuestion(0);
+    }catch(error){errorBox.textContent=error.message||"The fictional publication is unavailable.";}
+    finally{identifyingStudent=false;}
+}
+function renderMixedPreviewSummary(){
+    const section=document.getElementById("mixedPreviewSummary");
+    section.classList.toggle("hidden",!mixedPreview);
+    if(!mixedPreview||!mixedSnapshot)return;
+    const selection=mixedSnapshot.selection,model=globalThis.SB3KMixedPreview;
+    const shortfall=selection.requested-activityQuestions.length;
+    document.getElementById("mixedSummaryContext").textContent=model.scopeLabels[selection.scope]+" • "+activityQuestions.length+" questions"+(shortfall?" ("+shortfall+" fewer than requested)":"")+" • Fictional schedule, 12/05/2027";
+    const list=document.getElementById("mixedAllocation");list.replaceChildren();
+    for(const category of Object.keys(model.labels)){
+        const responses=studentResponses.filter(r=>r.source.category===category);
+        const li=document.createElement("li"),label=document.createElement("span"),value=document.createElement("strong");
+        label.textContent=model.labels[category];value.textContent=responses.length?responses.filter(r=>r.isCorrect).length+" / "+responses.length+" correct":"No questions";
+        li.appendChild(label);li.appendChild(value);list.appendChild(li);
+    }
+}
+function showPreviewCompleted(){
+    cancelSubmissionRetry();
+    document.getElementById("tryAgainButton").disabled=false;
+    document.getElementById("returnStartButton").disabled=false;
+    document.getElementById("retrySubmissionButton").classList.add("hidden");
+    setSubmissionStatus("success","Preview complete","This fictional attempt has not been sent to Google Sheets or a teacher. Choose new revision to practise again.");
+}
 async function fetchJson(path) {
     const response = await fetch(path);
     if (!response.ok) throw new Error("Activity request failed: " + response.status);
@@ -138,7 +331,7 @@ function renderActivityPicker(entries, entry) {
         builder.addEventListener("submit", event => {
             event.preventDefault();
             const className = document.getElementById("homeworkClass").value.trim();
-            if (!className) return;
+            if (className !== "TEST") return;
 
             const url = new URL(location.href);
             url.search = new URLSearchParams({ activity: entry.id, mode: "homework", class: className });
@@ -158,24 +351,32 @@ function renderActivityPicker(entries, entry) {
 }
 
 function renderActivityHeading() {
+    document.getElementById("mixedPreviewOptions").classList.toggle("hidden",!mixedPreview);
+    if(mixedPreview){
+        document.getElementById("activityPicker").classList.add("hidden");
+        document.getElementById("homeworkLinkBuilder").classList.add("hidden");
+        document.getElementById("studentClass").value="TEST";
+        document.getElementById("studentClass").readOnly=true;
+        document.getElementById("tryAgainButton").textContent="Choose new revision";
+    }
     document.getElementById("revisionOptions").classList.toggle("hidden", !supportsDifficulty());
     document.getElementById("revisionDifficulty").value = revisionDifficulty;
     document.getElementById("revisionLength").value = revisionLength;
-    const homework = activity.mode === "homework";
     const idInput = document.getElementById("studentId");
-    idInput.inputMode = homework ? "numeric" : "text";
-    idInput.required = homework;
-    document.getElementById("studentIdOptional").classList.toggle("hidden", homework);
-    document.getElementById("alternativeIdentification").classList.toggle("hidden", homework);
-    if (homework) {
-        document.getElementById("entryHelp").textContent =
-            "Enter your five-digit ZipGrade Student ID. Use the same ID to resume in this browser.";
-    }
+    idInput.inputMode = "numeric";
+    idInput.required = true;
+    const classInput = document.getElementById("studentClass");
+    classInput.required = true;
+    classInput.readOnly = mixedPreview || Boolean(assignedClass);
+    if (assignedClass) classInput.value = assignedClass;
+    document.getElementById("entryHelp").textContent = "Enter your five-digit code and class. Staging accepts only fictional TEST codes 00000–00099. Use the same code and class to resume.";
 
     document.getElementById("activityTitle").textContent = activity.title;
     document.getElementById("activityInfo").textContent =
         activity.subject + " • " + activity.yearLevel + " • " + activity.topic +
-        (assignedClass ? " • Homework • " + assignedClass : "");
+        (assignedClass ? " • Homework • " + assignedClass : "") + (timerLimit() ? " • "+timerMode()[0].toUpperCase()+timerMode().slice(1)+" • "+timerLimit()+" s per question" : "");
+    document.getElementById("timerInstructions").textContent=timerLimit()?"Each question has "+timerLimit()+" seconds. Time continues if you leave or refresh the page. Unsubmitted answers earn zero marks.":"Untimed activity.";
+    renderRevisionMenu();
 }
 
 /* ===== EVENT LISTENERS ===== */
@@ -201,6 +402,11 @@ document
         returnToStart
     );
 
+document.getElementById("clearRevisionHistory").addEventListener("click", clearRevisionHistory);
+for (const id of ["revisionMode", "revisionTimer"]) {
+    document.getElementById(id).addEventListener("change", updateRevisionControls);
+}
+
 /* ===== STUDENT ENTRY ===== */
 
 async function startActivity() {
@@ -208,12 +414,6 @@ async function startActivity() {
     const studentIdInput =
         document
             .getElementById("studentId")
-            .value
-            .trim();
-
-    const nameInput =
-        document
-            .getElementById("studentName")
             .value
             .trim();
 
@@ -235,36 +435,27 @@ async function startActivity() {
         return;
     }
 
-    if ((assignedClass || activity?.mode === "homework") && !/^[0-9]{5}$/.test(studentIdInput)) {
-        errorBox.textContent = "Enter your five-digit ZipGrade Student ID.";
+    if (!validCode(studentIdInput)) {
+        errorBox.textContent = "Enter exactly five digits, including leading zeroes.";
+        return;
+    }
+    if (!validClass(classInput)) {
+        errorBox.textContent = "Enter a valid class code.";
+        return;
+    }
+    if (!validStagingIdentity({studentId:studentIdInput,className:classInput,name:"",identificationMethod:"studentId"})) {
+        errorBox.textContent = "Staging accepts only fictional TEST codes 00000–00099.";
         return;
     }
 
-    const hasStudentId =
-        studentIdInput.length > 0;
-
-    const hasNameAndClass =
-        nameInput.length > 0 &&
-        classInput.length > 0;
-
-    if (
-        !hasStudentId &&
-        !hasNameAndClass
-    ) {
-        errorBox.textContent =
-            "Enter your Student ID, or enter both your name and class.";
-
-        return;
-    }
+    if(mixedPreview) return startMixedPreview(studentIdInput,classInput,errorBox);
 
     identifyingStudent = true;
     try {
-        const identity = hasStudentId
-            ? ["id", studentIdInput.toLowerCase()]
-            : ["name", nameInput.toLowerCase(), classInput.toLowerCase()];
+        const identity = [selectedActivityId, activity?.mode || "practice", studentIdInput, classInput];
         const digest = await crypto.subtle.digest("SHA-256",
-            new TextEncoder().encode(JSON.stringify(assignedClass ? [selectedActivityId, identity, assignedClass] : [selectedActivityId, identity])));
-        homeworkKey = "sb3k-homework:" + Array.from(new Uint8Array(digest),
+            new TextEncoder().encode(JSON.stringify(identity)));
+        homeworkKey = "sb3k-code-resume-v2:" + Array.from(new Uint8Array(digest),
             byte => byte.toString(16).padStart(2, "0")).join("");
     } catch {
         homeworkKey = null;
@@ -281,22 +472,44 @@ async function startActivity() {
     student.studentId =
         studentIdInput;
 
-    student.name =
-        nameInput;
+    student.name = "";
 
     student.className =
         classInput;
 
-    student.identificationMethod =
-        hasStudentId
-            ? "studentId"
-            : "nameAndClass";
+    student.identificationMethod = "studentId";
 
     revisionDifficulty = document.getElementById("revisionDifficulty").value || "standard";
     revisionLength = document.getElementById("revisionLength").value || "10";
+    revisionMode = "custom";
+    revisionTopic = "";
+    revisionTimerMode = null;
+    rememberRevision = personalisationEnabled() && document.getElementById("rememberRevision").checked === true;
+    revisionPlanKind = "";
+    if (studentRevisionEnabled()) {
+        const selectedMode = document.getElementById("revisionMode").value;
+        revisionMode = REVISION_MODES.includes(selectedMode) ? selectedMode : "custom";
+        if (revisionMode === "quick") { revisionDifficulty = "standard"; revisionLength = "10"; }
+        if (revisionMode === "progressive") revisionDifficulty = "progressive";
+        if (revisionMode === "focus") {
+            revisionTopic = document.getElementById("revisionTopic").value;
+            if (!revisionTopicChoices().some(([id]) => id === revisionTopic)) {
+                errorBox.textContent = "Choose a topic to revise.";
+                return;
+            }
+        }
+        if (revisionMode === "timed") {
+            const chosen = document.getElementById("revisionTimer").value;
+            revisionTimerMode = ["normal", "turbo", "insane"].includes(chosen) ? chosen : "normal";
+        } else if (revisionMode !== "custom") revisionTimerMode = "untimed";
+    }
     resetQuizState();
-    createNewSession();
     prepareActivityQuestions();
+    if (!activityQuestions.length) {
+        errorBox.textContent = "No questions match these choices. Try another topic or difficulty.";
+        return;
+    }
+    createNewSession();
     saveSession();
 
     errorBox.textContent = "";
@@ -331,6 +544,9 @@ function createNewSession() {
     finalResultPacket = null;
     submissionInProgress = false;
     submissionConfirmed = false;
+    submissionReportingPending = false;
+    automaticRetryCount = 0;
+    cancelSubmissionRetry();
 
     console.log(
         "Session started:",
@@ -345,11 +561,7 @@ function generateSessionId() {
             .slice(0, 10)
             .replaceAll("-", "");
 
-    const randomPart =
-        Math.random()
-            .toString(36)
-            .slice(2, 8)
-            .toUpperCase();
+    const randomPart = Array.from(crypto.getRandomValues(new Uint8Array(12)), byte => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
 
     return (
         "SB3K-" +
@@ -364,8 +576,10 @@ function saveSession() {
         const snapshot = JSON.stringify({
             activity,
             activityQuestions,
+            ...(mixedPreview?{mixedSnapshot}:{}),
             currentQuestionIndex,
             selectedAnswer,
+            questionDeadline,
             score,
             sessionId,
             sessionStartedAt,
@@ -374,9 +588,10 @@ function saveSession() {
             studentResponses,
             finalResultPacket,
             submissionConfirmed,
+            submissionReportingPending,
             homeworkKey,
             revisionDifficulty,
-            revisionLength
+            revisionLength, revisionMode, revisionTopic, revisionTimerMode, rememberRevision, revisionPlanKind
         });
         sessionStorage.setItem(sessionStorageKey, snapshot);
         if (!assignedClass && selectedActivityId === DEFAULT_ACTIVITY_ID) {
@@ -413,19 +628,29 @@ function restoreSession(persistentKey) {
         return;
     }
 
-    if (saved?.activity?.activityId !== selectedActivityId || !saved.sessionId) {
+    if (saved?.activity?.activityId !== selectedActivityId || !saved.sessionId || !validStagingIdentity(saved.student) || (assignedClass && saved.student.className !== assignedClass)) {
         return;
     }
 
+    if(mixedPreview && (!saved.mixedSnapshot || saved.mixedSnapshot.sessionId!==saved.sessionId || saved.mixedSnapshot.studentCode!==saved.student.studentId || !Array.isArray(saved.activityQuestions) || saved.activityQuestions.length!==saved.mixedSnapshot.items?.length))return;
+    if(!mixedPreview && saved.finalResultPacket?.schemaVersion==="2.0")return;
+    mixedSnapshot=mixedPreview?saved.mixedSnapshot:null;
     // Keep the original activity and shuffle order across content updates.
     ({
         activity, activityQuestions, currentQuestionIndex, selectedAnswer,
         score, sessionId, sessionStartedAt, sessionCompletedAt,
         studentResponses, finalResultPacket, submissionConfirmed
     } = saved);
-    homeworkKey = saved.homeworkKey ?? persistentKey;
+    questionDeadline = Number.isFinite(saved.questionDeadline) ? saved.questionDeadline : null;
+    submissionReportingPending = saved.submissionReportingPending === true;
+    homeworkKey = mixedPreview?null:saved.homeworkKey ?? persistentKey;
     revisionDifficulty = saved.revisionDifficulty ?? "standard";
     revisionLength = saved.revisionLength ?? "10";
+    revisionMode = studentRevisionEnabled() && REVISION_MODES.includes(saved.revisionMode) ? saved.revisionMode : "custom";
+    revisionTopic = revisionMode === "focus" ? saved.revisionTopic ?? "" : "";
+    revisionTimerMode = studentRevisionEnabled() && Object.hasOwn(TIMER_MODES, saved.revisionTimerMode) ? saved.revisionTimerMode : null;
+    rememberRevision = personalisationEnabled() && saved.rememberRevision === true;
+    revisionPlanKind = ["recommended", "spaced"].includes(revisionMode) && ["targeted", "mixed"].includes(saved.revisionPlanKind) ? saved.revisionPlanKind : "";
     Object.assign(student, saved.student);
     renderActivityHeading();
     saveSession();
@@ -439,19 +664,25 @@ function restoreSession(persistentKey) {
 
     const savedAnswer = selectedAnswer;
     document.getElementById("questionArea").classList.remove("hidden");
-    showQuestion(currentQuestionIndex);
+    showQuestion(currentQuestionIndex,true);
     document.querySelectorAll(".answer-button").forEach(button => {
-        if (button.textContent === savedAnswer) button.click();
+        if (Array.isArray(savedAnswer) ? savedAnswer.includes(button.textContent) : button.textContent === savedAnswer) button.click();
     });
 
+    if (isTyped(activityQuestions[currentQuestionIndex]) && typeof savedAnswer === "string") {
+        selectedAnswer = savedAnswer;
+        document.getElementById("shortAnswerInput").value = savedAnswer;
+        saveSession();
+    }
     const response = studentResponses[currentQuestionIndex];
-    if (response) renderAnswerFeedback(activityQuestions[currentQuestionIndex], response.isCorrect);
+    if (response) renderAnswerFeedback(activityQuestions[currentQuestionIndex], response.isCorrect);else armQuestionTimer();
     return true;
 }
 
 /* ===== QUIZ SETUP ===== */
 
 function resetQuizState() {
+    stopQuestionTimer();questionDeadline=null;
     currentQuestionIndex = 0;
     selectedAnswer = null;
     score = 0;
@@ -505,6 +736,166 @@ function recordRevisionExposure() {
     }
 }
 
+// Browser-only, opt-in summaries. A five-digit code is an identifier, not authentication.
+function readRevisionHistory() {
+    if (!homeworkKey || !personalisationEnabled()) return [];
+    try {
+        const key = homeworkKey + ":topic-progress-v1";
+        const stored = JSON.parse(localStorage.getItem(key));
+        if (!Array.isArray(stored)) return [];
+        const cutoff = Date.now() - PERSONALISATION_DAYS * 86400000;
+        const valid = stored.filter(a => typeof a?.id === "string" && Number.isFinite(a.at)
+            && a.at >= cutoff && a.at <= Date.now() && Array.isArray(a.topics));
+        const seen = new Set();
+        const recent = valid.sort((a,b) => b.at-a.at).filter(a => {
+            if (seen.has(a.id)) return false;
+            seen.add(a.id); return true;
+        }).slice(0, PERSONALISATION_LIMIT);
+        // Prune when accessed; browsers do not guarantee deletion while the site is closed.
+        if (recent.length !== stored.length) {
+            try {
+                if (recent.length) localStorage.setItem(key, JSON.stringify(recent));
+                else localStorage.removeItem(key);
+            } catch { /* recommendations still use only unexpired evidence */ }
+        }
+        return recent;
+    } catch { return []; }
+}
+
+function recordRevisionHistory() {
+    if (!rememberRevision || !homeworkKey || !personalisationEnabled()
+        || studentResponses.length !== activityQuestions.length || !activityQuestions.length) return false;
+    const completedAt = Date.parse(sessionCompletedAt);
+    if (!Number.isFinite(completedAt) || completedAt < Date.now() - PERSONALISATION_DAYS * 86400000 || completedAt > Date.now()) return false;
+    try {
+        const history = readRevisionHistory();
+        if (history.some(a => a.id === sessionId)) {
+            saveSpacedSchedule(history);
+            return true;
+        }
+        const topics = new Map();
+        for (const response of studentResponses) {
+            // Time pressure is not necessarily a knowledge gap.
+            if (response.timedOut || !Number.isFinite(response.marksAvailable)
+                || response.marksAvailable <= 0 || !Number.isFinite(response.marksAwarded)
+                || response.marksAwarded < 0 || response.marksAwarded > response.marksAvailable) continue;
+            const ids = new Set(revisionTags(response).map(t => t.id));
+            for (const id of ids) {
+                const topic = topics.get(id) ?? {id, earned:0, available:0, questions:0};
+                topic.earned += response.marksAwarded;
+                topic.available += response.marksAvailable;
+                topic.questions++;
+                topics.set(id, topic);
+            }
+        }
+        if (!topics.size) return false;
+        history.push({id:sessionId, at:completedAt, topics:[...topics.values()]});
+        history.sort((a,b) => b.at-a.at);
+        const recent = history.slice(0, PERSONALISATION_LIMIT);
+        localStorage.setItem(homeworkKey + ":topic-progress-v1", JSON.stringify(recent));
+        saveSpacedSchedule(recent);
+        return true;
+    } catch { return false; }
+}
+
+function recommendedTopics() {
+    const known = new Set(revisionTopicChoices().map(([id]) => id));
+    const evidence = new Map();
+    for (const attempt of readRevisionHistory()) {
+        const seen = new Set();
+        for (const t of attempt.topics) {
+            if (!known.has(t?.id) || seen.has(t.id) || !Number.isFinite(t.earned)
+                || !Number.isFinite(t.available) || !Number.isSafeInteger(t.questions)
+                || t.available <= 0 || t.earned < 0 || t.earned > t.available || t.questions <= 0) continue;
+            seen.add(t.id);
+            const topic = evidence.get(t.id) ?? {id:t.id, earned:0, available:0, questions:0};
+            topic.earned += t.earned;
+            topic.available += t.available;
+            topic.questions += t.questions;
+            evidence.set(t.id, topic);
+        }
+    }
+    return [...evidence.values()].filter(t => t.questions >= 2 && t.available >= 3 && t.earned/t.available < .75)
+        .sort((a,b) => a.earned/a.available - b.earned/b.available || b.available-a.available || a.id.localeCompare(b.id))
+        .slice(0,3).map(t => t.id);
+}
+
+// Topic-level retrieval practice, derived from opted-in completed attempts.
+function spacedSchedule(history = readRevisionHistory()) {
+    if (!homeworkKey || !personalisationEnabled()) return [];
+    const now = Date.now(), cutoff = now - PERSONALISATION_DAYS * DAY_MS;
+    const known = new Set(revisionTopicChoices().map(([id]) => id));
+    const states = new Map();
+    try {
+        const key = homeworkKey + ":topic-schedule-v1";
+        const stored = JSON.parse(localStorage.getItem(key));
+        if (Array.isArray(stored)) {
+            for (const s of stored) {
+                if (!known.has(s?.id) || !Number.isInteger(s.stage) || s.stage < 0 || s.stage >= REVIEW_INTERVALS.length
+                    || !Number.isFinite(s.reviewedAt) || s.reviewedAt < cutoff || s.reviewedAt > now
+                    || !Number.isFinite(s.processedAt) || s.processedAt < s.reviewedAt || s.processedAt > now) continue;
+                if (!states.has(s.id) || states.get(s.id).processedAt < s.processedAt)
+                    states.set(s.id, {id:s.id,stage:s.stage,reviewedAt:s.reviewedAt,processedAt:s.processedAt});
+            }
+            if (states.size !== stored.length) {
+                try {
+                    if (states.size) localStorage.setItem(key, JSON.stringify([...states.values()]));
+                    else localStorage.removeItem(key);
+                } catch { /* expired or invalid states are still ignored */ }
+            }
+        }
+    } catch { /* reconstruct from recent valid history when available */ }
+    for (const a of [...history].sort((a,b) => a.at-b.at)) {
+        if (!Number.isFinite(a.at) || a.at < cutoff || a.at > now || !Array.isArray(a.topics)) continue;
+        const seen = new Set();
+        for (const t of a.topics) {
+            if (!known.has(t?.id) || seen.has(t.id) || !Number.isFinite(t.earned) || !Number.isFinite(t.available)
+                || !Number.isSafeInteger(t.questions) || t.questions < 2 || t.available < 3
+                || t.earned < 0 || t.earned > t.available) continue;
+            seen.add(t.id);
+            const previous = states.get(t.id);
+            if (previous && a.at <= previous.processedAt) continue;
+            const successful = t.earned/t.available >= .75;
+            // Frequent same-day successes do not push a review further away.
+            if (previous && successful && a.at < previous.reviewedAt + REVIEW_INTERVALS[previous.stage]*DAY_MS) {
+                states.set(t.id, {...previous,processedAt:a.at});
+                continue;
+            }
+            const stage = previous && successful
+                ? Math.min(previous.stage+1, REVIEW_INTERVALS.length-1) : 0;
+            states.set(t.id, {id:t.id,stage,reviewedAt:a.at,processedAt:a.at});
+        }
+    }
+    return [...states.values()].map(s => ({...s,dueAt:s.reviewedAt+REVIEW_INTERVALS[s.stage]*DAY_MS}));
+}
+
+function saveSpacedSchedule(history) {
+    if (!rememberRevision || !homeworkKey || !personalisationEnabled()) return;
+    try {
+        const states = spacedSchedule(history).map(({dueAt,...s}) => s);
+        if (states.length) localStorage.setItem(homeworkKey + ":topic-schedule-v1", JSON.stringify(states));
+    } catch { /* spaced practice can fall back to recent history */ }
+}
+
+function dueRevisionTopics() {
+    return spacedSchedule().filter(s => s.dueAt <= Date.now())
+        .sort((a,b) => a.dueAt-b.dueAt || a.id.localeCompare(b.id)).slice(0,3).map(s => s.id);
+}
+
+function clearRevisionHistory() {
+    if (!homeworkKey || !personalisationEnabled() || currentQuestionIndex < activityQuestions.length) return;
+    rememberRevision = false;
+    document.getElementById("rememberRevision").checked = false;
+    const status = document.getElementById("revisionHistoryStatus");
+    try {
+        localStorage.removeItem(homeworkKey + ":topic-progress-v1");
+        localStorage.removeItem(homeworkKey + ":topic-schedule-v1");
+        status.textContent = "Remembered topic progress cleared on this browser. Submitted results are unchanged.";
+        document.getElementById("clearRevisionHistory").classList.add("hidden");
+    } catch { status.textContent = "Could not clear remembered progress. Use your browser's site-data settings."; }
+    saveSession();
+}
+
 function prepareActivityQuestions() {
     activityQuestions =
         cloneData(
@@ -519,12 +910,47 @@ function prepareActivityQuestions() {
         const count = Number(revisionLength);
         const counts = revisionDifficulty === "progressive"
             ? [0.3 * count, 0.4 * count, 0.3 * count] : [count];
+        const studentMenu = studentRevisionEnabled();
+        const families = new Set(), topicCounts = new Map();
+        const recommended = studentMenu && ["recommended", "spaced"].includes(revisionMode);
+        const targets = new Set(recommended && personalisationEnabled()
+            ? revisionMode === "spaced" ? dueRevisionTopics() : recommendedTopics() : []);
+        const targeted = q => revisionTags(q).some(tag => targets.has(tag.id));
+        revisionPlanKind = recommended ? "mixed" : "";
+        const candidates = revisionMode === "focus" && studentMenu
+            ? activityQuestions.filter(q => revisionTags(q).some(tag => tag.id === revisionTopic))
+            : activityQuestions;
         activityQuestions = levels.flatMap((level, index) => {
-            const pool = activityQuestions.filter(question => question.difficulty === level);
+            const pool = candidates.filter(question => question.difficulty === level);
             shuffleArray(pool);
             pool.sort((first, second) =>
                 (exposure[first.id] ?? 0) - (exposure[second.id] ?? 0));
-            return revisionLength === "all" ? pool : pool.slice(0, counts[index]);
+            const limit = revisionLength === "all" ? pool.length : Math.min(pool.length, counts[index]);
+            if (!studentMenu) return pool.slice(0, limit);
+            const chosen = [];
+            const usage = q => {
+                const tags = revisionTags(q);
+                return tags.length ? Math.min(...tags.map(t => topicCounts.get(t.id) ?? 0)) : 0;
+            };
+            const targetLimit = Math.ceil(limit * .6);
+            let targetCount = 0;
+            while (chosen.length < limit) {
+                const preferTarget = targetCount < targetLimit;
+                const targetPriority = q => Number(targeted(q) !== preferTarget);
+                pool.sort((a,b) => Number(families.has(revisionFamily(a))) - Number(families.has(revisionFamily(b)))
+                    || (recommended && targets.size && revisionLength !== "all" ? targetPriority(a) - targetPriority(b) : 0)
+                    || (revisionMode === "mixed" || recommended ? usage(a) - usage(b) : 0)
+                    || (exposure[a.id] ?? 0) - (exposure[b.id] ?? 0));
+                const q = pool.shift();
+                chosen.push(q);
+                if (recommended && targeted(q)) {
+                    targetCount++;
+                    if (revisionLength !== "all") revisionPlanKind = "targeted";
+                }
+                families.add(revisionFamily(q));
+                for (const tag of revisionTags(q)) topicCounts.set(tag.id, (topicCounts.get(tag.id) ?? 0) + 1);
+            }
+            return chosen;
         });
     }
 
@@ -609,12 +1035,87 @@ function shuffleArray(array) {
 }
 
 /* ===== QUESTION ENGINE ===== */
+// Canonical string representation keeps the existing receiver equality contract.
+const isMulti = q => q.type === "multi_select";
+const answerSet = values => JSON.stringify([...values].sort());
+const isShort = q => q.type === "short_answer";
+const isNumber = q => q.type === "number";
+const isTyped = q => isShort(q)||isNumber(q);
+// Numerical answers use up to 15 significant decimal digits, with inclusive absolute tolerance.
+const significantDigits = text => text.split(/[eE]/)[0].replace(/[^0-9]/g,"").replace(/^0+|0+$/g,"").length;
+const validNumber = n => typeof n==="number" && Number.isFinite(n) && (n===0 || (Math.abs(n)>=1e-300 && Math.abs(n)<=1e300)) && significantDigits(String(n))<=15;
+function parseNumberAnswer(raw) {
+    if (typeof raw!=="string" || raw.length>100) return null;
+    const text=raw.trim();
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text) || significantDigits(text)>15) return null;
+    const n=Number(text);
+    return validNumber(n) && (n!==0 || significantDigits(text)===0) ? n : null;
+}
+function decimalWithin(value, expected, tolerance) {
+    if (!validNumber(value)||!validNumber(expected)||!validNumber(tolerance)||tolerance<0) return false;
+    const parts = n => {
+        const [mantissa,exponent="0"]=String(Math.abs(n)).split("e");
+        return {digits:mantissa.replace(".",""),scale:Number(exponent)-(mantissa.split(".")[1]||"").length};
+    };
+    const p=[value,expected,tolerance].map(parts), scale=Math.min(...p.map(n=>n.scale));
+    const strip=s=>s.replace(/^0+(?=\d)/,"");
+    const [a,b,t]=p.map(n=>strip(n.digits+"0".repeat(n.scale-scale)));
+    const cmp=(x,y)=>x.length-y.length || (x===y?0:x>y?1:-1);
+    function arithmetic(x,y,add) {
+        if(!add&&cmp(x,y)<0)[x,y]=[y,x];
+        let carry=0,out="",i=x.length-1,j=y.length-1;
+        while(i>=0||j>=0) {
+            let n=(i>=0?Number(x[i--]):0)+(add?1:-1)*(j>=0?Number(y[j--]):0)+carry;
+            carry=add?Math.floor(n/10):n<0?-1:0;
+            out=String((n+10)%10)+out;
+        }
+        return strip((add&&carry?String(carry):"")+out);
+    }
+    return cmp(arithmetic(a,b,(value<0)!==(expected<0)),t)<=0;
+}
 
-function showQuestion(index) {
+const normalizeShort = v => v.normalize("NFC").trim().replace(/\s+/g," ").toLowerCase().normalize("NFC");
+const validShortText = v => typeof v === "string" && v.length <= 200 && normalizeShort(v).length > 0 && normalizeShort(v).length <= 200;
+const validShortKeys = a => Array.isArray(a) && a.length >= 1 && a.length <= 10 && a.every(validShortText) && new Set(a.map(normalizeShort)).size === a.length;
+const correctOptions = q => isMulti(q) || isShort(q) ? q.answers : [q.answer];
+const selectedOptions = () => Array.isArray(selectedAnswer) ? selectedAnswer : selectedAnswer === null ? [] : [selectedAnswer];
+function checkQuestionTypes(data) {
+    if (!Array.isArray(data.questions) || !data.questions.length) throw Error("No questions");
+    for (const q of data.questions) {
+        if (isNumber(q)) {
+            if (!validNumber(q.answer)||!validNumber(q.tolerance)||q.tolerance<0||"options" in q||"answers" in q) throw Error("Invalid numerical answer: "+q.id);
+            continue;
+        }
+        if (isShort(q)) {
+            if (!validShortKeys(q.answers) || "options" in q || "answer" in q) throw Error("Invalid short answer: "+q.id);
+            continue;
+        }
+        if (!["mcq","multi_select"].includes(q.type) || !Array.isArray(q.options) || q.options.length < 2 || q.options.length > 6 ||
+            q.options.some(o=>typeof o!=="string"||!o.trim()) || new Set(q.options).size!==q.options.length ||
+            (isMulti(q) ? !Array.isArray(q.answers)||q.answers.length<2||new Set(q.answers).size!==q.answers.length||q.answers.some(a=>!q.options.includes(a))||"answer" in q
+                        : typeof q.answer!=="string"||!q.options.includes(q.answer)||"answers" in q)) throw Error("Invalid or unsupported question: "+q.id);
+    }
+}
+
+
+function showQuestion(index,resuming=false) {
+    const planStatus = document.getElementById("revisionPlanStatus");
+    planStatus.classList.toggle("hidden", !["recommended", "spaced"].includes(revisionMode));
+    planStatus.textContent = revisionMode === "spaced"
+        ? revisionPlanKind === "targeted" ? "Spaced revision • due topics with general practice" : "Spaced revision • mixed practice"
+        : revisionPlanKind === "targeted"
+        ? "Recommended practice • targeted questions with general revision"
+        : revisionMode === "recommended" ? "Recommended practice • mixed revision" : "";
+    stopQuestionTimer();
+    if(!resuming)questionDeadline=null;
     selectedAnswer = null;
 
     const question =
         activityQuestions[index];
+    if(mixedPreview && question?.source){
+        planStatus.classList.remove("hidden");
+        planStatus.textContent=question.sourceTitle+" • "+globalThis.SB3KMixedPreview.labels[question.source.category];
+    }
 
     const current =
         index + 1;
@@ -675,8 +1176,28 @@ function showQuestion(index) {
         );
 
     answerArea.innerHTML = "";
+    if (isMulti(question)) {
+        const instruction = document.createElement("p");
+        instruction.textContent = "Select all correct answers, then submit. All selections must be correct.";
+        answerArea.appendChild(instruction);
+    }
 
-    question.options.forEach(
+    if (isTyped(question)) {
+        const label = document.createElement("label");
+        label.textContent = isNumber(question) ? "Enter a number only (no units). Scientific notation is accepted." : "Type your answer (do not include personal details).";
+        label.setAttribute("for","shortAnswerInput");
+        answerArea.appendChild(label);
+        const input = document.createElement("input");
+        input.type = "text";
+        input.id = "shortAnswerInput";
+        input.maxLength = isNumber(question) ? 100 : 200;
+        input.autocomplete = "off";
+        input.style.width = "100%";
+        input.style.fontSize = "1rem";
+        input.style.padding = "12px";
+        input.addEventListener("input",()=>{selectedAnswer=input.value;saveSession()});
+        answerArea.appendChild(input);
+    } else question.options.forEach(
         option => {
             const button =
                 document.createElement(
@@ -693,9 +1214,19 @@ function showQuestion(index) {
                 "answer-button"
             );
 
+            button.setAttribute("aria-pressed","false");
             button.addEventListener(
                 "click",
                 () => {
+                    if (isMulti(question)) {
+                        const previous = selectedOptions();
+                        const on = !previous.includes(option);
+                        selectedAnswer = on ? [...previous,option] : previous.filter(v=>v!==option);
+                        button.classList.toggle("selected",on);
+                        button.setAttribute("aria-pressed",String(on));
+                        saveSession();
+                        return;
+                    }
                     selectedAnswer =
                         option;
 
@@ -705,6 +1236,7 @@ function showQuestion(index) {
                         )
                         .forEach(
                             answerButton => {
+                                answerButton.setAttribute("aria-pressed","false");
                                 answerButton
                                     .classList
                                     .remove(
@@ -716,6 +1248,7 @@ function showQuestion(index) {
                     button.classList.add(
                         "selected"
                     );
+                    button.setAttribute("aria-pressed","true");
                     saveSession();
                 }
             );
@@ -770,6 +1303,13 @@ function showQuestion(index) {
     answerArea.appendChild(
         feedbackBox
     );
+    const previous = document.getElementById("previousAnswersSection");
+    const canReview = activity.settings?.allowBack !== false && index > 0;
+    previous.classList.toggle("hidden", !canReview);
+    previous.open = false;
+    renderAnswerReview("previousAnswersList", canReview ? studentResponses.slice(0,index) : [],
+        activity.settings?.feedback?.afterEachQuestion !== false);
+    if(!resuming)armQuestionTimer();
 }
 
 function submitAnswer() {
@@ -784,10 +1324,13 @@ function submitAnswer() {
         );
 
     if (studentResponses[currentQuestionIndex]) return;
+    const limit=timerLimit(), now=Date.now();
+    const timedOut=limit>0&&Number.isFinite(questionDeadline)&&now>=questionDeadline;
+    const responseTimeMs=limit>0?Math.max(0,Math.min(limit*1000, Math.round(now-(questionDeadline-limit*1000)))):undefined;
 
-    if (!selectedAnswer) {
+    if (!timedOut && (!selectedAnswer || (isShort(question) && !validShortText(selectedAnswer)) || (isNumber(question) && parseNumberAnswer(selectedAnswer)===null) || (isMulti(question) && (!Array.isArray(selectedAnswer) || !selectedAnswer.length || new Set(selectedAnswer).size !== selectedAnswer.length || selectedAnswer.some(a=>!question.options.includes(a)))))) {
         feedbackBox.textContent =
-            "Please select an answer before submitting.";
+            isNumber(question) ? "Please enter a valid number without units (up to 15 significant digits)." : isShort(question) ? "Please enter an answer of 1–200 characters." : "Please select an answer before submitting.";
 
         feedbackBox.className =
             "feedback-box warning";
@@ -799,9 +1342,11 @@ function submitAnswer() {
         return;
     }
 
-    const isCorrect =
-        selectedAnswer ===
-        question.answer;
+    stopQuestionTimer();
+    if(timedOut){selectedAnswer=null;document.querySelectorAll(".answer-button").forEach(b=>{b.classList.remove("selected");b.setAttribute("aria-pressed","false")})}
+    const submitted = timedOut ? "[Time expired]" : isNumber(question) ? JSON.stringify([parseNumberAnswer(selectedAnswer)]) : isShort(question) ? answerSet([normalizeShort(selectedAnswer)]) : isMulti(question) ? answerSet(selectedAnswer) : selectedAnswer;
+    const expected = isNumber(question) ? JSON.stringify([question.answer,question.tolerance]) : isShort(question) ? answerSet(question.answers.map(normalizeShort)) : isMulti(question) ? answerSet(question.answers) : question.answer;
+    const isCorrect = timedOut ? false : isNumber(question) ? decimalWithin(parseNumberAnswer(selectedAnswer),question.answer,question.tolerance) : isShort(question) ? question.answers.map(normalizeShort).includes(normalizeShort(selectedAnswer)) : submitted === expected;
 
     const marksAwarded =
         isCorrect
@@ -821,6 +1366,9 @@ function submitAnswer() {
             currentQuestionIndex + 1,
 
         difficulty: question.difficulty,
+        ...(mixedPreview?{source:cloneData(question.source)}:{}),
+        ...(isTyped(question) ? {questionType:question.type} : {}),
+        ...(limit ? {timeLimitSeconds:limit,responseTimeMs,timedOut} : {}),
 
         questionId:
             question.id,
@@ -829,10 +1377,10 @@ function submitAnswer() {
             question.question,
 
         selectedAnswer:
-            selectedAnswer,
+            submitted,
 
         correctAnswer:
-            question.answer,
+            expected,
 
         isCorrect:
             isCorrect,
@@ -852,8 +1400,11 @@ function submitAnswer() {
 }
 
 function renderAnswerFeedback(question, isCorrect) {
+    stopQuestionTimer();
+    const timedOut=studentResponses[currentQuestionIndex]?.timedOut===true;
     const feedbackBox = document.getElementById("feedbackBox");
     const submitButton = document.getElementById("submitAnswerButton");
+    if (isTyped(question)) document.getElementById("shortAnswerInput").disabled = true;
 
     const feedbackSettings =
         activity.settings
@@ -890,8 +1441,7 @@ function renderAnswerFeedback(question, isCorrect) {
 
             if (
                 showCorrectAnswers &&
-                button.textContent ===
-                    question.answer
+                correctOptions(question).includes(button.textContent)
             ) {
                 button.classList.add(
                     "correct-answer"
@@ -899,10 +1449,8 @@ function renderAnswerFeedback(question, isCorrect) {
             }
 
             if (
-                button.textContent ===
-                    selectedAnswer &&
-                selectedAnswer !==
-                    question.answer
+                selectedOptions().includes(button.textContent) &&
+                !correctOptions(question).includes(button.textContent)
             ) {
                 button.classList.add(
                     "incorrect-answer"
@@ -924,10 +1472,9 @@ function renderAnswerFeedback(question, isCorrect) {
                 ? "Preparing Results..."
                 : "Loading Next Question...";
 
-        window.setTimeout(
-            nextQuestion,
-            250
-        );
+        if(timedOut){feedbackBox.textContent="Time expired.";feedbackBox.className="feedback-box warning";feedbackBox.classList.remove("hidden")}
+        const index=currentQuestionIndex,id=sessionId;
+        window.setTimeout(()=>{if(index===currentQuestionIndex&&id===sessionId)nextQuestion()},timedOut?750:250);
 
         return;
     }
@@ -948,15 +1495,12 @@ function renderAnswerFeedback(question, isCorrect) {
         feedbackBox.className =
             "feedback-box correct";
     } else {
-        let feedbackHtml =
-            "<strong>Not quite.</strong>";
+        let feedbackHtml = timedOut ? "<strong>Time expired.</strong>" : "<strong>Not quite.</strong>";
 
         if (showCorrectAnswers) {
             feedbackHtml +=
                 "<br>The correct answer is: <strong>" +
-                escapeHtml(
-                    question.answer
-                ) +
+                escapeHtml(isNumber(question) ? String(question.answer)+(question.tolerance>0?" (±"+question.tolerance+")":"") : correctOptions(question).join("; ")) +
                 "</strong>";
         }
 
@@ -1000,6 +1544,8 @@ function renderAnswerFeedback(question, isCorrect) {
 }
 
 function nextQuestion() {
+    if(!studentResponses[currentQuestionIndex])return;
+    stopQuestionTimer();questionDeadline=null;
     currentQuestionIndex++;
 
     if (
@@ -1019,9 +1565,63 @@ function nextQuestion() {
 
 /* ===== RESULTS ===== */
 
+// Review is read-only: never changes question index, marks, selections or the timer.
+function renderAnswerReview(listId, responses, showFeedback, showMarks = true) {
+    const feedback = activity.settings?.feedback || {};
+    const list = document.getElementById(listId);
+    list.replaceChildren();
+    for (const response of responses) {
+        const question = activityQuestions[response.questionNumber - 1];
+        if (!question || question.id !== response.questionId) continue;
+        const item = document.createElement("li");
+        const heading = document.createElement("strong");
+        heading.textContent = "Question " + response.questionNumber + ": " + question.question;
+        item.appendChild(heading);
+        const line = value => {
+            const p = document.createElement("p");
+            p.textContent = value;
+            item.appendChild(p);
+        };
+        if(mixedPreview && question.sourceTitle)line(question.sourceTitle+" • "+globalThis.SB3KMixedPreview.labels[question.source.category]);
+        let submitted = response.selectedAnswer;
+        if (!response.timedOut && (isTyped(question) || isMulti(question))) {
+            try { submitted = JSON.parse(submitted).join("; "); } catch (_) {}
+        }
+        line(response.timedOut ? "Time expired." : "Your answer: " + submitted);
+        if (showFeedback) {
+            if (showMarks) line((response.isCorrect ? "Correct" : "Incorrect") +
+                " • " + response.marksAwarded + "/" + response.marksAvailable);
+            if (feedback.showCorrectAnswers !== false) {
+                line("Correct answer: " + (isNumber(question)
+                    ? String(question.answer) + (question.tolerance > 0 ? " (±" + question.tolerance + ")" : "")
+                    : correctOptions(question).join("; ")));
+            }
+            if (feedback.showExplanations !== false && question.feedback) line(question.feedback);
+        }
+        list.appendChild(item);
+    }
+}
+
 function showResults() {
+    stopQuestionTimer();questionDeadline=null;
+    const summary=document.getElementById("timerSummary");
+    summary.textContent=timerLimit()?"Timed mode: "+timerMode()+" • "+studentResponses.filter(r=>r.timedOut).length+" timed out":"";
+    summary.classList.toggle("hidden",!timerLimit());
     if (!finalResultPacket) recordRevisionExposure();
     sessionCompletedAt ||= new Date().toISOString();
+    const remembered = recordRevisionHistory();
+    const historyStatus = document.getElementById("revisionHistoryStatus");
+    historyStatus.textContent = rememberRevision
+        ? remembered ? "Topic progress remembered on this browser." : "Topic progress was not remembered."
+        : "";
+    const schedule = spacedSchedule();
+    if (remembered && schedule.length) {
+        const next = Math.min(...schedule.map(s => s.dueAt));
+        const days = Math.ceil((next - Date.now()) / DAY_MS);
+        historyStatus.textContent += days <= 0 ? " Some topics are due for spaced revision now."
+            : " Next spaced review in about " + days + (days === 1 ? " day." : " days.");
+    }
+    document.getElementById("clearRevisionHistory").classList.toggle("hidden", readRevisionHistory().length === 0 && schedule.length === 0);
 
     document
         .getElementById(
@@ -1083,19 +1683,8 @@ function showResults() {
         questionsAttempted -
         questionsCorrect;
 
-    const displayName =
-        student.name ||
-        student.studentId ||
-        "Student";
-
-    const identificationText =
-        student
-            .identificationMethod ===
-        "studentId"
-            ? student.studentId
-            : student.name +
-              " • " +
-              student.className;
+    const displayName = student.studentId;
+    const identificationText = student.studentId + " • " + student.className;
 
     document.getElementById(
         "resultsGreeting"
@@ -1114,33 +1703,41 @@ function showResults() {
     ).textContent =
         sessionId;
 
+    const showScore = activity.settings?.showFinalScore !== false;
     document.getElementById(
         "resultScore"
     ).textContent =
-        score +
-        " / " +
-        totalMarks;
+        showScore ? score + " / " + totalMarks : "";
 
     document.getElementById(
         "resultPercentage"
     ).textContent =
-        percentage + "%";
+        showScore ? percentage + "%" : "";
 
     document.getElementById(
         "resultPerformance"
     ).textContent =
-        performanceMessage;
+        showScore ? performanceMessage : "";
 
     const curriculumResults =
         calculateCurriculumResults();
 
-    renderCurriculumResults(
-        curriculumResults
-    );
-
-    renderRevisionSuggestions(
-        curriculumResults
-    );
+    const showReview = activity.settings?.feedback?.onResultsScreen !== false;
+    for (const id of ["resultScoreCard", "resultPercentageCard", "resultPerformanceCard"]) {
+        document.getElementById(id).classList.toggle("hidden", !showScore);
+    }
+    const showBreakdown = showScore && showReview;
+    document.getElementById("curriculumResultsSection").classList.toggle("hidden", !showBreakdown);
+    if (showBreakdown) {
+        renderCurriculumResults(curriculumResults);
+        renderRevisionSuggestions(curriculumResults);
+    } else {
+        document.getElementById("curriculumResults").replaceChildren();
+        document.getElementById("revisionList").replaceChildren();
+        document.getElementById("revisionSection").classList.add("hidden");
+    }
+    document.getElementById("resultReviewSection").classList.toggle("hidden", !showReview);
+    renderAnswerReview("resultReviewList", showReview ? studentResponses : [], true, showScore);
 
     finalResultPacket ||=
         buildResultPacket({
@@ -1169,6 +1766,13 @@ function showResults() {
                 curriculumResults
         });
 
+    if(mixedPreview){
+        renderMixedPreviewSummary();
+        submissionConfirmed=true; // local completion only; never a receiver acknowledgement
+        saveSession();
+        showPreviewCompleted();
+        return;
+    }
     saveSession();
 
     if (submissionConfirmed) {
@@ -1192,23 +1796,45 @@ window.addEventListener("online", () => {
     if (submissionInProgress) {
         retryAfterReconnect = true;
     } else {
-        submitResultPacket(finalResultPacket);
+        scheduleSubmissionRetry(finalResultPacket);
     }
 });
 
+function cancelSubmissionRetry() {
+    if (submissionRetryTimer !== null) window.clearTimeout(submissionRetryTimer);
+    submissionRetryTimer = null;
+}
+
+function scheduleSubmissionRetry(packet) {
+    if (automaticRetryCount >= MAX_AUTOMATIC_RETRIES || submissionConfirmed ||
+        submissionRetryTimer !== null || navigator.onLine === false) return false;
+    const delay = Math.round(Math.min(30000, 3000 * 2 ** automaticRetryCount) * (1 + 2 * Math.random()));
+    automaticRetryCount++;
+    submissionRetryTimer = window.setTimeout(() => {
+        submissionRetryTimer = null;
+        if (finalResultPacket === packet && !submissionConfirmed)
+            submitResultPacket(packet);
+    }, delay);
+    return true;
+}
+
 function showSubmissionConfirmed() {
+    cancelSubmissionRetry();
     document.getElementById("tryAgainButton").disabled = false;
     document.getElementById("returnStartButton").disabled = false;
     setSubmissionStatus(
         "success",
-        "Results sent",
-        "Your results have been saved to Google Sheets."
+        submissionReportingPending ? "Results received" : "Results sent",
+        submissionReportingPending
+            ? "Your results have been safely received. Teacher reports will update shortly."
+            : "Your results have been saved to Google Sheets."
     );
 }
 
 async function submitResultPacket(packet) {
-    if (submissionInProgress || submissionConfirmed || !packet) return;
+    if (mixedPreview || packet?.schemaVersion==="2.0" || submissionInProgress || submissionConfirmed || !packet) return;
 
+    cancelSubmissionRetry();
     submissionInProgress = true;
     const retryButton = document.getElementById("retrySubmissionButton");
     retryButton.classList.add("hidden");
@@ -1223,14 +1849,24 @@ async function submitResultPacket(packet) {
     );
 
     try {
+        if (!RESULTS_ENDPOINT || !/^https:\/\/script\.google\.com\//.test(RESULTS_ENDPOINT) || !validStagingIdentity(packet.student)) {
+            throw new Error("Staging receiver not configured or identity invalid");
+        }
         const readiness = await fetch(RESULTS_ENDPOINT + "?sb3k=protocol", {
             cache: "no-store",
             signal: AbortSignal.timeout(10000)
         });
-        if (!readiness.ok || (await readiness.json()).submissionProtocol !== 1) {
+        const health = await readiness.json();
+        const protocol = health.submissionProtocol;
+        if (!readiness.ok || protocol !== 2 || !health.queueReady || health.environment !== "staging" || health.identityProtocol !== IDENTITY_PROTOCOL) {
             throw new Error("Acknowledged submissions are unavailable");
         }
 
+        if (packet.responses.some(r=>r.questionType==="short_answer") && health.shortAnswerProtocol !== 1) {
+            throw new Error("Receiver does not yet support short answers");
+        }
+        if (packet.responses.some(r=>r.questionType==="number") && health.numericAnswerProtocol !== 1) throw new Error("Receiver does not yet support numerical answers");
+        if (packet.activity.timerMode && health.timedAnswerProtocol !== 1) throw new Error("Receiver does not yet support timed responses");
         const response = await fetch(RESULTS_ENDPOINT, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -1240,29 +1876,30 @@ async function submitResultPacket(packet) {
         if (!response.ok) throw new Error("Submission response failed");
 
         const receipt = await response.json();
-        if (receipt.saved !== true || receipt.sessionId !== packet.session.id) {
+        if (receipt.saved !== true || receipt.sessionId !== packet.session.id ||
+            (protocol === 2 && receipt.queueAccepted !== true)) {
             throw new Error("Submission was not acknowledged");
         }
 
+        submissionReportingPending = receipt.reportingPending === true;
         submissionConfirmed = true;
         saveSession();
         showSubmissionConfirmed();
     } catch {
-        setSubmissionStatus(
-            "error",
-            "Results not yet confirmed",
-            saved === "browser"
+        const retryScheduled = scheduleSubmissionRetry(packet);
+        const recovery = saved === "browser"
                 ? "Results are saved in this browser. Retry now, or reopen this activity and enter the same student details."
                 : saved
                 ? "Your results are saved in this tab. Try sending again before closing it."
-                : "Keep this page open and try sending again. Browser storage is unavailable."
-        );
+                : "Keep this page open and try sending again. Browser storage is unavailable.";
+        setSubmissionStatus("error", "Results not yet confirmed", recovery +
+            (retryScheduled ? " Automatic retry scheduled; keep this page open." : ""));
         retryButton.classList.remove("hidden");
     } finally {
         submissionInProgress = false;
         if (retryAfterReconnect) {
             retryAfterReconnect = false;
-            if (!submissionConfirmed) submitResultPacket(packet);
+            if (!submissionConfirmed) scheduleSubmissionRetry(packet);
         }
     }
 }
@@ -1328,12 +1965,14 @@ function buildResultPacket({
 }) {
     return {
         schemaVersion:
-            "1.1",
+            mixedPreview ? "2.0" : "1.1",
+        ...(mixedPreview?{selection:cloneData(mixedSnapshot.selection)}:{}),
 
         platformVersion:
             PLATFORM_VERSION,
 
         session: {
+            ...(mixedPreview?{kind:"mixed-bank-practice"}:{}),
             id:
                 sessionId,
 
@@ -1367,7 +2006,8 @@ function buildResultPacket({
                 activity.version,
 
             mode:
-                activity.mode
+                activity.mode,
+            ...(timerLimit()?{timerMode:timerMode()}: {})
         },
 
         student: {
@@ -1384,7 +2024,7 @@ function buildResultPacket({
                 student.identificationMethod
         },
 
-        revision: supportsDifficulty() ? {
+        revision: !mixedPreview && supportsDifficulty() ? {
             difficulty: revisionDifficulty,
             length: revisionLength,
             questionsShown: activityQuestions.length
@@ -1849,6 +2489,7 @@ function getPerformanceMessage(
 
 function tryAgain() {
     if (!submissionConfirmed) return;
+    if(mixedPreview){returnToStart();return;}
     resetQuizState();
     createNewSession();
     prepareActivityQuestions();
@@ -1881,6 +2522,7 @@ function returnToStart() {
         // Storage can be disabled by the browser.
     }
     resetQuizState();
+    if(mixedPreview){activity=emptyMixedPreviewActivity();mixedSnapshot=null;}
 
     sessionId = "";
     sessionStartedAt = "";
@@ -1888,6 +2530,9 @@ function returnToStart() {
     finalResultPacket = null;
     submissionInProgress = false;
 
+    rememberRevision = false;
+    revisionPlanKind = "";
+    document.getElementById("rememberRevision").checked = false;
     student.studentId = "";
     student.name = "";
     student.className = "";
@@ -1898,12 +2543,8 @@ function returnToStart() {
     ).value = "";
 
     document.getElementById(
-        "studentName"
-    ).value = "";
-
-    document.getElementById(
         "studentClass"
-    ).value = "";
+    ).value = mixedPreview?"TEST":"";
 
     document.getElementById(
         "entryError"
@@ -1926,6 +2567,7 @@ function returnToStart() {
             "studentEntry"
         )
         .classList.remove("hidden");
+    updateRevisionControls();
 }
 
 /* ===== UTILITIES ===== */
@@ -1944,3 +2586,7 @@ function escapeHtml(value) {
 
     return element.innerHTML;
 }
+
+
+// Start only after all player helpers and state have been initialised.
+loadActivity();

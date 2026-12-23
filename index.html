@@ -1,7 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
-<!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
     <meta charset="UTF-8">
 
@@ -22,6 +20,19 @@
         rel="stylesheet"
         href="style.css"
     >
+<style>
+    .question-timer{font-size:1.1rem;font-weight:700;text-align:right;color:#126253;margin:0.5rem 0}
+    .question-timer[data-urgent="true"]{color:#a52525}
+    .question-timer.hidden{display:none}
+    .answer-review{margin-top:1.25rem;text-align:left}
+    .answer-review summary{cursor:pointer;font-weight:700}
+    .answer-review li{margin:0.85rem 0;overflow-wrap:anywhere}
+    .answer-review li p{margin:0.3rem 0}
+    .answer-review.hidden,.result-item.hidden{display:none}
+    .preview-notice{padding:.8rem 1rem;border-left:4px solid #126253;background:#eaf6f2;color:#174b40;border-radius:5px;margin:1rem 0}
+    #mixedPreviewOptions.hidden,#mixedPreviewSummary.hidden{display:none}
+    #mixedAllocation{list-style:none;padding:0} #mixedAllocation li{display:flex;justify-content:space-between;gap:.8rem;padding:.5rem 0;border-bottom:1px solid #dce5e4}
+    </style>
 </head>
 
 <body>
@@ -66,55 +77,71 @@
         </form>
 
         <div class="identification-option">
-            <label for="studentId">
-                Student ID
-                <span id="studentIdOptional" class="optional-label">(optional)</span>
-            </label>
-
-            <input
-                id="studentId"
-                type="text"
-                placeholder="Enter your Student ID"
-                autocomplete="off"
-            >
+            <label for="studentId">Five-digit ZipGrade Student ID</label>
+            <input id="studentId" type="text" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" required autocomplete="off" placeholder="00000">
         </div>
-
-        <div id="alternativeIdentification">
-            <div class="or-divider">
-                <span>OR</span>
-            </div>
-
-            <div class="identification-option">
-                <label for="studentName">
-                    Student name
-                </label>
-
-                <input
-                    id="studentName"
-                    type="text"
-                    placeholder="Enter your name"
-                    autocomplete="name"
-                >
-
-                <label for="studentClass">
-                    Class
-                </label>
-
-                <input
-                    id="studentClass"
-                    type="text"
-                    placeholder="Enter your class"
-                    autocomplete="off"
-                >
-            </div>
-
+        <div class="identification-option">
+            <label for="studentClass">Class code</label>
+            <input id="studentClass" type="text" maxlength="40" required autocomplete="off" placeholder="TEST">
         </div>
-
-        <p id="entryHelp" class="entry-help">
-            Enter your Student ID, or enter both your name and class. Use the same details to resume saved work in this browser.
-        </p>
-
+        <p id="entryHelp" class="entry-help">Enter your five-digit code and class. Staging accepts only fictional TEST codes 00000–00099.</p>
+        <div id="mixedPreviewOptions" class="identification-option hidden">
+            <p class="preview-notice">Fictional class preview · 12/05/2027. Use code 00000–00099 and class TEST. Results stay in this tab; nothing is sent to Google Sheets.</p>
+            <label for="mixedScope">What would you like to revise?</label>
+            <select id="mixedScope">
+                <option value="continuous">Continuous retrieval — mix current and older learning</option>
+                <option value="week">This week</option>
+                <option value="fortnight">This fortnight</option>
+                <option value="term">This term</option>
+                <option value="year">This year</option>
+                <option value="all">All released learning</option>
+            </select>
+            <label for="mixedDifficulty">Difficulty</label>
+            <select id="mixedDifficulty">
+                <option value="any">Any difficulty</option>
+                <option value="easy">Easy</option>
+                <option value="standard">Standard</option>
+                <option value="hard">Hard</option>
+            </select>
+            <label for="mixedCount">Questions</label>
+            <select id="mixedCount"><option value="10">10 questions</option><option value="20" selected>20 questions</option></select>
+            <p id="mixedScopeHelp" class="entry-help">Practise released Cells, Forces and Observing the Universe. The held classification subsection is excluded. No personal history is used in this preview.</p>
+            <a href="index.html">Return to single-bank activities</a>
+        </div>
         <div id="revisionOptions" class="identification-option hidden">
+            <div id="studentRevisionMenu" class="hidden">
+                <label for="revisionMode">How would you like to revise?</label>
+                <select id="revisionMode">
+                    <option value="custom">Custom revision</option>
+                    <option value="recommended">Recommended practice</option>
+                    <option value="spaced">Spaced revision</option>
+                    <option value="quick">Quick revision (10 questions)</option>
+                    <option value="focus">Topic focus</option>
+                    <option value="mixed">Mixed topics</option>
+                    <option value="progressive">Progressive challenge</option>
+                    <option value="timed">Timed challenge</option>
+                </select>
+                <div id="revisionTopicOptions" class="hidden">
+                    <label for="revisionTopic">Choose a topic</label>
+                    <select id="revisionTopic"></select>
+                </div>
+                <div id="revisionTimerOptions" class="hidden">
+                    <label for="revisionTimer">Time per question</label>
+                    <select id="revisionTimer">
+                        <option value="normal">Normal — 30 seconds</option>
+                        <option value="turbo">Turbo — 15 seconds</option>
+                        <option value="insane">Insane — 5 seconds</option>
+                    </select>
+                </div>
+                <p id="revisionModeHelp" class="entry-help"></p>
+                <div id="rememberRevisionOptions">
+                    <label for="rememberRevision" style="display:flex;align-items:center;gap:0.5rem">
+                        <input type="checkbox" id="rememberRevision" style="width:auto;margin:0">
+                        Remember this attempt for future revision
+                    </label>
+                    <p class="entry-help">Topic progress is stored on this browser only and used for up to 30 days. Leave unchecked on shared devices.</p>
+                </div>
+            </div>
             <label for="revisionDifficulty">Revision difficulty</label>
             <select id="revisionDifficulty">
                 <option value="easy">Easy</option>
@@ -130,6 +157,7 @@
             </select>
         </div>
 
+        <p id="timerInstructions" class="entry-help"></p>
         <button id="startButton">
             Start Activity
         </button>
@@ -159,10 +187,17 @@
             </div>
         </div>
 
+        <p id="revisionPlanStatus" class="entry-help hidden"></p>
+        <div id="questionTimer" class="question-timer hidden" role="timer" aria-live="off"></div>
         <h2 id="questionText"></h2>
         <figure id="questionStimulus"></figure>
 
         <div id="answerArea"></div>
+        <details id="previousAnswersSection" class="answer-review hidden">
+            <summary>Previous answers (read-only)</summary>
+            <p>Previously submitted answers cannot be changed. Any active timer continues.</p>
+            <ol id="previousAnswersList"></ol>
+        </details>
     </section>
 
     <section
@@ -177,6 +212,7 @@
         </p>
 
         <h2>Activity Complete</h2>
+        <p id="timerSummary" class="hidden"></p>
 
         <p
             id="resultsGreeting"
@@ -210,7 +246,7 @@
                 <strong id="resultSession"></strong>
             </div>
 
-            <div class="result-item">
+            <div id="resultScoreCard" class="result-item">
                 <span class="result-label">
                     Score
                 </span>
@@ -218,7 +254,7 @@
                 <strong id="resultScore"></strong>
             </div>
 
-            <div class="result-item">
+            <div id="resultPercentageCard" class="result-item">
                 <span class="result-label">
                     Percentage
                 </span>
@@ -226,7 +262,7 @@
                 <strong id="resultPercentage"></strong>
             </div>
 
-            <div class="result-item">
+            <div id="resultPerformanceCard" class="result-item">
                 <span class="result-label">
                     Performance
                 </span>
@@ -236,7 +272,12 @@
 
         </div>
 
-        <section class="curriculum-results-section">
+        <section id="mixedPreviewSummary" class="curriculum-results-section hidden">
+            <h3>Retrieval breakdown</h3>
+            <p id="mixedSummaryContext" class="entry-help"></p>
+            <ul id="mixedAllocation"></ul>
+        </section>
+        <section id="curriculumResultsSection" class="curriculum-results-section">
             <h3>Curriculum Breakdown</h3>
 
             <p class="curriculum-introduction">
@@ -257,7 +298,13 @@
 
 
 
+        <details id="resultReviewSection" class="answer-review hidden">
+            <summary>Review your submitted answers</summary>
+            <ol id="resultReviewList"></ol>
+        </details>
         <div class="results-actions">
+            <button id="clearRevisionHistory" type="button" class="secondary-button hidden">Clear remembered revision on this browser</button>
+            <p id="revisionHistoryStatus" class="entry-help" role="status"></p>
             <button id="tryAgainButton">
                 Try Again
             </button>
@@ -282,7 +329,7 @@
 
     <div class="footer-text">
         <strong>
-            StudyBuddy 3000 Prototype v0.3.1
+            StudyBuddy 3000 Prototype v0.5.8
         </strong>
 
         <span>
@@ -291,7 +338,11 @@
     </div>
 </footer>
 
-<script src="script.js?v=0.4.8"></script>
+<script src="staging-config.js?v=0.5.8"></script>
+<script src="teacher/scheduler/scheduler.js?v=1"></script>
+<script src="teacher/scheduler/retrieval.js?v=1"></script>
+<script src="teacher/scheduler/student-preview.js?v=1"></script>
+<script src="script.js?v=0.5.8"></script>
 
 </body>
 </html>

@@ -1,0 +1,44 @@
+# Synthetic multi-workbook Apps Script provider — v0.1
+
+**23/12/2026 — source and offline tests only.** Do not install in the existing SB3K receiver or private reporting project. No real records, sharing changes or deployment are authorised.
+
+## Workbook layout
+
+One restricted index workbook and six restricted annual workbooks. The school owner must create these separately in the approved environment before an authorised pilot.
+
+| Workbook title (exact) | Tabs created by private provisioning |
+| --- | --- |
+| SB3K SYNTHETIC COHORT index | Config, Routes-2027 … Routes-2032 |
+| SB3K SYNTHETIC COHORT 2027 … 2032 (six separate files) | Raw-SYNTH-YYYY-H1, Raw-SYNTH-YYYY-H2, Versions, Profiles |
+
+The index keeps approved synthetic roster and partition plan, per-year route tables, a checksummed pointer map for all six years and the commit/invalidation journal. Raw events and immutable versioned annual/closing profiles live in the corresponding annual file. Each storage key is unique within its table. JSON records have literal text prefixes and reversible chunks; leading zeroes and Unicode are preserved. The current transport uses 34 columns, at most 32 chunks of 20,000 UTF-16 code units, and a 20,000-record limit per tab. These are prototype safety bounds, **not** measured Google Sheets quotas. Higher-frequency practice (e.g. five sessions/week) needs further route/raw sharding and an approved capacity strategy.
+
+## Recovery contract
+
+One Apps Script project and script lock must own every write (including recovery), and every dashboard read takes that same lock. Never directly edit or share the data tabs with students. No cross-project writer or manual edits are supported. The lock does not create a transaction across workbooks.
+
+1. Reserve a central PENDING route with its normalized fictional envelope and digest. No success is acknowledged.
+2. Write the immutable raw event in its reserved annual partition and read it back.
+3. Write and verify DONE at the original route; clear its pending payload. A retry checks the original route regardless of supplied partition, and rejects changed facts.
+4. Reconcile PENDING routes before sealing. Recovery can finish the raw write from the persisted envelope without the original caller. Existing raw/route conflicts block publication.
+5. Each prepared job uses the source manifest, roster and prior closing pointer. Write immutable per-learner annual/closing records, then version metadata; validate the entire version before publication. A retry checks and fills missing records rather than overwriting. COMMITTED publishes the new pointer in a single central state-row write after revalidating the source. Reopening atomically invalidates all downstream pointers in that same index row, leaving old versions intact.
+6. Private dashboard reads only the selected learner's summary keys (up to six annual and one closing record), version metadata and index/config. It does not scan raw response or route tables. Missing summaries fail closed. Checksums detect accidental corruption, not malicious administrators.
+
+The provider assumes individual range writes are recoverable or detectably malformed; the offline tests model pre/post-write interruptions, not actual Sheets service guarantees. If initial provisioning is interrupted after config but before state, or if a row is damaged, stop for explicit admin recovery; never silently recreate a state index. Journal growth, scan sizes and record width are hard bounded; no silent truncation.
+
+## Separate synthetic project configuration (not yet deployed)
+
+Build generated source and dashboard with `node teacher/cohort/sheets/build.cjs` from repo root. Copy **Code.gs**, **CohortRuntime.gs**, **SheetsIO.gs**, **Dashboard.html**, and **appsscript.json** into a separate Apps Script project. Keep the web app owner-only, execute as accessing user, and restrict the project and all seven workbooks to the approved owner. This project requires spreadsheet write scope for private editor provisioning and seed/recovery, and email scope for the owner gate; do not broaden access.
+
+Set script properties server-side:
+- `SB3K_COHORT_ENVIRONMENT` = `synthetic`
+- `SB3K_COHORT_OWNER` = approved owner email
+- `SB3K_COHORT_BOOKS` = JSON object with keys `index`, `2027`, `2028`, `2029`, `2030`, `2031`, `2032`, each a **distinct** workbook ID with its exact title above.
+
+With approval, run `provisionSyntheticCohort_` from the editor, then `seedYear7_` … `seedYear12_` in order (one year per execution); they use only the fixed 12 fictional learners. Run the same year again to verify idempotence. Admin routines have trailing underscores and are not callable via the HTML service bridge. The web entry exposes only catalogue and profile reads; it checks the configured active and effective owner on every call. Query code 90000–90011, do not enter real student codes. The existing receiver remains unmodified. Do not deploy before network and approval gates.
+
+## Verified offline evidence
+
+The Node provider and generated Apps Script runtime were exercised in a simulated seven-workbook environment using actual transport row operations. Tests check both sides of interruption at route reservation, raw insertion and completion, recovery without client retry, incomplete profiles and lost commit acknowledgement, stale source, missing raw/summary records, class/permission restrictions, all six year files, Unicode and literal strings, and blocked unauthorised access. The trusted mixed report adapter imports verified fictional source rows into the new provider in a Node test. The Apps Script demo still uses fixture seeding; live receiver-to-workbook transfer and its reconciliation scheduling are not connected.
+
+**15 new provider tests + 17 existing cohort/dashboard tests passed (32/32 targeted).** Earlier 313-test full-suite result is the previous commit; full suite was not re-run in this checkout. Actual Google authorisation, write read-back semantics, Apps Script quotas/timeouts, school-managed device behaviour, controlled concurrency/load, retention and multi-teacher authorisation remain unverified. No real workbook, permission or production settings changed.

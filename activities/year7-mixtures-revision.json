@@ -4,7 +4,7 @@
   "subject": "Science",
   "yearLevel": "Year 7",
   "topic": "Solutions and mixtures",
-  "version": "1.0",
+  "version": "1.3",
   "mode": "practice",
   "settings": {
     "shuffleQuestions": true,
@@ -22,15 +22,16 @@
   "studentFields": {
     "studentId": {
       "enabled": true,
-      "required": false
+      "required": true
     },
     "name": {
-      "enabled": true,
-      "requiredWithoutStudentId": true
+      "enabled": false,
+      "requiredWithoutStudentId": false
     },
     "class": {
       "enabled": true,
-      "requiredWithoutStudentId": true
+      "required": true,
+      "requiredWithoutStudentId": false
     }
   },
   "questions": [
@@ -42,14 +43,18 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
-      "question": "Which method can separate insoluble sand from water?",
+      "question": "Which method uses filter paper to remove fine insoluble sand from water?",
       "options": [
+        "Magnetic separation",
+        "Paper chromatography",
         "Filtration",
-        "Evaporation",
-        "Sieving",
-        "Paper chromatography"
+        "Evaporation"
       ],
       "answer": "Filtration",
       "marks": 1,
@@ -63,14 +68,18 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
-      "question": "Which method can recover salt from a salt solution without collecting the water?",
+      "question": "Which method is simplest for recovering dry salt from a solution when the water does not need to be collected?",
       "options": [
+        "Decanting",
+        "Sieving",
         "Evaporation",
-        "Distillation",
-        "Magnetic separation",
-        "Decanting"
+        "Magnetic separation"
       ],
       "answer": "Evaporation",
       "marks": 1,
@@ -84,14 +93,18 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "Which method can collect water from salt water?",
       "options": [
-        "Distillation",
-        "Sieving",
         "Paper chromatography",
-        "Separating funnel"
+        "Separating funnel",
+        "Sieving",
+        "Distillation"
       ],
       "answer": "Distillation",
       "marks": 1,
@@ -105,14 +118,18 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "Which method can separate gravel from fine sand?",
       "options": [
-        "Sieving",
-        "Magnetic separation",
         "Decanting",
-        "Filtration"
+        "Magnetic separation",
+        "Filtration",
+        "Sieving"
       ],
       "answer": "Sieving",
       "marks": 1,
@@ -126,14 +143,18 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "Which method can remove iron filings from dry sand?",
       "options": [
+        "Evaporation",
         "Magnetic separation",
-        "Paper chromatography",
         "Separating funnel",
-        "Evaporation"
+        "Paper chromatography"
       ],
       "answer": "Magnetic separation",
       "marks": 1,
@@ -147,13 +168,17 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "Which method can separate soluble dyes in ink?",
       "options": [
         "Paper chromatography",
-        "Decanting",
         "Filtration",
+        "Decanting",
         "Distillation"
       ],
       "answer": "Paper chromatography",
@@ -168,14 +193,18 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "Which method can pour clear water away from settled mud?",
       "options": [
-        "Decanting",
         "Separating funnel",
-        "Evaporation",
-        "Sieving"
+        "Decanting",
+        "Sieving",
+        "Evaporation"
       ],
       "answer": "Decanting",
       "marks": 1,
@@ -189,14 +218,18 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "Which method can separate layers of oil and water?",
       "options": [
         "Separating funnel",
         "Filtration",
-        "Distillation",
-        "Magnetic separation"
+        "Magnetic separation",
+        "Distillation"
       ],
       "answer": "Separating funnel",
       "marks": 1,
@@ -210,14 +243,18 @@
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A student dissolves 5 g of salt in water. Which substance is the solute?",
       "options": [
+        "the whole solution",
         "salt",
-        "water",
         "the container",
-        "the whole solution"
+        "water"
       ],
       "answer": "salt",
       "marks": 1,
@@ -231,14 +268,18 @@
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A student dissolves 6 g of sugar in water. Which substance is the solute?",
       "options": [
-        "sugar",
-        "water",
         "the container",
-        "the whole solution"
+        "sugar",
+        "the whole solution",
+        "water"
       ],
       "answer": "sugar",
       "marks": 1,
@@ -252,14 +293,18 @@
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A student dissolves 7 g of salt in water. Which substance is the solute?",
       "options": [
+        "the whole solution",
         "salt",
-        "water",
         "the container",
-        "the whole solution"
+        "water"
       ],
       "answer": "salt",
       "marks": 1,
@@ -273,13 +318,17 @@
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A student dissolves 8 g of sugar in water. Which substance is the solute?",
       "options": [
-        "sugar",
-        "water",
         "the container",
+        "water",
+        "sugar",
         "the whole solution"
       ],
       "answer": "sugar",
@@ -287,172 +336,204 @@
       "feedback": "The solute is the substance that dissolves."
     },
     {
-      "id": "q13",
+      "id": "q141",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "A student dissolves 9 g of salt in water. Which substance is the solute?",
+      "question": "A student makes lemonade by completely dissolving sugar in water. Which substance acts as the solvent?",
       "options": [
-        "salt",
-        "water",
-        "the container",
-        "the whole solution"
+        "Sugar",
+        "Water",
+        "Undissolved pulp",
+        "Lemonade"
       ],
-      "answer": "salt",
+      "answer": "Water",
       "marks": 1,
-      "feedback": "The solute is the substance that dissolves."
+      "feedback": "The solvent is the substance in which the solute dissolves."
     },
     {
-      "id": "q14",
+      "id": "q142",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "A student dissolves 10 g of sugar in water. Which substance is the solute?",
+      "question": "Which term describes the mixture formed when a solute dissolves uniformly in a solvent?",
       "options": [
-        "sugar",
-        "water",
-        "the container",
-        "the whole solution"
+        "Suspension",
+        "Pure substance",
+        "Solution",
+        "Residue"
       ],
-      "answer": "sugar",
+      "answer": "Solution",
       "marks": 1,
-      "feedback": "The solute is the substance that dissolves."
+      "feedback": "A solution is a homogeneous mixture of solvent and dissolved solute."
     },
     {
-      "id": "q15",
+      "id": "q143",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "A student dissolves 11 g of salt in water. Which substance is the solute?",
+      "question": "A cup of tea looks clear even after sugar is dissolved. How can the sugar still be present?",
       "options": [
-        "salt",
-        "water",
-        "the container",
-        "the whole solution"
+        "Sugar particles are dispersed throughout the water",
+        "Sugar has evaporated into the air",
+        "Sugar has settled as a layer below the tea",
+        "Sugar has changed into water particles"
       ],
-      "answer": "salt",
+      "answer": "Sugar particles are dispersed throughout the water",
       "marks": 1,
-      "feedback": "The solute is the substance that dissolves."
+      "feedback": "Dissolving disperses solute particles through the solvent; it does not remove them."
     },
     {
-      "id": "q16",
+      "id": "q144",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "A student dissolves 12 g of sugar in water. Which substance is the solute?",
+      "question": "Which liquid contains a mixture rather than a single pure substance?",
       "options": [
-        "sugar",
-        "water",
-        "the container",
-        "the whole solution"
+        "Seawater",
+        "Pure ethanol",
+        "Pure distilled water",
+        "Pure liquid oxygen"
       ],
-      "answer": "sugar",
+      "answer": "Seawater",
       "marks": 1,
-      "feedback": "The solute is the substance that dissolves."
+      "feedback": "Seawater contains water and a variety of dissolved substances."
     },
     {
-      "id": "q17",
+      "id": "q145",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "A student dissolves 13 g of salt in water. Which substance is the solute?",
+      "question": "A student adds blue food colouring to water and stirs until the colour is uniform. Which description is best?",
       "options": [
-        "salt",
-        "water",
-        "the container",
-        "the whole solution"
+        "The water has become a new pure substance",
+        "The colouring has dispersed through the water",
+        "The water has been removed from the mixture",
+        "The colouring has separated into a solid layer"
       ],
-      "answer": "salt",
+      "answer": "The colouring has dispersed through the water",
       "marks": 1,
-      "feedback": "The solute is the substance that dissolves."
+      "feedback": "An evenly distributed colour provides observable evidence that the colouring has dispersed through the liquid."
     },
     {
-      "id": "q18",
+      "id": "q146",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "A student dissolves 14 g of sugar in water. Which substance is the solute?",
+      "question": "Which term describes a solid that can dissolve in a particular solvent?",
       "options": [
-        "sugar",
-        "water",
-        "the container",
-        "the whole solution"
+        "Soluble",
+        "Saturated",
+        "Insoluble",
+        "Suspended"
       ],
-      "answer": "sugar",
+      "answer": "Soluble",
       "marks": 1,
-      "feedback": "The solute is the substance that dissolves."
+      "feedback": "Solubility depends on the substance and the solvent."
     },
     {
-      "id": "q19",
+      "id": "q147",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "A student dissolves 15 g of salt in water. Which substance is the solute?",
+      "question": "A closed bottle of soft drink contains dissolved carbon dioxide. What state is carbon dioxide in before it dissolves?",
       "options": [
-        "salt",
-        "water",
-        "the container",
-        "the whole solution"
+        "Gas",
+        "Liquid",
+        "Solid",
+        "Plasma"
       ],
-      "answer": "salt",
+      "answer": "Gas",
       "marks": 1,
-      "feedback": "The solute is the substance that dissolves."
+      "feedback": "Gases as well as solids and liquids can dissolve in a solvent."
     },
     {
-      "id": "q20",
+      "id": "q148",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "A student dissolves 16 g of sugar in water. Which substance is the solute?",
+      "question": "Two beakers contain clear colourless liquids. One is pure water and the other is a salt solution. Which statement is correct?",
       "options": [
-        "sugar",
-        "water",
-        "the container",
-        "the whole solution"
+        "A salt solution always looks cloudy",
+        "The clear liquids must contain identical amounts of salt",
+        "Appearance alone cannot reliably distinguish them",
+        "Both must be pure because they look clear"
       ],
-      "answer": "sugar",
+      "answer": "Appearance alone cannot reliably distinguish them",
       "marks": 1,
-      "feedback": "The solute is the substance that dissolves."
+      "feedback": "Dissolved particles can be too small to see, so appearance alone does not establish purity."
     },
     {
       "id": "q21",
@@ -462,13 +543,17 @@
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A student dissolves 17 g of salt in water. Which substance is the solute?",
       "options": [
+        "the container",
         "salt",
         "water",
-        "the container",
         "the whole solution"
       ],
       "answer": "salt",
@@ -483,13 +568,17 @@
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A student dissolves 18 g of sugar in water. Which substance is the solute?",
       "options": [
-        "sugar",
         "water",
         "the container",
+        "sugar",
         "the whole solution"
       ],
       "answer": "sugar",
@@ -504,13 +593,17 @@
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A student dissolves 19 g of salt in water. Which substance is the solute?",
       "options": [
-        "salt",
-        "water",
         "the container",
+        "water",
+        "salt",
         "the whole solution"
       ],
       "answer": "salt",
@@ -525,14 +618,18 @@
         {
           "id": "year7-mixtures-revision-solutions",
           "name": "Solutions"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A student dissolves 20 g of sugar in water. Which substance is the solute?",
       "options": [
-        "sugar",
+        "the whole solution",
         "water",
         "the container",
-        "the whole solution"
+        "sugar"
       ],
       "answer": "sugar",
       "marks": 1,
@@ -546,13 +643,17 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 3 g of sand mixed with water. What shows that the sand has not formed a solution?",
       "options": [
-        "Solid grains remain visible",
         "The container has a fixed shape",
         "The mixture has mass",
+        "Solid grains remain visible",
         "The water takes the shape of the beaker"
       ],
       "answer": "Solid grains remain visible",
@@ -567,14 +668,18 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 4 g of sand mixed with water. What shows that the sand has not formed a solution?",
       "options": [
-        "Solid grains remain visible",
-        "The container has a fixed shape",
+        "The water takes the shape of the beaker",
         "The mixture has mass",
-        "The water takes the shape of the beaker"
+        "The container has a fixed shape",
+        "Solid grains remain visible"
       ],
       "answer": "Solid grains remain visible",
       "marks": 1,
@@ -588,14 +693,18 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 5 g of sand mixed with water. What shows that the sand has not formed a solution?",
       "options": [
         "Solid grains remain visible",
-        "The container has a fixed shape",
         "The mixture has mass",
-        "The water takes the shape of the beaker"
+        "The water takes the shape of the beaker",
+        "The container has a fixed shape"
       ],
       "answer": "Solid grains remain visible",
       "marks": 1,
@@ -609,186 +718,222 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 6 g of sand mixed with water. What shows that the sand has not formed a solution?",
       "options": [
+        "The water takes the shape of the beaker",
         "Solid grains remain visible",
         "The container has a fixed shape",
-        "The mixture has mass",
-        "The water takes the shape of the beaker"
+        "The mixture has mass"
       ],
       "answer": "Solid grains remain visible",
       "marks": 1,
       "feedback": "Undissolved grains remain a separate solid phase."
     },
     {
-      "id": "q29",
+      "id": "q149",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "A beaker holds 7 g of sand mixed with water. What shows that the sand has not formed a solution?",
+      "question": "In a sample of soil mixed with water, the particles settle after standing. What type of mixture is this before settling?",
       "options": [
-        "Solid grains remain visible",
-        "The container has a fixed shape",
-        "The mixture has mass",
-        "The water takes the shape of the beaker"
+        "A homogeneous solution",
+        "A single element",
+        "A suspension",
+        "A pure liquid"
       ],
-      "answer": "Solid grains remain visible",
+      "answer": "A suspension",
       "marks": 1,
-      "feedback": "Undissolved grains remain a separate solid phase."
+      "feedback": "Suspended particles can settle out because they are not dissolved."
     },
     {
-      "id": "q30",
+      "id": "q150",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "A beaker holds 8 g of sand mixed with water. What shows that the sand has not formed a solution?",
+      "question": "Which pair of liquids generally forms separate layers after standing?",
       "options": [
-        "Solid grains remain visible",
-        "The container has a fixed shape",
-        "The mixture has mass",
-        "The water takes the shape of the beaker"
+        "Vegetable oil and water",
+        "Water and salt solution",
+        "Ethanol and water",
+        "Water and sugar solution"
       ],
-      "answer": "Solid grains remain visible",
+      "answer": "Vegetable oil and water",
       "marks": 1,
-      "feedback": "Undissolved grains remain a separate solid phase."
+      "feedback": "Oil and water are immiscible, whereas the other listed pairs usually mix."
     },
     {
-      "id": "q31",
+      "id": "q151",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "A beaker holds 9 g of sand mixed with water. What shows that the sand has not formed a solution?",
+      "question": "A clear salt solution is passed through ordinary filter paper. What is likely to happen to the dissolved salt?",
       "options": [
-        "Solid grains remain visible",
-        "The container has a fixed shape",
-        "The mixture has mass",
-        "The water takes the shape of the beaker"
+        "It stays on the paper as visible salt crystals",
+        "It reacts with the filter to form a gas",
+        "It settles before the water reaches the filter",
+        "It passes through with the water"
       ],
-      "answer": "Solid grains remain visible",
+      "answer": "It passes through with the water",
       "marks": 1,
-      "feedback": "Undissolved grains remain a separate solid phase."
+      "feedback": "Dissolved ions are much smaller than the filter's pores."
     },
     {
-      "id": "q32",
+      "id": "q152",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "A beaker holds 10 g of sand mixed with water. What shows that the sand has not formed a solution?",
+      "question": "A small mass of solid is added to a large volume of water at room temperature. Which observation most strongly suggests low water solubility?",
       "options": [
-        "Solid grains remain visible",
-        "The container has a fixed shape",
-        "The mixture has mass",
-        "The water takes the shape of the beaker"
+        "It forms a transparent uniform mixture",
+        "The resulting liquid tastes salty",
+        "Its crystals become smaller while completely dissolving",
+        "Most of it remains as solid even after stirring for a long time"
       ],
-      "answer": "Solid grains remain visible",
+      "answer": "Most of it remains as solid even after stirring for a long time",
       "marks": 1,
-      "feedback": "Undissolved grains remain a separate solid phase."
+      "feedback": "A substantial amount of solid remaining after mixing can indicate low solubility under those conditions."
     },
     {
-      "id": "q33",
+      "id": "q153",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "A beaker holds 11 g of sand mixed with water. What shows that the sand has not formed a solution?",
+      "question": "A student compares sugar and flour in water. Which observation best distinguishes the sugar solution from the flour suspension?",
       "options": [
-        "Solid grains remain visible",
-        "The container has a fixed shape",
-        "The mixture has mass",
-        "The water takes the shape of the beaker"
+        "Flour can scatter light or settle, while the sugar solution is uniform",
+        "Sugar solution has mass but flour suspension does not",
+        "Sugar solution separates into layers immediately",
+        "Flour only forms a mixture when water boils"
       ],
-      "answer": "Solid grains remain visible",
+      "answer": "Flour can scatter light or settle, while the sugar solution is uniform",
       "marks": 1,
-      "feedback": "Undissolved grains remain a separate solid phase."
+      "feedback": "Dissolved sugar is spread throughout the solution; flour particles can remain suspended or settle."
     },
     {
-      "id": "q34",
+      "id": "q154",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "A beaker holds 12 g of sand mixed with water. What shows that the sand has not formed a solution?",
+      "question": "Which property makes it possible to separate magnetic iron filings from sand with a magnet?",
       "options": [
-        "Solid grains remain visible",
-        "The container has a fixed shape",
-        "The mixture has mass",
-        "The water takes the shape of the beaker"
+        "A difference in solubility in water",
+        "A difference in magnetic attraction",
+        "A difference in freezing point",
+        "A difference in boiling point"
       ],
-      "answer": "Solid grains remain visible",
+      "answer": "A difference in magnetic attraction",
       "marks": 1,
-      "feedback": "Undissolved grains remain a separate solid phase."
+      "feedback": "Iron is attracted to a magnet whereas ordinary sand is not strongly attracted."
     },
     {
-      "id": "q35",
+      "id": "q155",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "A beaker holds 13 g of sand mixed with water. What shows that the sand has not formed a solution?",
+      "question": "A student shakes a jar containing oil and water. Soon two layers form again. What does this show?",
       "options": [
-        "Solid grains remain visible",
-        "The container has a fixed shape",
-        "The mixture has mass",
-        "The water takes the shape of the beaker"
+        "The water has turned into a solid",
+        "The liquids do not remain mixed uniformly",
+        "The two liquids have become one new substance",
+        "The oil has dissolved completely"
       ],
-      "answer": "Solid grains remain visible",
+      "answer": "The liquids do not remain mixed uniformly",
       "marks": 1,
-      "feedback": "Undissolved grains remain a separate solid phase."
+      "feedback": "Oil and water can temporarily disperse when shaken but separate again because they are immiscible."
     },
     {
-      "id": "q36",
+      "id": "q156",
       "type": "mcq",
       "difficulty": "easy",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "A beaker holds 14 g of sand mixed with water. What shows that the sand has not formed a solution?",
+      "question": "A sample of air contains nitrogen, oxygen and other gases. How should it be classified?",
       "options": [
-        "Solid grains remain visible",
-        "The container has a fixed shape",
-        "The mixture has mass",
-        "The water takes the shape of the beaker"
+        "A pure element",
+        "A suspension of liquid droplets only",
+        "A single compound",
+        "A mixture of gases"
       ],
-      "answer": "Solid grains remain visible",
+      "answer": "A mixture of gases",
       "marks": 1,
-      "feedback": "Undissolved grains remain a separate solid phase."
+      "feedback": "Air is a mixture of different gases that are generally distributed uniformly."
     },
     {
       "id": "q37",
@@ -798,14 +943,18 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 15 g of sand mixed with water. What shows that the sand has not formed a solution?",
       "options": [
         "Solid grains remain visible",
-        "The container has a fixed shape",
+        "The water takes the shape of the beaker",
         "The mixture has mass",
-        "The water takes the shape of the beaker"
+        "The container has a fixed shape"
       ],
       "answer": "Solid grains remain visible",
       "marks": 1,
@@ -819,14 +968,18 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 16 g of sand mixed with water. What shows that the sand has not formed a solution?",
       "options": [
-        "Solid grains remain visible",
         "The container has a fixed shape",
-        "The mixture has mass",
-        "The water takes the shape of the beaker"
+        "The water takes the shape of the beaker",
+        "Solid grains remain visible",
+        "The mixture has mass"
       ],
       "answer": "Solid grains remain visible",
       "marks": 1,
@@ -840,14 +993,18 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 17 g of sand mixed with water. What shows that the sand has not formed a solution?",
       "options": [
-        "Solid grains remain visible",
+        "The water takes the shape of the beaker",
         "The container has a fixed shape",
         "The mixture has mass",
-        "The water takes the shape of the beaker"
+        "Solid grains remain visible"
       ],
       "answer": "Solid grains remain visible",
       "marks": 1,
@@ -861,60 +1018,72 @@
         {
           "id": "year7-mixtures-revision-mixtures-and-properties",
           "name": "Mixtures and properties"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "A beaker holds 18 g of sand mixed with water. What shows that the sand has not formed a solution?",
       "options": [
+        "The water takes the shape of the beaker",
         "Solid grains remain visible",
-        "The container has a fixed shape",
         "The mixture has mass",
-        "The water takes the shape of the beaker"
+        "The container has a fixed shape"
       ],
       "answer": "Solid grains remain visible",
       "marks": 1,
       "feedback": "Undissolved grains remain a separate solid phase."
     },
     {
-      "id": "q41",
+      "id": "q171",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
-      "question": "A student wants to separate insoluble sand from water. Which method should they choose?",
+      "question": "A student uses filter paper to produce clear filtrate from muddy water. What does the clear filtrate demonstrate?",
       "options": [
-        "Filtration",
-        "Evaporation",
-        "Sieving",
-        "Paper chromatography"
+        "Every microorganism was removed",
+        "The filtrate is necessarily pure water",
+        "All dissolved salts were removed",
+        "Much of the suspended material was removed"
       ],
-      "answer": "Filtration",
+      "answer": "Much of the suspended material was removed",
       "marks": 1,
-      "feedback": "Use filtration because the filter retains solid particles larger than its pores."
+      "feedback": "Filtration removes sufficiently large suspended material but clear water may still contain dissolved substances and microorganisms."
     },
     {
-      "id": "q42",
+      "id": "q172",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
-      "question": "A student wants to recover salt from a salt solution without collecting the water. Which method should they choose?",
+      "question": "A student needs to recover solid salt from a small salt solution and does not need to collect the water. Which apparatus best suits this aim?",
       "options": [
-        "Evaporation",
-        "Distillation",
-        "Magnetic separation",
-        "Decanting"
+        "A chromatography chamber",
+        "A separating funnel",
+        "An evaporating basin",
+        "A magnet"
       ],
-      "answer": "Evaporation",
+      "answer": "An evaporating basin",
       "marks": 1,
-      "feedback": "Use evaporation because the water leaves as vapour and the salt remains."
+      "feedback": "An evaporating basin allows the solvent to leave while the dissolved salt remains; crystallisation occurs as concentration increases."
     },
     {
       "id": "q43",
@@ -924,14 +1093,18 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A student wants to collect water from salt water. Which method should they choose?",
       "options": [
-        "Distillation",
-        "Sieving",
         "Paper chromatography",
-        "Separating funnel"
+        "Separating funnel",
+        "Distillation",
+        "Sieving"
       ],
       "answer": "Distillation",
       "marks": 1,
@@ -945,14 +1118,18 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A student wants to separate gravel from fine sand. Which method should they choose?",
       "options": [
-        "Sieving",
         "Magnetic separation",
-        "Decanting",
-        "Filtration"
+        "Sieving",
+        "Filtration",
+        "Decanting"
       ],
       "answer": "Sieving",
       "marks": 1,
@@ -966,14 +1143,18 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A student wants to remove iron filings from dry sand. Which method should they choose?",
       "options": [
-        "Magnetic separation",
-        "Paper chromatography",
+        "Evaporation",
         "Separating funnel",
-        "Evaporation"
+        "Paper chromatography",
+        "Magnetic separation"
       ],
       "answer": "Magnetic separation",
       "marks": 1,
@@ -987,14 +1168,18 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A student wants to separate soluble dyes in ink. Which method should they choose?",
       "options": [
         "Paper chromatography",
-        "Decanting",
+        "Distillation",
         "Filtration",
-        "Distillation"
+        "Decanting"
       ],
       "answer": "Paper chromatography",
       "marks": 1,
@@ -1008,12 +1193,16 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A student wants to pour clear water away from settled mud. Which method should they choose?",
       "options": [
-        "Decanting",
         "Separating funnel",
+        "Decanting",
         "Evaporation",
         "Sieving"
       ],
@@ -1029,14 +1218,18 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A student wants to separate layers of oil and water. Which method should they choose?",
       "options": [
-        "Separating funnel",
-        "Filtration",
+        "Magnetic separation",
         "Distillation",
-        "Magnetic separation"
+        "Separating funnel",
+        "Filtration"
       ],
       "answer": "Separating funnel",
       "marks": 1,
@@ -1050,13 +1243,17 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 5 g of salt dissolved in 100 mL of water. Cup B has 5 g dissolved in 200 mL. Which is more concentrated?",
       "options": [
-        "Cup A",
         "Cup B",
         "Both are equally concentrated",
+        "Cup A",
         "There is no solute in either cup"
       ],
       "answer": "Cup A",
@@ -1071,14 +1268,18 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 6 g of sugar dissolved in 100 mL of water. Cup B has 6 g dissolved in 200 mL. Which is more concentrated?",
       "options": [
-        "Cup A",
-        "Cup B",
+        "There is no solute in either cup",
         "Both are equally concentrated",
-        "There is no solute in either cup"
+        "Cup B",
+        "Cup A"
       ],
       "answer": "Cup A",
       "marks": 1,
@@ -1092,14 +1293,18 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 7 g of salt dissolved in 100 mL of water. Cup B has 7 g dissolved in 200 mL. Which is more concentrated?",
       "options": [
-        "Cup A",
-        "Cup B",
+        "There is no solute in either cup",
         "Both are equally concentrated",
-        "There is no solute in either cup"
+        "Cup B",
+        "Cup A"
       ],
       "answer": "Cup A",
       "marks": 1,
@@ -1113,186 +1318,222 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 8 g of sugar dissolved in 100 mL of water. Cup B has 8 g dissolved in 200 mL. Which is more concentrated?",
       "options": [
-        "Cup A",
-        "Cup B",
+        "There is no solute in either cup",
         "Both are equally concentrated",
-        "There is no solute in either cup"
+        "Cup B",
+        "Cup A"
       ],
       "answer": "Cup A",
       "marks": 1,
       "feedback": "The same mass of solute in less water makes the more concentrated solution."
     },
     {
-      "id": "q53",
+      "id": "q157",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "Cup A has 9 g of salt dissolved in 100 mL of water. Cup B has 9 g dissolved in 200 mL. Which is more concentrated?",
+      "question": "Two cups each contain 100 mL of solution. Cup A contains 4 g of dissolved sugar and Cup B contains 9 g. Which is more concentrated?",
       "options": [
-        "Cup A",
         "Cup B",
         "Both are equally concentrated",
-        "There is no solute in either cup"
+        "The concentration cannot be determined from the given data",
+        "Cup A"
       ],
-      "answer": "Cup A",
+      "answer": "Cup B",
       "marks": 1,
-      "feedback": "The same mass of solute in less water makes the more concentrated solution."
+      "feedback": "At equal solution volume, the cup with more dissolved solute has the higher mass concentration."
     },
     {
-      "id": "q54",
+      "id": "q158",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "Cup A has 10 g of sugar dissolved in 100 mL of water. Cup B has 10 g dissolved in 200 mL. Which is more concentrated?",
+      "question": "A student adds water to a concentrated cordial without spilling any. How does the concentration change?",
       "options": [
-        "Cup A",
-        "Cup B",
-        "Both are equally concentrated",
-        "There is no solute in either cup"
+        "It becomes zero because water removes the solute",
+        "It stays the same because no solute is lost",
+        "It decreases because the same solute is spread through more solution",
+        "It increases because the cup contains more liquid"
       ],
-      "answer": "Cup A",
+      "answer": "It decreases because the same solute is spread through more solution",
       "marks": 1,
-      "feedback": "The same mass of solute in less water makes the more concentrated solution."
+      "feedback": "Dilution increases the solvent amount while the dissolved solute amount stays unchanged."
     },
     {
-      "id": "q55",
+      "id": "q159",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "Cup A has 11 g of salt dissolved in 100 mL of water. Cup B has 11 g dissolved in 200 mL. Which is more concentrated?",
+      "question": "Which preparation produces 10 g of solute per 100 mL of solution?",
       "options": [
-        "Cup A",
-        "Cup B",
-        "Both are equally concentrated",
-        "There is no solute in either cup"
+        "Dissolve 10 g of solute and make the final volume up to 200 mL",
+        "Dissolve 5 g of solute and make the final volume up to 100 mL",
+        "Add 100 g of solute to 10 mL of water",
+        "Dissolve 10 g of solute and make the final volume up to 100 mL"
       ],
-      "answer": "Cup A",
+      "answer": "Dissolve 10 g of solute and make the final volume up to 100 mL",
       "marks": 1,
-      "feedback": "The same mass of solute in less water makes the more concentrated solution."
+      "feedback": "Mass concentration is based on dissolved solute per final volume of solution."
     },
     {
-      "id": "q56",
+      "id": "q160",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "Cup A has 12 g of sugar dissolved in 100 mL of water. Cup B has 12 g dissolved in 200 mL. Which is more concentrated?",
+      "question": "A student stirs two identical sugar solutions containing equal sugar and equal water. One is stirred rapidly and the other slowly. What is most likely to differ?",
       "options": [
-        "Cup A",
-        "Cup B",
-        "Both are equally concentrated",
-        "There is no solute in either cup"
+        "The time needed for the sugar to dissolve",
+        "The total mass of each sealed mixture",
+        "The mass of sugar that the water can hold at equilibrium",
+        "The identity of the solvent"
       ],
-      "answer": "Cup A",
+      "answer": "The time needed for the sugar to dissolve",
       "marks": 1,
-      "feedback": "The same mass of solute in less water makes the more concentrated solution."
+      "feedback": "Stirring changes the rate of dissolving, not equilibrium solubility at the same temperature."
     },
     {
-      "id": "q57",
+      "id": "q161",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "Cup A has 13 g of salt dissolved in 100 mL of water. Cup B has 13 g dissolved in 200 mL. Which is more concentrated?",
+      "question": "Two samples at the same temperature contain dissolved salt. Sample X has 2 g per 50 mL of solution; sample Y has 5 g per 100 mL. Which is more concentrated?",
       "options": [
-        "Cup A",
-        "Cup B",
-        "Both are equally concentrated",
-        "There is no solute in either cup"
+        "Sample X",
+        "Both have 5 g per 100 mL",
+        "Sample Y",
+        "Both have 2 g per 50 mL"
       ],
-      "answer": "Cup A",
+      "answer": "Sample Y",
       "marks": 1,
-      "feedback": "The same mass of solute in less water makes the more concentrated solution."
+      "feedback": "X is 4 g per 100 mL and Y is 5 g per 100 mL."
     },
     {
-      "id": "q58",
+      "id": "q162",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "Cup A has 14 g of sugar dissolved in 100 mL of water. Cup B has 14 g dissolved in 200 mL. Which is more concentrated?",
+      "question": "A saturated sugar solution has undissolved sugar on the base. What happens if a little more sugar is added without changing temperature or water amount?",
       "options": [
-        "Cup A",
-        "Cup B",
-        "Both are equally concentrated",
-        "There is no solute in either cup"
+        "The added sugar remains solid once equilibrium is restored",
+        "The existing dissolved sugar turns entirely into water",
+        "The solution becomes unsaturated",
+        "All additional sugar must dissolve"
       ],
-      "answer": "Cup A",
+      "answer": "The added sugar remains solid once equilibrium is restored",
       "marks": 1,
-      "feedback": "The same mass of solute in less water makes the more concentrated solution."
+      "feedback": "A saturated solution cannot hold additional dissolved solute at the same conditions."
     },
     {
-      "id": "q59",
+      "id": "q163",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "Cup A has 15 g of salt dissolved in 100 mL of water. Cup B has 15 g dissolved in 200 mL. Which is more concentrated?",
+      "question": "A solution becomes concentrated as water evaporates. Which quantity remains unchanged before crystallisation, assuming no solute is lost?",
       "options": [
-        "Cup A",
-        "Cup B",
-        "Both are equally concentrated",
-        "There is no solute in either cup"
+        "Total mass of solution",
+        "Mass concentration of solution",
+        "Volume of solvent",
+        "Mass of dissolved solute"
       ],
-      "answer": "Cup A",
+      "answer": "Mass of dissolved solute",
       "marks": 1,
-      "feedback": "The same mass of solute in less water makes the more concentrated solution."
+      "feedback": "Water leaves, but the solute remains dissolved until its solubility limit is reached."
     },
     {
-      "id": "q60",
+      "id": "q164",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "Cup A has 16 g of sugar dissolved in 100 mL of water. Cup B has 16 g dissolved in 200 mL. Which is more concentrated?",
+      "question": "A teacher compares the dissolving rate of two sugars by using the same masses, water volumes, temperature and stirring. Which additional variable should be controlled?",
       "options": [
-        "Cup A",
-        "Cup B",
-        "Both are equally concentrated",
-        "There is no solute in either cup"
+        "The final measured dissolving time",
+        "The size of sugar particles",
+        "The name of the student",
+        "The colour of the beakers"
       ],
-      "answer": "Cup A",
+      "answer": "The size of sugar particles",
       "marks": 1,
-      "feedback": "The same mass of solute in less water makes the more concentrated solution."
+      "feedback": "Smaller particles generally dissolve faster because more surface area is available, so their size should be controlled."
     },
     {
       "id": "q61",
@@ -1302,14 +1543,18 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 17 g of salt dissolved in 100 mL of water. Cup B has 17 g dissolved in 200 mL. Which is more concentrated?",
       "options": [
-        "Cup A",
         "Cup B",
         "Both are equally concentrated",
-        "There is no solute in either cup"
+        "There is no solute in either cup",
+        "Cup A"
       ],
       "answer": "Cup A",
       "marks": 1,
@@ -1323,12 +1568,16 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 18 g of sugar dissolved in 100 mL of water. Cup B has 18 g dissolved in 200 mL. Which is more concentrated?",
       "options": [
-        "Cup A",
         "Cup B",
+        "Cup A",
         "Both are equally concentrated",
         "There is no solute in either cup"
       ],
@@ -1344,14 +1593,18 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 19 g of salt dissolved in 100 mL of water. Cup B has 19 g dissolved in 200 mL. Which is more concentrated?",
       "options": [
-        "Cup A",
         "Cup B",
-        "Both are equally concentrated",
-        "There is no solute in either cup"
+        "Cup A",
+        "There is no solute in either cup",
+        "Both are equally concentrated"
       ],
       "answer": "Cup A",
       "marks": 1,
@@ -1365,14 +1618,18 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "Cup A has 20 g of sugar dissolved in 100 mL of water. Cup B has 20 g dissolved in 200 mL. Which is more concentrated?",
       "options": [
-        "Cup A",
-        "Cup B",
+        "There is no solute in either cup",
         "Both are equally concentrated",
-        "There is no solute in either cup"
+        "Cup A",
+        "Cup B"
       ],
       "answer": "Cup A",
       "marks": 1,
@@ -1386,14 +1643,18 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 3 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
       "options": [
-        "103 g",
         "108 g",
-        "113 g",
-        "123 g"
+        "103 g",
+        "123 g",
+        "113 g"
       ],
       "answer": "103 g",
       "marks": 1,
@@ -1407,14 +1668,18 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 4 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
       "options": [
-        "104 g",
-        "109 g",
+        "124 g",
         "114 g",
-        "124 g"
+        "104 g",
+        "109 g"
       ],
       "answer": "104 g",
       "marks": 1,
@@ -1428,14 +1693,18 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 5 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
       "options": [
-        "105 g",
-        "110 g",
         "115 g",
-        "125 g"
+        "105 g",
+        "125 g",
+        "110 g"
       ],
       "answer": "105 g",
       "marks": 1,
@@ -1449,6 +1718,10 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 6 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
@@ -1463,130 +1736,154 @@
       "feedback": "The mass of the solute adds to the mass of the solvent."
     },
     {
-      "id": "q69",
+      "id": "q165",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
-      "question": "In a closed container, 7 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
+      "question": "A sealed jar containing 150 g of solution is shaken until its dissolved salt is evenly distributed. What is its mass afterwards?",
       "options": [
-        "107 g",
-        "112 g",
-        "117 g",
-        "127 g"
+        "It depends on how vigorously it is shaken",
+        "More than 150 g",
+        "Less than 150 g",
+        "150 g"
       ],
-      "answer": "107 g",
+      "answer": "150 g",
       "marks": 1,
-      "feedback": "The mass of the solute adds to the mass of the solvent."
+      "feedback": "No matter enters or leaves the sealed jar; mixing does not change its total mass."
     },
     {
-      "id": "q70",
+      "id": "q166",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
-      "question": "In a closed container, 8 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
+      "question": "A beaker and its solution have a combined mass of 130 g. The empty beaker has a mass of 30 g. What is the mass of the solution?",
       "options": [
-        "108 g",
-        "113 g",
-        "118 g",
-        "128 g"
+        "100 g",
+        "130 g",
+        "160 g",
+        "30 g"
       ],
-      "answer": "108 g",
+      "answer": "100 g",
       "marks": 1,
-      "feedback": "The mass of the solute adds to the mass of the solvent."
+      "feedback": "Subtract the empty container's mass from the combined mass."
     },
     {
-      "id": "q71",
+      "id": "q167",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
-      "question": "In a closed container, 9 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
+      "question": "In a sealed container, water condenses on the lid. How does the total mass of the container and contents change?",
       "options": [
-        "109 g",
-        "114 g",
-        "119 g",
-        "129 g"
+        "It decreases because vapour disappears",
+        "It changes only if droplets are visible",
+        "It increases because new water forms",
+        "It stays the same"
       ],
-      "answer": "109 g",
+      "answer": "It stays the same",
       "marks": 1,
-      "feedback": "The mass of the solute adds to the mass of the solvent."
+      "feedback": "Condensation changes the state and location of water, not the total mass in a closed system."
     },
     {
-      "id": "q72",
+      "id": "q168",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
-      "question": "In a closed container, 10 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
+      "question": "A mixture of 10 g gravel and 15 g sand is separated without losing any particles. The recovered gravel has a mass of 10 g. What mass of sand should be recovered?",
       "options": [
-        "110 g",
-        "115 g",
-        "120 g",
-        "130 g"
+        "15 g",
+        "25 g",
+        "5 g",
+        "10 g"
       ],
-      "answer": "110 g",
+      "answer": "15 g",
       "marks": 1,
-      "feedback": "The mass of the solute adds to the mass of the solvent."
+      "feedback": "Conservation of mass means the recovered sand should equal its original mass if nothing is lost."
     },
     {
-      "id": "q73",
+      "id": "q169",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
-      "question": "In a closed container, 11 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
+      "question": "A covered container contains 80 g of water. After some ice melts inside the container, it holds 105 g of liquid water. What was the mass of the ice?",
       "options": [
-        "111 g",
-        "116 g",
-        "121 g",
-        "131 g"
+        "25 g",
+        "105 g",
+        "185 g",
+        "80 g"
       ],
-      "answer": "111 g",
+      "answer": "25 g",
       "marks": 1,
-      "feedback": "The mass of the solute adds to the mass of the solvent."
+      "feedback": "The final water mass equals the original liquid water plus the mass of the ice."
     },
     {
-      "id": "q74",
+      "id": "q170",
       "type": "mcq",
       "difficulty": "standard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
-      "question": "In a closed container, 12 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
+      "question": "A student compares 100 mL of water with 100 mL of oil. The oil has a lower mass. What property explains the observation?",
       "options": [
-        "112 g",
-        "117 g",
-        "122 g",
-        "132 g"
+        "Oil must be a solution of water",
+        "Both liquids have the same density because the volumes match",
+        "Oil has a higher density than water",
+        "Oil has a lower density than water"
       ],
-      "answer": "112 g",
+      "answer": "Oil has a lower density than water",
       "marks": 1,
-      "feedback": "The mass of the solute adds to the mass of the solvent."
+      "feedback": "Density is mass per volume; equal volumes can have different masses."
     },
     {
       "id": "q75",
@@ -1596,14 +1893,18 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 13 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
       "options": [
-        "113 g",
         "118 g",
-        "123 g",
-        "133 g"
+        "113 g",
+        "133 g",
+        "123 g"
       ],
       "answer": "113 g",
       "marks": 1,
@@ -1617,14 +1918,18 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 14 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
       "options": [
-        "114 g",
+        "134 g",
         "119 g",
         "124 g",
-        "134 g"
+        "114 g"
       ],
       "answer": "114 g",
       "marks": 1,
@@ -1638,14 +1943,18 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 15 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
       "options": [
+        "135 g",
         "115 g",
         "120 g",
-        "125 g",
-        "135 g"
+        "125 g"
       ],
       "answer": "115 g",
       "marks": 1,
@@ -1659,14 +1968,18 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 16 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
       "options": [
         "116 g",
         "121 g",
-        "126 g",
-        "136 g"
+        "136 g",
+        "126 g"
       ],
       "answer": "116 g",
       "marks": 1,
@@ -1680,12 +1993,16 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 17 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
       "options": [
-        "117 g",
         "122 g",
+        "117 g",
         "127 g",
         "137 g"
       ],
@@ -1701,13 +2018,17 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "In a closed container, 18 g of salt dissolves in 100 g of water. What is the total mass of the resulting solution?",
       "options": [
-        "118 g",
         "123 g",
         "128 g",
+        "118 g",
         "138 g"
       ],
       "answer": "118 g",
@@ -1715,46 +2036,54 @@
       "feedback": "The mass of the solute adds to the mass of the solvent."
     },
     {
-      "id": "q81",
+      "id": "q173",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
-      "question": "A first separation step produced no useful fraction. The revised aim is to separate insoluble sand from water. Which method best fits that aim?",
+      "question": "A mixture contains insoluble chalk powder and dissolved salt. Which procedure obtains the chalk without first recovering the salt?",
       "options": [
-        "Filtration",
-        "Evaporation",
-        "Sieving",
-        "Paper chromatography"
+        "Evaporate all water first and retain the mixed solids",
+        "Add more salt, then use a magnet",
+        "Add water if needed, filter the mixture, then retain the solid residue",
+        "Pour the mixture into a separating funnel and collect the upper layer"
       ],
-      "answer": "Filtration",
+      "answer": "Add water if needed, filter the mixture, then retain the solid residue",
       "marks": 1,
-      "feedback": "Use filtration because the filter retains solid particles larger than its pores."
+      "feedback": "Filtration retains insoluble chalk while dissolved salt passes into the filtrate."
     },
     {
-      "id": "q82",
+      "id": "q174",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
-      "question": "A first separation step produced no useful fraction. The revised aim is to recover salt from a salt solution without collecting the water. Which method best fits that aim?",
+      "question": "A student wants to obtain both pure water and salt from a salt solution. Why is distillation more suitable than evaporation alone?",
       "options": [
-        "Evaporation",
-        "Distillation",
-        "Magnetic separation",
-        "Decanting"
+        "It removes salt by allowing it to evaporate first",
+        "It condenses water vapour into a separate collected liquid",
+        "It separates salt by its magnetic properties",
+        "It prevents any water from changing state"
       ],
-      "answer": "Evaporation",
+      "answer": "It condenses water vapour into a separate collected liquid",
       "marks": 1,
-      "feedback": "Use evaporation because the water leaves as vapour and the salt remains."
+      "feedback": "Distillation includes condensation and collection of the solvent; evaporation alone generally leaves the solute."
     },
     {
       "id": "q83",
@@ -1764,14 +2093,18 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A first separation step produced no useful fraction. The revised aim is to collect water from salt water. Which method best fits that aim?",
       "options": [
         "Distillation",
+        "Separating funnel",
         "Sieving",
-        "Paper chromatography",
-        "Separating funnel"
+        "Paper chromatography"
       ],
       "answer": "Distillation",
       "marks": 1,
@@ -1785,14 +2118,18 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A first separation step produced no useful fraction. The revised aim is to separate gravel from fine sand. Which method best fits that aim?",
       "options": [
-        "Sieving",
-        "Magnetic separation",
+        "Filtration",
         "Decanting",
-        "Filtration"
+        "Magnetic separation",
+        "Sieving"
       ],
       "answer": "Sieving",
       "marks": 1,
@@ -1806,14 +2143,18 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A first separation step produced no useful fraction. The revised aim is to remove iron filings from dry sand. Which method best fits that aim?",
       "options": [
-        "Magnetic separation",
-        "Paper chromatography",
+        "Evaporation",
         "Separating funnel",
-        "Evaporation"
+        "Paper chromatography",
+        "Magnetic separation"
       ],
       "answer": "Magnetic separation",
       "marks": 1,
@@ -1827,14 +2168,18 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A first separation step produced no useful fraction. The revised aim is to separate soluble dyes in ink. Which method best fits that aim?",
       "options": [
         "Paper chromatography",
+        "Distillation",
         "Decanting",
-        "Filtration",
-        "Distillation"
+        "Filtration"
       ],
       "answer": "Paper chromatography",
       "marks": 1,
@@ -1848,14 +2193,18 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A first separation step produced no useful fraction. The revised aim is to pour clear water away from settled mud. Which method best fits that aim?",
       "options": [
-        "Decanting",
         "Separating funnel",
         "Evaporation",
-        "Sieving"
+        "Sieving",
+        "Decanting"
       ],
       "answer": "Decanting",
       "marks": 1,
@@ -1869,14 +2218,18 @@
         {
           "id": "year7-mixtures-revision-separation-techniques",
           "name": "Separation techniques"
+        },
+        {
+          "id": "SCI-7.4.4",
+          "name": "Separating mixtures"
         }
       ],
       "question": "A first separation step produced no useful fraction. The revised aim is to separate layers of oil and water. Which method best fits that aim?",
       "options": [
-        "Separating funnel",
         "Filtration",
+        "Magnetic separation",
         "Distillation",
-        "Magnetic separation"
+        "Separating funnel"
       ],
       "answer": "Separating funnel",
       "marks": 1,
@@ -1890,14 +2243,18 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 5 g of salt dissolves in 100 mL of water. If 10 g is added and the mixture reaches equilibrium, how much remains undissolved?",
       "options": [
-        "5 g",
-        "10 g",
+        "25 g",
         "15 g",
-        "25 g"
+        "10 g",
+        "5 g"
       ],
       "answer": "5 g",
       "marks": 1,
@@ -1911,14 +2268,18 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 6 g of sugar dissolves in 100 mL of water. If 11 g is added and the mixture reaches equilibrium, how much remains undissolved?",
       "options": [
-        "5 g",
         "10 g",
-        "15 g",
-        "25 g"
+        "25 g",
+        "5 g",
+        "15 g"
       ],
       "answer": "5 g",
       "marks": 1,
@@ -1932,14 +2293,18 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 7 g of salt dissolves in 100 mL of water. If 12 g is added and the mixture reaches equilibrium, how much remains undissolved?",
       "options": [
         "5 g",
         "10 g",
-        "15 g",
-        "25 g"
+        "25 g",
+        "15 g"
       ],
       "answer": "5 g",
       "marks": 1,
@@ -1953,186 +2318,222 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 8 g of sugar dissolves in 100 mL of water. If 13 g is added and the mixture reaches equilibrium, how much remains undissolved?",
       "options": [
-        "5 g",
-        "10 g",
         "15 g",
-        "25 g"
+        "10 g",
+        "25 g",
+        "5 g"
       ],
       "answer": "5 g",
       "marks": 1,
       "feedback": "Subtract the amount that can dissolve from the amount added."
     },
     {
-      "id": "q93",
+      "id": "q175",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "At a fixed temperature, no more than 9 g of salt dissolves in 100 mL of water. If 14 g is added and the mixture reaches equilibrium, how much remains undissolved?",
+      "question": "At 20 °C, a solution can hold at most 30 g of solute per 100 mL of water. At 50 °C it can hold 55 g. If 45 g is completely dissolved at 50 °C and the solution cools to 20 °C, how much should crystallise at equilibrium?",
       "options": [
-        "5 g",
-        "10 g",
         "15 g",
-        "25 g"
+        "30 g",
+        "25 g",
+        "45 g"
       ],
-      "answer": "5 g",
+      "answer": "15 g",
       "marks": 1,
-      "feedback": "Subtract the amount that can dissolve from the amount added."
+      "feedback": "The cooler solvent can hold 30 g, so 45 − 30 = 15 g crystallises, assuming no water is lost."
     },
     {
-      "id": "q94",
+      "id": "q176",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "At a fixed temperature, no more than 10 g of sugar dissolves in 100 mL of water. If 15 g is added and the mixture reaches equilibrium, how much remains undissolved?",
+      "question": "Three identical beakers hold 100 mL of water at the same temperature. They receive 10 g, 20 g and 40 g of a solute with a solubility limit of 25 g. Which description matches the third beaker at equilibrium?",
       "options": [
-        "5 g",
-        "10 g",
-        "15 g",
-        "25 g"
+        "15 g dissolved and 25 g solid",
+        "No solute dissolved",
+        "40 g dissolved and no solid",
+        "25 g dissolved and 15 g solid"
       ],
-      "answer": "5 g",
+      "answer": "25 g dissolved and 15 g solid",
       "marks": 1,
-      "feedback": "Subtract the amount that can dissolve from the amount added."
+      "feedback": "The water can dissolve up to 25 g; the remaining 15 g is undissolved."
     },
     {
-      "id": "q95",
+      "id": "q177",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "At a fixed temperature, no more than 11 g of salt dissolves in 100 mL of water. If 16 g is added and the mixture reaches equilibrium, how much remains undissolved?",
+      "question": "A student measures the maximum solute mass dissolved in 100 mL of water: 12 g at 10 °C, 19 g at 20 °C and 31 g at 30 °C. Which conclusion is supported by these data?",
       "options": [
-        "5 g",
-        "10 g",
-        "15 g",
-        "25 g"
+        "The solute is insoluble below 30 °C",
+        "The same trend is proven at all temperatures",
+        "Solubility increased over the temperatures tested",
+        "Solubility increased by exactly 7 g every 10 °C"
       ],
-      "answer": "5 g",
+      "answer": "Solubility increased over the temperatures tested",
       "marks": 1,
-      "feedback": "Subtract the amount that can dissolve from the amount added."
+      "feedback": "The data show an increase over the measured interval, but the increments differ and extrapolation is uncertain."
     },
     {
-      "id": "q96",
+      "id": "q178",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "At a fixed temperature, no more than 12 g of sugar dissolves in 100 mL of water. If 17 g is added and the mixture reaches equilibrium, how much remains undissolved?",
+      "question": "A 200 mL solution contains 16 g of dissolved salt. Another contains 4 g in 25 mL. What is the ratio of the second concentration to the first?",
       "options": [
-        "5 g",
-        "10 g",
-        "15 g",
-        "25 g"
+        "4:1",
+        "2:1",
+        "1:1",
+        "1:2"
       ],
-      "answer": "5 g",
+      "answer": "2:1",
       "marks": 1,
-      "feedback": "Subtract the amount that can dissolve from the amount added."
+      "feedback": "The first is 8 g per 100 mL and the second is 16 g per 100 mL, so the ratio is 2:1."
     },
     {
-      "id": "q97",
+      "id": "q179",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "At a fixed temperature, no more than 13 g of salt dissolves in 100 mL of water. If 18 g is added and the mixture reaches equilibrium, how much remains undissolved?",
+      "question": "At a fixed temperature, a student adds solute gradually to 100 mL water. After each addition, they stir until equilibrium. The masses added are 8, 16, 24 and 32 g; only at 32 g does solid remain. What can be concluded?",
       "options": [
-        "5 g",
-        "10 g",
-        "15 g",
-        "25 g"
+        "The solubility is at least 24 g but less than 32 g per 100 mL",
+        "The exact solubility is 16 g per 100 mL",
+        "The exact solubility is 32 g per 100 mL",
+        "The solute is completely insoluble"
       ],
-      "answer": "5 g",
+      "answer": "The solubility is at least 24 g but less than 32 g per 100 mL",
       "marks": 1,
-      "feedback": "Subtract the amount that can dissolve from the amount added."
+      "feedback": "All 24 g dissolved, but not all 32 g; the results bracket the solubility rather than determine it exactly."
     },
     {
-      "id": "q98",
+      "id": "q180",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "At a fixed temperature, no more than 14 g of sugar dissolves in 100 mL of water. If 19 g is added and the mixture reaches equilibrium, how much remains undissolved?",
+      "question": "Two groups measure dissolving time at different water temperatures. Group A uses fine sugar at 20 °C; Group B uses large crystals at 40 °C. Why is the comparison inconclusive?",
       "options": [
-        "5 g",
-        "10 g",
-        "15 g",
-        "25 g"
+        "Both temperatures were above freezing",
+        "The groups measured dissolving time",
+        "Both temperature and particle size changed",
+        "Both groups used the same solute"
       ],
-      "answer": "5 g",
+      "answer": "Both temperature and particle size changed",
       "marks": 1,
-      "feedback": "Subtract the amount that can dissolve from the amount added."
+      "feedback": "Particle size affects dissolving rate, so the experiment does not isolate the effect of temperature."
     },
     {
-      "id": "q99",
+      "id": "q181",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "At a fixed temperature, no more than 15 g of salt dissolves in 100 mL of water. If 20 g is added and the mixture reaches equilibrium, how much remains undissolved?",
+      "question": "A student says that stirring makes more solute dissolve because stirred sugar disappears sooner. Which investigation would test whether stirring changes equilibrium solubility?",
       "options": [
-        "5 g",
-        "10 g",
-        "15 g",
-        "25 g"
+        "Heat only the stirred sample and compare dissolved mass",
+        "Use different volumes of water and compare dissolving times",
+        "Compare the maximum dissolved mass in stirred and unstirred samples after both reach equilibrium at the same temperature",
+        "Compare the colour of two solutions after ten seconds"
       ],
-      "answer": "5 g",
+      "answer": "Compare the maximum dissolved mass in stirred and unstirred samples after both reach equilibrium at the same temperature",
       "marks": 1,
-      "feedback": "Subtract the amount that can dissolve from the amount added."
+      "feedback": "Measure the equilibrium dissolved mass under matched conditions rather than only the speed of dissolving."
     },
     {
-      "id": "q100",
+      "id": "q182",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
-      "question": "At a fixed temperature, no more than 16 g of sugar dissolves in 100 mL of water. If 21 g is added and the mixture reaches equilibrium, how much remains undissolved?",
+      "question": "A 50 mL sample of a uniform solution contains 6 g of sugar. If 25 mL is poured away without evaporation, how much sugar remains in the original container?",
       "options": [
-        "5 g",
-        "10 g",
-        "15 g",
-        "25 g"
+        "6 g",
+        "0 g",
+        "1.5 g",
+        "3 g"
       ],
-      "answer": "5 g",
+      "answer": "3 g",
       "marks": 1,
-      "feedback": "Subtract the amount that can dissolve from the amount added."
+      "feedback": "A uniform solution has the same concentration throughout, so removing half the volume removes half the dissolved sugar."
     },
     {
       "id": "q101",
@@ -2142,14 +2543,18 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 17 g of salt dissolves in 100 mL of water. If 22 g is added and the mixture reaches equilibrium, how much remains undissolved?",
       "options": [
-        "5 g",
         "10 g",
-        "15 g",
-        "25 g"
+        "5 g",
+        "25 g",
+        "15 g"
       ],
       "answer": "5 g",
       "marks": 1,
@@ -2163,14 +2568,18 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 18 g of sugar dissolves in 100 mL of water. If 23 g is added and the mixture reaches equilibrium, how much remains undissolved?",
       "options": [
-        "5 g",
+        "25 g",
         "10 g",
-        "15 g",
-        "25 g"
+        "5 g",
+        "15 g"
       ],
       "answer": "5 g",
       "marks": 1,
@@ -2184,6 +2593,10 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 19 g of salt dissolves in 100 mL of water. If 24 g is added and the mixture reaches equilibrium, how much remains undissolved?",
@@ -2205,14 +2618,18 @@
         {
           "id": "year7-mixtures-revision-concentration-and-saturation",
           "name": "Concentration and saturation"
+        },
+        {
+          "id": "SCI-7.4.3",
+          "name": "Solutions"
         }
       ],
       "question": "At a fixed temperature, no more than 20 g of sugar dissolves in 100 mL of water. If 25 g is added and the mixture reaches equilibrium, how much remains undissolved?",
       "options": [
         "5 g",
-        "10 g",
         "15 g",
-        "25 g"
+        "25 g",
+        "10 g"
       ],
       "answer": "5 g",
       "marks": 1,
@@ -2226,12 +2643,16 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 3 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
       "options": [
-        "63 g",
         "68 g",
+        "63 g",
         "73 g",
         "83 g"
       ],
@@ -2247,14 +2668,18 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 4 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
       "options": [
-        "64 g",
-        "69 g",
         "74 g",
-        "84 g"
+        "84 g",
+        "64 g",
+        "69 g"
       ],
       "answer": "64 g",
       "marks": 1,
@@ -2268,14 +2693,18 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 5 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
       "options": [
-        "65 g",
         "70 g",
         "75 g",
-        "85 g"
+        "85 g",
+        "65 g"
       ],
       "answer": "65 g",
       "marks": 1,
@@ -2289,165 +2718,197 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 6 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
       "options": [
+        "86 g",
         "66 g",
         "71 g",
-        "76 g",
-        "86 g"
+        "76 g"
       ],
       "answer": "66 g",
       "marks": 1,
       "feedback": "Subtract the evaporated water from the initial total mass."
     },
     {
-      "id": "q109",
+      "id": "q183",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
-      "question": "A solution made from 7 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
+      "question": "A student mixes 25 g of salt with 125 g of water in a sealed container. Later, 10 g of salt is visible as solid on the base. What is the total mass of the mixture, including the solid?",
       "options": [
-        "67 g",
-        "72 g",
-        "77 g",
-        "87 g"
+        "150 g",
+        "135 g",
+        "140 g",
+        "160 g"
       ],
-      "answer": "67 g",
+      "answer": "150 g",
       "marks": 1,
-      "feedback": "Subtract the evaporated water from the initial total mass."
+      "feedback": "Dissolved and undissolved salt are both still present; the total is 25 + 125 = 150 g."
     },
     {
-      "id": "q110",
+      "id": "q184",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
-      "question": "A solution made from 8 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
+      "question": "An open dish contains 60 g of water and 15 g of dissolved salt. After heating, the dish holds 42 g of mixture. How much water has evaporated if no salt was lost?",
       "options": [
-        "68 g",
-        "73 g",
-        "78 g",
-        "88 g"
+        "42 g",
+        "18 g",
+        "27 g",
+        "33 g"
       ],
-      "answer": "68 g",
+      "answer": "33 g",
       "marks": 1,
-      "feedback": "Subtract the evaporated water from the initial total mass."
+      "feedback": "The mixture initially weighed 75 g. Its decrease of 33 g is water lost to the surroundings."
     },
     {
-      "id": "q111",
+      "id": "q185",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
-      "question": "A solution made from 9 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
+      "question": "A sample of a mixture has a mass of 90 g. Separation yields 24 g of solid A, 19 g of solid B and 42 g of liquid. What is the best interpretation?",
       "options": [
-        "69 g",
-        "74 g",
-        "79 g",
-        "89 g"
+        "The liquid must have originally weighed 90 g",
+        "5 g of matter was destroyed",
+        "5 g of material was not recovered",
+        "All 90 g was recovered"
       ],
-      "answer": "69 g",
+      "answer": "5 g of material was not recovered",
       "marks": 1,
-      "feedback": "Subtract the evaporated water from the initial total mass."
+      "feedback": "The recovered total is 85 g; 5 g is unaccounted for, possibly due to spills, retention or evaporation."
     },
     {
-      "id": "q112",
+      "id": "q186",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
-      "question": "A solution made from 10 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
+      "question": "A student weighs a sealed bottle with 180 g of liquid and then freezes part of the contents. The second reading is 178 g. What should they investigate first?",
       "options": [
-        "70 g",
-        "75 g",
-        "80 g",
-        "90 g"
+        "Whether the balance readings or the seal are reliable",
+        "Whether the bottle has become a new chemical element",
+        "Whether freezing destroys exactly 2 g of particles",
+        "Whether ice has lower gravitational acceleration"
       ],
-      "answer": "70 g",
+      "answer": "Whether the balance readings or the seal are reliable",
       "marks": 1,
-      "feedback": "Subtract the evaporated water from the initial total mass."
+      "feedback": "A change of state does not alter mass in a closed system; check the method before accepting a conflicting reading."
     },
     {
-      "id": "q113",
+      "id": "q187",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
-      "question": "A solution made from 11 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
+      "question": "A saturated solution is placed in an open dish. Water evaporates and some crystals appear. Which statement describes the total mass of the dish contents and the total solute mass?",
       "options": [
-        "71 g",
-        "76 g",
-        "81 g",
-        "91 g"
+        "The contents lose mass, but total solute mass stays the same if none escapes",
+        "The contents gain mass because crystals form",
+        "Both quantities stay the same even though water escapes",
+        "The total solute mass increases as water evaporates"
       ],
-      "answer": "71 g",
+      "answer": "The contents lose mass, but total solute mass stays the same if none escapes",
       "marks": 1,
-      "feedback": "Subtract the evaporated water from the initial total mass."
+      "feedback": "Open-system evaporation reduces total mass. Crystallisation changes the distribution of solute between solution and solid, not its total mass."
     },
     {
-      "id": "q114",
+      "id": "q188",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
-      "question": "A solution made from 12 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
+      "question": "A mixture contains 35 g of sand and 65 g of salt. After separation, 30 g of dry sand and 61 g of dry salt are recovered. Which action most directly investigates the missing mass?",
       "options": [
-        "72 g",
-        "77 g",
-        "82 g",
-        "92 g"
+        "Add more salt until the recovered mass equals 100 g",
+        "Inspect the apparatus for retained solids and check for material lost during transfer",
+        "Repeat the calculation using the mass of added water as recovered salt",
+        "Assume the missing material chemically disappeared"
       ],
-      "answer": "72 g",
+      "answer": "Inspect the apparatus for retained solids and check for material lost during transfer",
       "marks": 1,
-      "feedback": "Subtract the evaporated water from the initial total mass."
+      "feedback": "The recovered solids total 91 g, so 9 g is missing; check incomplete transfer, retention and measurement."
     },
     {
-      "id": "q115",
+      "id": "q189",
       "type": "mcq",
       "difficulty": "hard",
       "curriculum": [
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
-      "question": "A solution made from 13 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
+      "question": "A student calculates the density of two liquids from equal 20 mL samples. Liquid P has mass 16 g and liquid Q has mass 24 g. If they are immiscible, which is expected to form the upper layer?",
       "options": [
-        "73 g",
-        "78 g",
-        "83 g",
-        "93 g"
+        "Neither, because equal volumes mean equal densities",
+        "Liquid Q, because denser liquids always float",
+        "Liquid P, because its density is 0.8 g/mL",
+        "Liquid Q, because its density is 1.2 g/mL"
       ],
-      "answer": "73 g",
+      "answer": "Liquid P, because its density is 0.8 g/mL",
       "marks": 1,
-      "feedback": "Subtract the evaporated water from the initial total mass."
+      "feedback": "The lower-density immiscible liquid floats above the denser one; P is 0.8 g/mL and Q is 1.2 g/mL."
     },
     {
       "id": "q116",
@@ -2457,14 +2918,18 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 14 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
       "options": [
-        "74 g",
         "79 g",
-        "84 g",
-        "94 g"
+        "94 g",
+        "74 g",
+        "84 g"
       ],
       "answer": "74 g",
       "marks": 1,
@@ -2478,14 +2943,18 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 15 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
       "options": [
-        "75 g",
-        "80 g",
         "85 g",
-        "95 g"
+        "75 g",
+        "95 g",
+        "80 g"
       ],
       "answer": "75 g",
       "marks": 1,
@@ -2499,14 +2968,18 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 16 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
       "options": [
-        "76 g",
+        "96 g",
         "81 g",
-        "86 g",
-        "96 g"
+        "76 g",
+        "86 g"
       ],
       "answer": "76 g",
       "marks": 1,
@@ -2520,14 +2993,18 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 17 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
       "options": [
-        "77 g",
-        "82 g",
         "87 g",
-        "97 g"
+        "77 g",
+        "97 g",
+        "82 g"
       ],
       "answer": "77 g",
       "marks": 1,
@@ -2541,18 +3018,442 @@
         {
           "id": "year7-mixtures-revision-conservation-of-mass",
           "name": "Conservation of mass"
+        },
+        {
+          "id": "SCI-7.4.1",
+          "name": "Properties of matter"
         }
       ],
       "question": "A solution made from 18 g of salt and 80 g of water loses 20 g when heated. No salt is lost. What is the remaining mass?",
       "options": [
         "78 g",
         "83 g",
-        "88 g",
-        "98 g"
+        "98 g",
+        "88 g"
       ],
       "answer": "78 g",
       "marks": 1,
       "feedback": "Subtract the evaporated water from the initial total mass."
+    },
+    {
+      "id": "q121",
+      "type": "mcq",
+      "difficulty": "easy",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.2",
+          "name": "Properties of water"
+        }
+      ],
+      "question": "Why can liquid water flow and take the shape of its container?",
+      "options": [
+        "It flows because its particles can move past one another",
+        "Its particles expand to fill the entire container like a gas",
+        "Its particles have fixed positions",
+        "Its particles have no attraction to each other"
+      ],
+      "answer": "It flows because its particles can move past one another",
+      "marks": 1,
+      "feedback": "Liquid water flows while retaining approximately the same volume."
+    },
+    {
+      "id": "q122",
+      "type": "mcq",
+      "difficulty": "easy",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.2",
+          "name": "Properties of water"
+        }
+      ],
+      "question": "At normal atmospheric pressure, at about what temperature does pure water freeze?",
+      "options": [
+        "50 °C",
+        "100 °C",
+        "4 °C",
+        "0 °C"
+      ],
+      "answer": "0 °C",
+      "marks": 1,
+      "feedback": "Pure water freezes at approximately 0 °C at normal atmospheric pressure."
+    },
+    {
+      "id": "q123",
+      "type": "mcq",
+      "difficulty": "easy",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.2",
+          "name": "Properties of water"
+        }
+      ],
+      "question": "Why does an ice cube float in a glass of liquid water?",
+      "options": [
+        "Ice is less dense than liquid water",
+        "Ice is warmer than the liquid",
+        "Ice attracts air more strongly than liquid water",
+        "Ice has no mass"
+      ],
+      "answer": "Ice is less dense than liquid water",
+      "marks": 1,
+      "feedback": "The solid structure occupies more volume per unit mass, making ice less dense than liquid water."
+    },
+    {
+      "id": "q124",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.2",
+          "name": "Properties of water"
+        }
+      ],
+      "question": "Water beads up on a waxed surface. Which property helps the droplets remain together?",
+      "options": [
+        "Water's ability to conduct sound",
+        "Cohesion between water molecules",
+        "The absence of forces between water molecules",
+        "Magnetism between water molecules"
+      ],
+      "answer": "Cohesion between water molecules",
+      "marks": 1,
+      "feedback": "Attraction between water molecules contributes to surface tension and droplet formation."
+    },
+    {
+      "id": "q125",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.2",
+          "name": "Properties of water"
+        }
+      ],
+      "question": "A thin paper towel draws water upward from a shallow dish. Which explanation best describes this?",
+      "options": [
+        "Water turns into ice inside the towel",
+        "Gravity reverses direction inside paper",
+        "Water particles become smaller in paper",
+        "Adhesion to fibres and cohesion between water molecules support capillary movement"
+      ],
+      "answer": "Adhesion to fibres and cohesion between water molecules support capillary movement",
+      "marks": 1,
+      "feedback": "Capillary movement involves water sticking to surfaces and attracting other water molecules."
+    },
+    {
+      "id": "q126",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.2",
+          "name": "Properties of water"
+        }
+      ],
+      "question": "Why does pure water generally dissolve table salt but not cooking oil?",
+      "options": [
+        "Oil is too heavy for water to dissolve",
+        "Water interacts favourably with charged ions but poorly with non-polar oil molecules",
+        "Water dissolves only solid substances",
+        "Salt is lighter than oil in every sample"
+      ],
+      "answer": "Water interacts favourably with charged ions but poorly with non-polar oil molecules",
+      "marks": 1,
+      "feedback": "Water is polar, allowing it to interact with salt ions; non-polar oils do not mix readily with water."
+    },
+    {
+      "id": "q127",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.2",
+          "name": "Properties of water"
+        }
+      ],
+      "question": "Two identical cups contain the same mass of water and sand. They absorb the same amount of heat without loss. The water warms less. What does this indicate?",
+      "options": [
+        "Sand must have frozen",
+        "Water absorbs no heat",
+        "Water has a greater specific heat capacity than sand",
+        "Water has a lower mass than the sand"
+      ],
+      "answer": "Water has a greater specific heat capacity than sand",
+      "marks": 1,
+      "feedback": "A smaller temperature rise for equal mass and energy input indicates greater specific heat capacity."
+    },
+    {
+      "id": "q128",
+      "type": "mcq",
+      "difficulty": "hard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.2",
+          "name": "Properties of water"
+        }
+      ],
+      "question": "A sealed rigid container filled completely with liquid water cracks when frozen. Why?",
+      "options": [
+        "The freezing process produces extra water mass",
+        "Water expands as it freezes, increasing pressure on the container",
+        "Water particles disappear when frozen",
+        "Ice contracts and creates a vacuum that always cracks the container"
+      ],
+      "answer": "Water expands as it freezes, increasing pressure on the container",
+      "marks": 1,
+      "feedback": "Water normally expands when it freezes, and confined expansion can exert a large force."
+    },
+    {
+      "id": "q129",
+      "type": "mcq",
+      "difficulty": "hard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.2",
+          "name": "Properties of water"
+        }
+      ],
+      "question": "A student compares equal drops of pure water and water with detergent on identical waxed surfaces. The detergent mixture spreads farther. What is the most likely explanation?",
+      "options": [
+        "Detergent makes water freeze at room temperature",
+        "Detergent increases gravity on the drop",
+        "Detergent eliminates all attraction between particles",
+        "Detergent reduces water's surface tension"
+      ],
+      "answer": "Detergent reduces water's surface tension",
+      "marks": 1,
+      "feedback": "Surfactants reduce surface tension, allowing the liquid to spread more readily."
+    },
+    {
+      "id": "q130",
+      "type": "mcq",
+      "difficulty": "hard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.2",
+          "name": "Properties of water"
+        }
+      ],
+      "question": "A lake freezes at the surface in winter but liquid water remains underneath. Which property helps explain this?",
+      "options": [
+        "Ice is denser and rises because it is colder",
+        "Fresh water cannot freeze below the surface",
+        "Ice is less dense than liquid water and floats, forming a surface layer",
+        "Water changes into gas before it can freeze"
+      ],
+      "answer": "Ice is less dense than liquid water and floats, forming a surface layer",
+      "marks": 1,
+      "feedback": "Floating ice forms an insulating layer, allowing liquid water to remain underneath."
+    },
+    {
+      "id": "q131",
+      "type": "mcq",
+      "difficulty": "easy",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.5",
+          "name": "Solutions and mixtures in context"
+        }
+      ],
+      "question": "A recycling facility passes mixed rubbish beneath a strong magnet. Which material can it separate most effectively?",
+      "options": [
+        "Glass bottles",
+        "Steel cans",
+        "Aluminium foil",
+        "Plastic containers"
+      ],
+      "answer": "Steel cans",
+      "marks": 1,
+      "feedback": "A magnet attracts ferromagnetic steel, unlike the other listed materials."
+    },
+    {
+      "id": "q132",
+      "type": "mcq",
+      "difficulty": "easy",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.5",
+          "name": "Solutions and mixtures in context"
+        }
+      ],
+      "question": "A camper pours muddy water through a cloth. Which substance is most likely to remain on the cloth?",
+      "options": [
+        "Large suspended soil particles",
+        "Dissolved oxygen",
+        "Dissolved salt ions",
+        "Water molecules"
+      ],
+      "answer": "Large suspended soil particles",
+      "marks": 1,
+      "feedback": "Cloth filtration can trap larger suspended particles but does not remove dissolved substances or guarantee safe water."
+    },
+    {
+      "id": "q133",
+      "type": "mcq",
+      "difficulty": "easy",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.5",
+          "name": "Solutions and mixtures in context"
+        }
+      ],
+      "question": "Why is stirring useful when preparing a powdered drink?",
+      "options": [
+        "It turns every ingredient into a new element",
+        "It prevents all solids from ever settling",
+        "It increases the mass of the water",
+        "It helps the soluble powder dissolve more quickly"
+      ],
+      "answer": "It helps the soluble powder dissolve more quickly",
+      "marks": 1,
+      "feedback": "Stirring helps bring fresh solvent into contact with soluble particles, increasing the dissolving rate."
+    },
+    {
+      "id": "q134",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.5",
+          "name": "Solutions and mixtures in context"
+        }
+      ],
+      "question": "A desalination plant needs to remove dissolved salts from seawater. Why is an ordinary sand filter insufficient?",
+      "options": [
+        "Sand filters cannot remove any suspended particles",
+        "Dissolved salt ions pass through the spaces between sand grains",
+        "Salt ions are larger than sand grains",
+        "All salt evaporates at room temperature"
+      ],
+      "answer": "Dissolved salt ions pass through the spaces between sand grains",
+      "marks": 1,
+      "feedback": "Sand filters can remove suspended material but cannot reliably separate dissolved salt ions."
+    },
+    {
+      "id": "q135",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.5",
+          "name": "Solutions and mixtures in context"
+        }
+      ],
+      "question": "An oil spill forms a floating layer on water. Which method best removes most of that layer first?",
+      "options": [
+        "Skimming the oil from the surface",
+        "Evaporating the entire body of water",
+        "Using a magnet to attract the oil",
+        "Adding more oil to dilute the spill"
+      ],
+      "answer": "Skimming the oil from the surface",
+      "marks": 1,
+      "feedback": "Skimming removes floating oil because it is less dense than water and does not mix readily with it."
+    },
+    {
+      "id": "q136",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.5",
+          "name": "Solutions and mixtures in context"
+        }
+      ],
+      "question": "A forensic scientist uses paper chromatography to compare two inks. What observation supports the inks containing different dyes?",
+      "options": [
+        "They use the same solvent",
+        "They are placed on the same paper",
+        "They form different patterns of separated coloured spots under the same conditions",
+        "They start from the same pencil line"
+      ],
+      "answer": "They form different patterns of separated coloured spots under the same conditions",
+      "marks": 1,
+      "feedback": "Different spot patterns can provide evidence of different dye mixtures under controlled conditions."
+    },
+    {
+      "id": "q137",
+      "type": "mcq",
+      "difficulty": "standard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.5",
+          "name": "Solutions and mixtures in context"
+        }
+      ],
+      "question": "A water-treatment facility allows suspended particles to settle before filtration. Why use both processes?",
+      "options": [
+        "Filtration makes settling impossible",
+        "Combining the processes guarantees removal of every microorganism",
+        "Settling removes all dissolved salts",
+        "Settling removes many large particles, reducing the load on the filter"
+      ],
+      "answer": "Settling removes many large particles, reducing the load on the filter",
+      "marks": 1,
+      "feedback": "Sedimentation reduces suspended material before filtration; further treatment may still be required for safe drinking water."
+    },
+    {
+      "id": "q138",
+      "type": "mcq",
+      "difficulty": "hard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.5",
+          "name": "Solutions and mixtures in context"
+        }
+      ],
+      "question": "A saltworks uses sunlight and wind to produce salt from seawater. Which process produces the solid salt?",
+      "options": [
+        "Salt evaporates first and then falls back into the pond",
+        "Seawater splits into hydrogen and oxygen",
+        "Water evaporates and dissolved salts crystallise as concentration increases",
+        "Water freezes and changes into salt"
+      ],
+      "answer": "Water evaporates and dissolved salts crystallise as concentration increases",
+      "marks": 1,
+      "feedback": "As solvent evaporates, dissolved salt becomes concentrated and can crystallise."
+    },
+    {
+      "id": "q139",
+      "type": "mcq",
+      "difficulty": "hard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.5",
+          "name": "Solutions and mixtures in context"
+        }
+      ],
+      "question": "A mixture of gravel, sand and dissolved salt in water must yield a separate gravel fraction, a sand fraction and dry salt. Which sequence is best?",
+      "options": [
+        "Sieve out gravel, filter out sand, then evaporate the filtrate",
+        "Filter out dissolved salt, then sieve out water",
+        "Evaporate first, then use a magnet and decant",
+        "Decant once, then use chromatography on the gravel"
+      ],
+      "answer": "Sieve out gravel, filter out sand, then evaporate the filtrate",
+      "marks": 1,
+      "feedback": "Sieving separates by particle size, filtration removes suspended sand, and evaporation recovers dissolved salt."
+    },
+    {
+      "id": "q140",
+      "type": "mcq",
+      "difficulty": "hard",
+      "curriculum": [
+        {
+          "id": "SCI-7.4.5",
+          "name": "Solutions and mixtures in context"
+        }
+      ],
+      "question": "A student compares a 2 g per 100 mL salt solution with a 6 g per 300 mL solution. What is true about their concentrations?",
+      "options": [
+        "The second is three times as concentrated",
+        "They cannot be compared without knowing the container shape",
+        "They are equal because each contains 2 g per 100 mL",
+        "The first is three times as concentrated"
+      ],
+      "answer": "They are equal because each contains 2 g per 100 mL",
+      "marks": 1,
+      "feedback": "Both ratios simplify to 2 g per 100 mL, so the mass-per-volume concentrations match."
     }
   ]
 }
