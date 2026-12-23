@@ -65,3 +65,13 @@ Official references: [Google Apps Script Session](https://developers.google.com/
 ## 5. Acceptance and change control
 
 07/01 is the only agreed calendar date. Later windows are proposed planning targets, dependent on availability, DoE access and approvals; they are not commitments to deployment. Keep the draft isolated, no real student data until approval, no hardcoded passwords, and no expanded permissions to overcome a failed test. Record each result and the decision to proceed, defer or redesign.
+
+## 6. Expanded workstreams — agreed 24/12/2026
+
+The 07/01/2027 SSO feasibility test remains fixed. Before/after that date, resource inventory may proceed independently when the old-drive locations and scope are confirmed; preserve originals, inventory only, and review rights/access. No holiday feature or production work is authorised by this addendum.
+
+After institutional identity and storage approval: validate the three access zones (teacher question sources, approved student resources, restricted results); establish five-digit zero-free codes for new school allocation without rewriting legacy synthetic IDs; and demonstrate roster-complete authorised exports with zero-participation rows and blank accuracy where no attempts exist.
+
+For the conditional January vertical slice, connect a Science subsection to one worksheet, one module-book section and one SciSim; test teacher-selected resource recommendations and appropriate release scope. Use fictional learners until institutional approval. The Term 1 pilot remains conditional on privacy, ownership, load and accessibility gates.
+
+Detailed standards: [Institutional Storage and Security Architecture](INSTITUTIONAL-STORAGE-AND-SECURITY.md); [Curriculum Resource Library and Targeted Revision](CURRICULUM-RESOURCE-LIBRARY.md); [Student Identification and Longitudinal Reporting Standard](STUDENT-IDENTIFICATION-AND-REPORTING.md).
