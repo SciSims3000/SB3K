@@ -2,6 +2,7 @@
 // School-wide authorisation reference. Server-only. No deployment or real records.
 const crypto=require('node:crypto'),S=require('../scheduler/scheduler.js'),R=require('../scheduler/retrieval.js'),{activity,calendar}=require('./questions.cjs'),{parseBank,template}=require('./bank-import.cjs');
 const {demoSources,digest:sourceDigest}=require('./sheet-sources.cjs');
+const {project}=require('./analytics.cjs');
 const clone=x=>JSON.parse(JSON.stringify(x));
 const shuffle=xs=>{const a=[...xs];for(let i=a.length-1;i>0;i--){const j=crypto.randomInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
 const deny=()=>{throw Error('Access denied.');};
@@ -71,7 +72,7 @@ class SchoolAccess{
  library(session){const a=this.#account(session),sub=new Set(this.#classes(a).map(c=>c.subject));if(a.kind!=='staff'||!sub.size)deny();return clone(this.#state.banks.filter(b=>sub.has(b.subject)));}
  teacherWorkspace(session){
   const a=this.#account(session),classes=this.#classes(a);if(!classes.length)deny();
-  return clone({date:this.#date(),classes:classes.map(c=>({...c,plan:this.#state.plans.find(p=>p.classId===c.id)||{classId:c.id,revision:0,rows:[]},report:this.report(session,c.id)})),banks:this.library(session).map(b=>{const x=activity(b);return {id:b.id,subject:b.subject,version:b.version,title:x.title,questions:x.questions.length,sections:[...S.catalog([x]).get(b.id).topics].map(([id,name])=>({id,name})),owner:b.owner||null,sourceId:b.sourceId||null,canEdit:b.owner===a.id&&!b.sourceId};}),template,sheetSources:this.listSheetSources(session)});
+  return clone({date:this.#date(),classes:classes.map(c=>({...c,plan:this.#state.plans.find(p=>p.classId===c.id)||{classId:c.id,revision:0,rows:[]},report:this.report(session,c.id),roster:this.classRoster(session,c.id)})),banks:this.library(session).map(b=>{const x=activity(b);return {id:b.id,subject:b.subject,version:b.version,title:x.title,questions:x.questions.length,sections:[...S.catalog([x]).get(b.id).topics].map(([id,name])=>({id,name})),owner:b.owner||null,sourceId:b.sourceId||null,canEdit:b.owner===a.id&&!b.sourceId};}),template,sheetSources:this.listSheetSources(session)});
  }
  listSheetSources(session){
   const a=this.#account(session),sub=new Set(this.#classes(a).map(c=>c.subject));
@@ -170,6 +171,21 @@ class SchoolAccess{
   const c=this.#state.classes.find(c=>c.id===classId),r={id,learnerId,classId,subject:c.subject,date,questions,earned,available};
   const old=this.#state.results.find(x=>x.id===id);if(old){if(JSON.stringify(old)!==JSON.stringify(r))invalid('Receipt conflict.');return {retry:true};}
   const next=clone(this.#state);next.results.push(r);this.#commit(next);return {retry:false};
+ }
+ classRoster(session,classId){
+  this.#class(this.#account(session),classId);const date=this.#date(),members=this.#state.enrolments.filter(e=>e.classId===classId&&e.from<=date);
+  return clone([...new Set(members.map(e=>e.learnerId))].map(id=>({code:this.#state.learners.find(l=>l.id===id).code,current:members.some(e=>e.learnerId===id&&within(e,date))})).sort((a,b)=>a.code.localeCompare(b.code)));
+ }
+ studentProfile(session,{classId,code,scope='class'}){
+  const a=this.#account(session),cls=this.#class(a,classId),date=this.#date();
+  if(typeof code!=='string'||!/^\d{5}$/.test(code)||!['class','subject'].includes(scope))deny();
+  const learner=this.#state.learners.find(l=>l.code===code);
+  if(!learner||!this.#state.enrolments.some(e=>e.learnerId===learner.id&&e.classId===classId&&e.from<=date))deny();
+  const classes=this.#classes(a).filter(c=>c.subject===cls.subject&&c.cohort===cls.cohort&&(scope==='subject'||c.id===classId));
+  const allowed=new Set(classes.map(c=>c.id)),enrolments=this.#state.enrolments.filter(e=>e.learnerId===learner.id&&allowed.has(e.classId)&&e.from<=date).map(({classId,from,to})=>({classId,from,to}));
+  const results=this.#state.results.filter(r=>r.learnerId===learner.id&&allowed.has(r.classId)&&r.subject===cls.subject&&r.date<=date),ids=new Set(results.map(r=>r.id));
+  const attempts=(this.#state.attempts||[]).filter(x=>ids.has(x.id)&&x.learnerId===learner.id&&allowed.has(x.classId));
+  return clone({...project({learner,subject:cls.subject,classes,enrolments,results,attempts,banks:this.#state.banks.filter(b=>b.subject===cls.subject),asOf:date}),scope,selectedClass:classId,coverageLabel:scope==='class'?'Selected class only':'Authorised classes in this subject only'});
  }
  report(session,classId){this.#class(this.#account(session),classId);return clone(this.#state.results.filter(r=>r.classId===classId).map(({learnerId,...r})=>({...r,code:this.#state.learners.find(l=>l.id===learnerId).code})));}
  myHistory(session){const l=this.#learner(this.#account(session));return clone(this.#state.results.filter(r=>r.learnerId===l.id).map(({learnerId,...r})=>r));}

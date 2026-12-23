@@ -73,5 +73,8 @@ test('in-process HTTP handler checks role, origin and student receipt isolation 
  assert.equal((await request('/api/practice-submit',{id:run.id,answers},other)).code,403);
  assert.equal((await request('/api/practice-submit',{id:run.id,answers},student)).body.earned,2);
  assert.equal((await request('/api/teacher-workspace',undefined,teacher)).body.classes[0].report.length,1);
+ assert.equal((await request('/api/student-profile',{classId:'SciL',code:'10001'},teacher)).body.totals.questions,2);
+ assert.equal((await request('/api/student-profile',{classId:'SciL',code:'10001'},student)).code,403);
+ assert.equal((await request('/api/student-profile',{classId:'SciL',code:'10001'},admin)).code,403);
  assert.equal((await request('/workspace.js')).code,200);
 });
