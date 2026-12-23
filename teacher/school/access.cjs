@@ -29,7 +29,7 @@ function validate(s){
  const unique=(a,f)=>{const m=new Set();for(const v of a){const k=f(v);if(m.has(k))invalid('Duplicate registry key.');m.add(k);}};
  unique(s.accounts,a=>a.id);unique(s.accounts,a=>key(a.issuer,a.sub));unique(s.classes,c=>c.id);unique(s.learners,l=>l.id);unique(s.learners,l=>l.accountId);unique(s.learners,l=>l.code);unique(s.banks,b=>key(b.id,b.version));
  for(const a of s.accounts)if(a.issuer!==issuer||!a.sub.startsWith('fixture-')||!a.email.endsWith('@'+domain)||!['staff','student'].includes(a.kind)||typeof a.active!=='boolean')invalid('Only fictional accounts are supported.');
- for(const c of s.classes)if(!subjects.includes(c.subject)||c.cohort!=='SYNTH-2027'||c.year!==2027)invalid('Invalid fictional class.');
+ for(const c of s.classes)if(!subjects.includes(c.subject)||c.cohort!=='SYNTH-2027'||(!Number.isInteger(c.year)||c.year<2027||c.year>2032))invalid('Invalid fictional class.');
  for(const l of s.learners)if(!/^\d{5}$/.test(l.code)||!s.accounts.some(a=>a.id===l.accountId&&a.kind==='student'))invalid('Invalid learner.');
  for(const g of s.grants){
   if(!s.accounts.some(a=>a.id===g.accountId&&a.kind==='staff')||!day(g.from)||!day(g.to)||g.from>g.to||!['teacher','head','admin'].includes(g.role))invalid('Invalid grant.');
@@ -40,10 +40,10 @@ function validate(s){
  return s;
 }
 class SchoolAccess{
- #state; #sessions=new WeakMap(); #generation=new Map(); #verify; #today; #persist;
- constructor(state, {verify, today=()=> '2027-02-10', persist=()=>{}}){
+ #state; #sessions=new WeakMap(); #generation=new Map(); #verify; #today; #persist; #archive;
+ constructor(state, {verify, today=()=> '2027-02-10', persist=()=>{}, archive=null}){
   if(typeof verify!=='function')invalid('Trusted server identity verifier required.');
-  this.#state=validate(clone(state));this.#verify=verify;this.#today=today;this.#persist=persist;
+  this.#state=validate(clone(state));this.#verify=verify;this.#today=today;this.#persist=persist;this.#archive=archive;
  }
  #commit(next){validate(next);this.#persist(clone(next),clone(this.#state));this.#state=next;}
  #date(){const d=this.#today();if(!day(d))invalid('Invalid server date.');return d;}
@@ -185,7 +185,9 @@ class SchoolAccess{
   const allowed=new Set(classes.map(c=>c.id)),enrolments=this.#state.enrolments.filter(e=>e.learnerId===learner.id&&allowed.has(e.classId)&&e.from<=date).map(({classId,from,to})=>({classId,from,to}));
   const results=this.#state.results.filter(r=>r.learnerId===learner.id&&allowed.has(r.classId)&&r.subject===cls.subject&&r.date<=date),ids=new Set(results.map(r=>r.id));
   const attempts=(this.#state.attempts||[]).filter(x=>ids.has(x.id)&&x.learnerId===learner.id&&allowed.has(x.classId));
-  return clone({...project({learner,subject:cls.subject,classes,enrolments,results,attempts,banks:this.#state.banks.filter(b=>b.subject===cls.subject),asOf:date}),scope,selectedClass:classId,coverageLabel:scope==='class'?'Selected class only':'Authorised classes in this subject only'});
+  const live=project({learner,subject:cls.subject,classes,enrolments,results,attempts,banks:this.#state.banks.filter(b=>b.subject===cls.subject),asOf:date});
+  const archive=scope==='subject'&&this.#archive?this.#archive.profile({schoolId:this.#state.school,cohort:cls.cohort,subject:cls.subject,actorId:a.id,learnerId:learner.id,asOf:date,live}):null;
+  return clone({...live,archive,scope,selectedClass:classId,coverageLabel:scope==='class'?'Selected class only':'Authorised classes in this subject only'});
  }
  report(session,classId){this.#class(this.#account(session),classId);return clone(this.#state.results.filter(r=>r.classId===classId).map(({learnerId,...r})=>({...r,code:this.#state.learners.find(l=>l.id===learnerId).code})));}
  myHistory(session){const l=this.#learner(this.#account(session));return clone(this.#state.results.filter(r=>r.learnerId===l.id).map(({learnerId,...r})=>r));}

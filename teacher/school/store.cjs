@@ -2,8 +2,8 @@
 const fs=require('node:fs'),crypto=require('node:crypto'),{DatabaseSync}=require('node:sqlite'),{fixture,validate}=require('./access.cjs');
 const hash=s=>crypto.createHash('sha256').update(JSON.stringify(s)).digest('hex');
 class RegistryStore{
- constructor(file){
-  if(!fs.existsSync(file)){fs.closeSync(fs.openSync(file,'wx',0o600));const db=new DatabaseSync(file);try{db.exec('CREATE TABLE registry (id INTEGER PRIMARY KEY CHECK(id=1), payload TEXT NOT NULL, checksum TEXT NOT NULL)');const s=fixture();db.prepare('INSERT INTO registry VALUES(1,?,?)').run(JSON.stringify(s),hash(s));}finally{db.close();}}
+ constructor(file,initialState=null){
+  if(!fs.existsSync(file)){fs.closeSync(fs.openSync(file,'wx',0o600));const db=new DatabaseSync(file);try{db.exec('CREATE TABLE registry (id INTEGER PRIMARY KEY CHECK(id=1), payload TEXT NOT NULL, checksum TEXT NOT NULL)');const s=validate(initialState||fixture());db.prepare('INSERT INTO registry VALUES(1,?,?)').run(JSON.stringify(s),hash(s));}finally{db.close();}}
   this.db=new DatabaseSync(file);this.db.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA busy_timeout=5000');this.load();
  }
  load(){const r=this.db.prepare('SELECT payload,checksum FROM registry WHERE id=1').get();if(!r)throw Error('Registry missing.');const state=JSON.parse(r.payload);if(hash(state)!==r.checksum)throw Error('Registry integrity check failed.');return validate(state);}

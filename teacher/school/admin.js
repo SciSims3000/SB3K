@@ -20,6 +20,7 @@ function render(){
  content.append(el('h1',{},'School workspace'),el('p',{},'Manage staff access, class structures and student enrolments · '+date(registry.date)),
  el('div',{class:'cards'},[['Active staff',registry.staff.filter(s=>s.active).length],['Subjects',registry.subjects.length],['Classes',registry.classes.length],['Students',registry.learners.length]].map(([label,value])=>el('div',{class:'card'},el('b',{},value),label))),
  el('nav',{class:'tabs','aria-label':'Administration'},['Staff access','Subjects & classes','Student enrolments','Sheet sources','Audit history'].map(t=>button(t,()=>{tab=t;render();},tab===t?'selected':''))));
+ if(registry.archiveDemo){content.append(panel('Read-only six-year demonstration',el('p',{},'Switch to head-science, then Student summaries and authorised subject history to inspect the fictional cohort. Administrative changes are disabled.')));return;}
  if(tab==='Staff access')staff();if(tab==='Subjects & classes')classes();if(tab==='Student enrolments')enrolments();if(tab==='Sheet sources')sheetSources();if(tab==='Audit history')audit();
 }
 function staff(){

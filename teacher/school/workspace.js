@@ -3,8 +3,9 @@ let teacherTab='Library',classChoice=null,bankEdit=null,attempt=null,feedback=nu
 function resetWorkspace(){teacherTab='Library';classChoice=null;bankEdit=null;attempt=null;feedback=null;profileCode=null;profileScope='class';profile=null;profileRequest++;}
 const prettySubject=s=>names[s]||s;
 function renderWorkspace(){if(home.kind==='student'){renderStudent();return;}
- content.append(el('h1',{},'Teacher workspace'),el('p',{},'Shared subject banks · Independent class schedules · '+date(workspace.date)));
- content.append(el('nav',{class:'tabs','aria-label':'Teacher workspace'},['Library','Release schedule','Class progress','Student summaries'].map(t=>button(t,()=>{teacherTab=t;render();},teacherTab===t?'selected':''))));
+ if(workspace.archiveDemo&&!['Class progress','Student summaries'].includes(teacherTab))teacherTab='Class progress';
+ content.append(el('h1',{},'Teacher workspace'),el('p',{},workspace.archiveDemo?'Read-only fictional Year 12 archive preview · '+date(workspace.date):'Shared subject banks · Independent class schedules · '+date(workspace.date)));
+ content.append(el('nav',{class:'tabs','aria-label':'Teacher workspace'},(workspace.archiveDemo?['Class progress','Student summaries']:['Library','Release schedule','Class progress','Student summaries']).map(t=>button(t,()=>{teacherTab=t;render();},teacherTab===t?'selected':''))));
  if(teacherTab==='Library')teacherLibrary();else if(teacherTab==='Release schedule')teacherSchedule();else if(teacherTab==='Class progress')teacherProgress();else teacherProfile();
 }
 function teacherLibrary(){
@@ -71,7 +72,7 @@ function teacherProfile(){
   const token=++profileRequest;profileCode=student.value;profileScope=scope.value;profile=null;body.replaceChildren(el('p',{},'Loading authorised evidence…'));
   try{const p=await api('student-profile',{classId:c.id,code:profileCode,scope:profileScope});if(token!==profileRequest||teacherTab!=='Student summaries'||!body.isConnected)return;profile=p;renderProfile(body,p);}catch(e){if(token===profileRequest&&body.isConnected)body.replaceChildren(el('p',{},e.message));}
  });read.disabled=!c.roster.length;
- content.append(panel('Individual student summary',el('div',{class:'grid'},field('Class',csel),field('Student code',student),field('Reporting scope',scope)),el('p',{},'Only evidence from classes you are authorised to access is included.'),read),body);
+ content.append(panel('Individual student summary',el('div',{class:'grid'},field('Class',csel),field('Student code',student),field('Reporting scope',scope)),el('p',{},'Only evidence from classes you are authorised to access is included. Select authorised subject history to include approved annual archives.'),read),body);
  if(profile&&profile.selectedClass===c.id&&profile.code===student.value&&profile.scope===scope.value)renderProfile(body,profile);
 }
 function renderProfile(body,p){
@@ -84,9 +85,17 @@ function renderProfile(body,p){
   panel('Question bank sections',el('p',{},'Versions remain separate. Marks are shown only where question-level evidence is available.'),p.concepts.length?table(['Bank / edition','Section','Questions','Marks','Accuracy'],p.concepts.map(c=>[c.bankTitle+' · '+c.version,c.name,c.questions,c.earned+' / '+c.available,percent(c.percent)])):el('p',{},'No question-level evidence yet.')),
   panel('Practice over time',el('p',{},'Most recent '+p.daily.length+' observed days out of '+p.dayCount+'.'),p.daily.length?table(['Date','Sessions','Questions','Marks','Accuracy'],[...p.daily].reverse().map(d=>[date(d.date),d.attempts,d.questions,d.earned+' / '+d.available,accuracy(d.percent)])):el('p',{},'No completed practice.'))
  );
+ if(p.archive){
+  const a=p.archive,years=[...a.years,...p.annual.filter(y=>y.year===a.currentYear).map(y=>({...y,level:7+y.year-a.entryYear,status:y.status==='observed'?'Current evidence':'No evidence'}))];
+  const metrics=a.combined?el('div',{class:'cards'},[['Questions across authorised history',a.combined.questions],['Practice sessions',a.combined.attempts],['Marks accuracy',percent(a.combined.percent)]].map(([label,value])=>el('div',{class:'card'},el('b',{},value),label))):el('p',{},'Complete combined summary unavailable. Missing or unauthorised years are not treated as zero.');
+  body.insertBefore(panel('Six-year cohort continuity',el('p',{},'Verified closed annual archives and current visible subject evidence. Archived and current retrieval indicators remain separate.'),metrics,table(['School year','Year level','Evidence','Attempts','Questions','Marks','Accuracy'],years.map(y=>[y.year,'Year '+y.level,y.status==='verified'?'Verified archive':y.status==='unavailable'?'Unavailable':y.status==='no-evidence'?'No evidence':y.status,y.attempts??'—',y.questions??'—',y.available?y.earned+' / '+y.available:'—',accuracy(y.percent)])),
+   el('h3',{},'Archived class history'),a.years.some(y=>y.classes?.length)?table(['Year','Class','From','To'],a.years.flatMap(y=>(y.classes||[]).map(c=>[y.year,c.classId,date(c.from),date(c.to)]))):el('p',{},'No authorised archived enrolments.'),
+   a.concepts.length?el('details',{},el('summary',{},'Archived section performance and retrieval gaps'),table(['Section / edition','Questions','Marks','Accuracy','Observed gaps (days)'],a.concepts.map(c=>[c.name+' · '+c.version,c.questions,c.earned+' / '+c.available,percent(c.percent),c.lag.filter(g=>g.questions).map(g=>g.band+': '+g.questions+' obs, '+percent(g.percent)).join('; ')||'No qualifying gap']))) :null),body.children[1]);
+ }else if(p.scope==='subject')body.insertBefore(panel('Annual archives',el('p',{},'No authorised archive history available for this profile.')),body.children[1]);
 }
 function renderStudent(){
- content.append(el('h1',{},'My revision · '+workspace.code),el('p',{},'Choose a subject and practise released questions.'));
+ content.append(el('h1',{},'My revision · '+workspace.code),el('p',{},workspace.archiveDemo?'This fictional archive preview is read-only.':'Choose a subject and practise released questions.'));
+ if(workspace.archiveDemo){content.append(panel('Current subject classes',table(['Subject','Class'],workspace.classes.map(c=>[prettySubject(c.subject),c.id]))));return;}
  if(attempt){
   if(feedback){content.append(panel('Practice complete',el('h3',{},feedback.earned+' / '+feedback.available+' marks'),feedback.items.map((f,i)=>el('div',{class:'grant'},el('div',{},el('strong',{},(i+1)+'. '+(f.correct?'Correct':'Review this question')),el('p',{},attempt.items[i].question),el('p',{},'Answer: '+f.answer),f.feedback))),button('Back to subjects',async()=>{attempt=null;feedback=null;await load();})));return;}
   const controls=attempt.items.map((q,i)=>{const choice=q.options.map(o=>el('label',{class:'choice'},el('input',{type:'radio',name:'q'+i,value:o}),o));return el('fieldset',{},el('legend',{},(i+1)+'. '+q.question),choice);});
