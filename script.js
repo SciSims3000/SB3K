@@ -263,12 +263,17 @@ async function startMixedPreview(code,group,errorBox){
         const options={scope:document.getElementById("mixedScope").value||"continuous",
             difficulty:document.getElementById("mixedDifficulty").value||"any",
             count:Number(document.getElementById("mixedCount").value||20)};
-        const chosen=model.select(banks,options);
+        const useResourcePilot=document.getElementById("resourcePilot")?.checked===true;
+        const chosen=useResourcePilot
+            ? globalThis.SB3KResourcePilot.selectPilot(globalThis.SB3KResourcePilot.context(model.plan(banks),banks,model.group,model.asOf),model.publicationId)
+            : model.select(banks,options);
         const nextActivity=model.activity(chosen,banks);
+        if(useResourcePilot){nextActivity.resourcePilot=true;nextActivity.title="7.1 Resource Pilot";}
         checkQuestionTypes(nextActivity);
         resetQuizState();
         Object.assign(student,{studentId:code,name:"",className:"TEST",identificationMethod:"studentId"});
         activity=nextActivity;
+        document.getElementById("activityTitle").textContent=activity.title;
         homeworkKey=null;rememberRevision=false;revisionMode="custom";revisionTimerMode=null;
         createNewSession();
         mixedSnapshot=model.snapshot(chosen,sessionId,code);
@@ -288,7 +293,7 @@ function renderMixedPreviewSummary(){
     if(!mixedPreview||!mixedSnapshot)return;
     const selection=mixedSnapshot.selection,model=globalThis.SB3KMixedPreview;
     const shortfall=selection.requested-activityQuestions.length;
-    document.getElementById("mixedSummaryContext").textContent=model.scopeLabels[selection.scope]+" • "+activityQuestions.length+" questions"+(shortfall?" ("+shortfall+" fewer than requested)":"")+" • Fictional schedule, 12/05/2027";
+    document.getElementById("mixedSummaryContext").textContent=(activity.resourcePilot?"7.1 resource pilot":model.scopeLabels[selection.scope])+" • "+activityQuestions.length+" questions"+(shortfall?" ("+shortfall+" fewer than requested)":"")+" • Fictional schedule, 12/05/2027";
     const list=document.getElementById("mixedAllocation");list.replaceChildren();
     for(const category of Object.keys(model.labels)){
         const responses=studentResponses.filter(r=>r.source.category===category);
@@ -358,6 +363,7 @@ function renderActivityHeading() {
         document.getElementById("studentClass").value="TEST";
         document.getElementById("studentClass").readOnly=true;
         document.getElementById("tryAgainButton").textContent="Choose new revision";
+        updateResourcePilotControls();
     }
     document.getElementById("revisionOptions").classList.toggle("hidden", !supportsDifficulty());
     document.getElementById("revisionDifficulty").value = revisionDifficulty;
@@ -378,6 +384,14 @@ function renderActivityHeading() {
     document.getElementById("timerInstructions").textContent=timerLimit()?"Each question has "+timerLimit()+" seconds. Time continues if you leave or refresh the page. Unsubmitted answers earn zero marks.":"Untimed activity.";
     renderRevisionMenu();
 }
+
+function updateResourcePilotControls(){
+    const checked=document.getElementById("resourcePilot")?.checked===true;
+    for(const id of ["mixedScope","mixedDifficulty","mixedCount"]){
+        document.getElementById(id).disabled=checked;
+    }
+}
+document.getElementById("resourcePilot")?.addEventListener("change",updateResourcePilotControls);
 
 /* ===== EVENT LISTENERS ===== */
 
@@ -1768,6 +1782,7 @@ function showResults() {
 
     if(mixedPreview){
         renderMixedPreviewSummary();
+        renderResourcePilotResults(showBreakdown);
         submissionConfirmed=true; // local completion only; never a receiver acknowledgement
         saveSession();
         showPreviewCompleted();
@@ -1779,6 +1794,25 @@ function showResults() {
         showSubmissionConfirmed();
     } else {
         submitResultPacket(finalResultPacket);
+    }
+}
+
+// This preview is deliberately local: no new results, identifiers or resource clicks reach the receiver.
+async function renderResourcePilotResults(showBreakdown) {
+    const section=document.getElementById("resourceRecommendations");
+    const cards=document.getElementById("resourceCards"),status=document.getElementById("resourceStatus");
+    cards.replaceChildren();section.classList.toggle("hidden",!mixedPreview||!showBreakdown);
+    if(!mixedPreview||!showBreakdown)return;
+    const attempt=sessionId,attemptActivity=activity;
+    status.textContent="Checking your practice responses…";
+    try{
+        const banks=await loadMixedPreviewBanks(),model=globalThis.SB3KMixedPreview,pilot=globalThis.SB3KResourcePilot;
+        if(sessionId!==attempt||activity!==attemptActivity||document.getElementById("resultsArea").classList.contains("hidden"))return;
+        const ctx=pilot.context(model.plan(banks),banks,model.group,model.asOf);
+        const recs=pilot.recommendations(ctx,activityQuestions,studentResponses);
+        globalThis.SB3KResourcePreviewUI.render(cards,status,recs);
+    }catch(error){
+        if(sessionId===attempt&&activity===attemptActivity)status.textContent="Resource suggestions are unavailable. Your revision results are unchanged.";
     }
 }
 
@@ -2522,7 +2556,12 @@ function returnToStart() {
         // Storage can be disabled by the browser.
     }
     resetQuizState();
-    if(mixedPreview){activity=emptyMixedPreviewActivity();mixedSnapshot=null;}
+    if(mixedPreview){
+        activity=emptyMixedPreviewActivity();mixedSnapshot=null;
+        document.getElementById("resourcePilot").checked=false;
+        updateResourcePilotControls();
+        document.getElementById("activityTitle").textContent=activity.title;
+    }
 
     sessionId = "";
     sessionStartedAt = "";
