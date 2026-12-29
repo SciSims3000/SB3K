@@ -3,6 +3,7 @@
 const crypto=require('node:crypto'),S=require('../scheduler/scheduler.js'),R=require('../scheduler/retrieval.js'),{activity,calendar}=require('./questions.cjs'),{parseBank,template}=require('./bank-import.cjs');
 const {demoSources,digest:sourceDigest}=require('./sheet-sources.cjs');
 const {project}=require('./analytics.cjs');
+const {projectClass}=require('./retrieval-report.cjs');
 const clone=x=>JSON.parse(JSON.stringify(x));
 const shuffle=xs=>{const a=[...xs];for(let i=a.length-1;i>0;i--){const j=crypto.randomInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
 const deny=()=>{throw Error('Access denied.');};
@@ -188,6 +189,16 @@ class SchoolAccess{
   const live=project({learner,subject:cls.subject,classes,enrolments,results,attempts,banks:this.#state.banks.filter(b=>b.subject===cls.subject),asOf:date});
   const archive=scope==='subject'&&this.#archive?this.#archive.profile({schoolId:this.#state.school,cohort:cls.cohort,subject:cls.subject,actorId:a.id,learnerId:learner.id,asOf:date,live}):null;
   return clone({...live,archive,scope,selectedClass:classId,coverageLabel:scope==='class'?'Selected class only':'Authorised classes in this subject only'});
+ }
+ retrievalReport(session,input){
+  const a=this.#account(session);
+  if(a.kind!=='staff'||!input||typeof input.classId!=='string'||Object.keys(input).some(k=>k!=='classId'))deny();
+  const cls=this.#class(a,input.classId),asOf=this.#date();
+  const enrolments=this.#state.enrolments.filter(e=>e.classId===cls.id&&e.from<=asOf);
+  const learners=this.#state.learners.filter(l=>enrolments.some(e=>e.learnerId===l.id)).map(l=>({id:l.id,code:l.code,current:enrolments.some(e=>e.learnerId===l.id&&within(e,asOf))}));
+  const results=this.#state.results.filter(r=>r.classId===cls.id&&r.subject===cls.subject&&r.date<=asOf&&enrolments.some(e=>e.learnerId===r.learnerId&&within(e,r.date)));
+  const ids=new Set(results.map(r=>r.id)),attempts=(this.#state.attempts||[]).filter(a=>ids.has(a.id)&&a.classId===cls.id);
+  return clone(projectClass({classId:cls.id,subject:cls.subject,asOf,learners,results,attempts,banks:this.#state.banks.filter(b=>b.subject===cls.subject&&b.cohort===cls.cohort)}));
  }
  report(session,classId){this.#class(this.#account(session),classId);return clone(this.#state.results.filter(r=>r.classId===classId).map(({learnerId,...r})=>({...r,code:this.#state.learners.find(l=>l.id===learnerId).code})));}
  myHistory(session){const l=this.#learner(this.#account(session));return clone(this.#state.results.filter(r=>r.learnerId===l.id).map(({learnerId,...r})=>r));}

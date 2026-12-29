@@ -5,8 +5,8 @@ const prettySubject=s=>names[s]||s;
 function renderWorkspace(){if(home.kind==='student'){renderStudent();return;}
  if(workspace.archiveDemo&&!['Class progress','Student summaries'].includes(teacherTab))teacherTab='Class progress';
  content.append(el('h1',{},'Teacher workspace'),el('p',{},workspace.archiveDemo?'Read-only fictional Year 12 archive preview · '+date(workspace.date):'Shared subject banks · Independent class schedules · '+date(workspace.date)));
- content.append(el('nav',{class:'tabs','aria-label':'Teacher workspace'},(workspace.archiveDemo?['Class progress','Student summaries']:['Library','Release schedule','Class progress','Student summaries']).map(t=>button(t,()=>{teacherTab=t;render();},teacherTab===t?'selected':''))));
- if(teacherTab==='Library')teacherLibrary();else if(teacherTab==='Release schedule')teacherSchedule();else if(teacherTab==='Class progress')teacherProgress();else teacherProfile();
+ content.append(el('nav',{class:'tabs','aria-label':'Teacher workspace'},(workspace.archiveDemo?['Class progress','Student summaries']:['Library','Release schedule','Class progress','Retrieval progress','Student summaries']).map(t=>button(t,()=>{teacherTab=t;render();},teacherTab===t?'selected':''))));
+ if(teacherTab==='Library')teacherLibrary();else if(teacherTab==='Release schedule')teacherSchedule();else if(teacherTab==='Class progress')teacherProgress();else if(teacherTab==='Retrieval progress')teacherRetrieval();else teacherProfile();
 }
 function teacherLibrary(){
  const banks=workspace.banks;
@@ -60,6 +60,20 @@ function teacherProgress(){
  const csel=classSelect(),c=workspace.classes.find(c=>c.id===csel.value),totals=new Map();
  for(const r of c.report){const v=totals.get(r.code)||{attempts:0,questions:0,earned:0,available:0};v.attempts++;v.questions+=r.questions;v.earned+=r.earned;v.available+=r.available;totals.set(r.code,v);}
  content.append(panel('Class progress',field('Class',csel),el('p',{},'Practice evidence for this class only. Students without practice are listed separately from low accuracy.'),c.roster.length?table(['Student','Enrolment','Attempts','Questions','Marks','Accuracy','Summary'],c.roster.map(({code,current})=>{const v=totals.get(code)||{attempts:0,questions:0,earned:0,available:0};return [code,current?'Current':'Former',v.attempts,v.questions,v.available?v.earned+' / '+v.available:'—',v.available?Math.round(v.earned/v.available*100)+'%':'—',button('View summary',()=>{profileCode=code;classChoice=c.id;profile=null;profileRequest++;teacherTab='Student summaries';render();},'secondary')]})):el('p',{},'No enrolled students.')));
+}
+function teacherRetrieval(){
+ const csel=classSelect(),body=el('div',{'aria-live':'polite'}),c=workspace.classes.find(c=>c.id===csel.value);
+ const read=button('Load retrieval report',async()=>{
+  read.disabled=true;body.replaceChildren(el('p',{},'Loading authorised class evidence…'));
+  try{const r=await api('retrieval-report',{classId:c.id});if(!body.isConnected||teacherTab!=='Retrieval progress')return;
+   const m=r.metrics,ratio=(a,b)=>b?a+' / '+b:'—',evidence=e=>e?e.correct+' / '+e.total+' · '+date(e.date):'—';
+   body.replaceChildren(panel('Retrieval progress · '+r.classId,el('p',{},'Current class members · As at '+date(r.asOf)),el('div',{class:'cards'},[['Participating',ratio(m.participants,m.currentRoster)],['Questions attempted',m.questions],['Reviews due',m.due],['Successful delayed checks',ratio(m.successful,m.checked)]].map(([label,value])=>el('div',{class:'card'},el('b',{},value),label))),el('p',{},m.dueLearners+' learners with due reviews · '+m.verifiedAnswers+' verified question answers · '+m.incomplete+' incomplete targets')),
+   panel('Concepts to revisit',r.sections.length?table(['Section','Bank / edition','Targets','Due codes','Delayed successful / checked','Incomplete'],r.sections.map(s=>[s.name,s.bankId+' · '+s.version,s.targets,s.dueCodes.join(', ')||'—',ratio(s.successful,s.checked),s.incomplete])):el('p',{},'No observed gaps have triggered a review.')),
+   panel('Student retrieval summaries',r.rows.length?table(['Code','Enrolment','Attempts','Questions','Targets','Due','Details'],r.rows.map(s=>[s.code,s.current?'Current':'Former',s.attempts,s.questions,s.targets.length,s.current?s.targets.filter(t=>t.isDue).length:'—',el('details',{},el('summary',{},'View evidence'),s.targets.length?table(['Section / edition','Initial gap','Immediate follow-up','Latest delayed check','Next review','Status'],s.targets.map(t=>[t.name+' · '+t.version,evidence(t.initial),'Not recorded',evidence(t.latestDelayed),t.due?date(t.due):'Unknown',t.status])):el('p',{},s.attempts?'No qualifying target recorded.':'No recorded practice.'),el('p',{},s.unavailableAttempts+' aggregate-only or invalid attempts · '+s.ambiguousDays+' ambiguous practice days'))])):el('p',{},'No enrolled students.')),
+   panel('Evidence limits',el('p',{},'Immediate intervention is not recorded by this school workspace. A delayed review requires two distinct version-matched items after the review becomes due. Calendar dates only; multiple sessions in a day or missing item facts make existing targets uncertain until a new observed gap. Former members are excluded from actionable totals. No practice is not a zero mark.')));
+  }catch(e){if(body.isConnected)body.replaceChildren(el('p',{},e.message));}finally{read.disabled=false;}
+ });
+ content.append(panel('Class retrieval report',field('Class',csel),el('p',{},'Server-filtered, fictional class practice evidence. No direct spreadsheet access or student browser history.'),read),body);
 }
 function teacherProfile(){
  const csel=classSelect(),c=workspace.classes.find(c=>c.id===csel.value);
