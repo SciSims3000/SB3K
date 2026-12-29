@@ -58,10 +58,11 @@
     }
     function clone(x){return JSON.parse(JSON.stringify(x))}
     function select(plan,banks,opts={},rng=Math.random){
-        const {group:code,asOf,scope='continuous',difficulty='any',count=20,weights=defaults,targets=[],topic=null,exposure={}}=opts;
+        const {group:code,asOf,scope='continuous',difficulty='any',count=20,weights=defaults,targets=[],questionTargets=[],topic=null,exposure={}}=opts;
         if(!scopes.includes(scope)||!difficulties.includes(difficulty)||!(count==='all'||Number.isSafeInteger(count)&&count>=1&&count<=200)||!weightsValid(weights))
             throw Error('Invalid scope, difficulty, question count or weights (must total 100%).');
-        if(!Array.isArray(targets))throw Error('Invalid personal targets.');
+        if(!Array.isArray(targets)||!Array.isArray(questionTargets)||questionTargets.some(k=>typeof k!=='string'))throw Error('Invalid personal targets.');
+        const exactTargets=new Set(questionTargets);
         const eligible=S.eligibility(plan,banks,code,asOf),g=plan.groups.find(x=>x.code===code),ctx=context(g,asOf);
         const index=S.catalog(banks),questionLookup=new Map();
         for(const {bank} of index.values())for(const q of bank.questions)questionLookup.set(key(bank.activityId,bank.version,q.id),q);
@@ -73,7 +74,7 @@
             .map(t=>topicKey(t.bankId,t.bankVersion,t.topicId)));
         const candidates=eligible.questions.filter(e=>inScope(e,scope,ctx,asOf,topic)).map(e=>{
             const id=key(e.bankId,e.bankVersion,e.questionId),q=questionLookup.get(id);
-            return {...e,key:id,question:q,base:baseCategory(e,ctx),personal:e.topicIds.some(t=>targetSet.has(topicKey(e.bankId,e.bankVersion,t))),family:family(q),random:rng()};
+            return {...e,key:id,question:q,base:baseCategory(e,ctx),personal:exactTargets.has(id)||e.topicIds.some(t=>targetSet.has(topicKey(e.bankId,e.bankVersion,t))),family:family(q),random:rng()};
         }).filter(e=>difficulty==='any'||e.question.difficulty===difficulty);
         const wanted=count==='all'?candidates.length:count;
         const used=new Set(),families=new Set(),usage=new Map(),chosen=[],actual=empty();

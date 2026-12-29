@@ -10,6 +10,7 @@
         {id:'year7-forces-revision',version:'1.4',date:'2027-05-03',topics:['SCI-7.2.2','SCI-7.2.3','SCI-7.2.4','SCI-FORCES-BALANCE','SCI-FORCES-CONTACT','SCI-FORCES-GRAVITY']},
         {id:'year7-cells-revision',version:'1.3',date:'2027-05-10',topics:['SCI-7.3.3','year7-cells-revision-cell-structures','year7-cells-revision-microscopy','year7-cells-revision-working-scientifically'],held:['year7-cells-revision-classification']}
     ].map(s=>Object.freeze({...s,topics:Object.freeze(s.topics),held:Object.freeze(s.held||[])})));
+    const dates=Object.freeze(['2027-05-12','2027-05-19','2027-05-26','2027-06-02','2027-06-09','2027-06-16','2027-06-23','2027-06-30']);
     const scopes=['continuous','week','fortnight','term','year','all'];
     const labels={current:'This week',earlier:'Earlier this term',previous:'Older learning',personal:'Personal targets'};
     const scopeLabels={continuous:'Continuous retrieval',week:'This week',fortnight:'This fortnight',term:'This term',year:'This year',all:'All released learning'};
@@ -20,7 +21,8 @@
         const weeks=[
             {year:2027,term:1,week:1,start:'2027-02-01',end:'2027-02-05'},
             {year:2027,term:2,week:1,start:'2027-05-03',end:'2027-05-07'},
-            {year:2027,term:2,week:2,start:'2027-05-10',end:'2027-05-14'}
+            {year:2027,term:2,week:2,start:'2027-05-10',end:'2027-05-14'},
+            ...dates.slice(1).map((d,i)=>{const mid=new Date(d+'T00:00:00Z'),day=n=>new Date(mid.valueOf()+n*86400000).toISOString().slice(0,10);return {year:2027,term:2,week:i+3,start:day(-2),end:day(2)}})
         ];
         const releases=sources.flatMap(s=>[...s.topics.map(topicId=>({topicId,status:'scheduled'})),...s.held.map(topicId=>({topicId,status:'held'}))].map(r=>({...r,bankId:s.id,bankVersion:s.version,date:s.date,continuous:true})));
         return {schema:1,revision:1,groups:[{code:group,yearLevel:'Year 7',weeks,releases}]};
@@ -28,10 +30,12 @@
     function select(banks,opts,rng=Math.random){
         if(!scopes.includes(opts.scope)||!['any','easy','standard','hard'].includes(opts.difficulty)||![10,20].includes(opts.count))
             throw Error('Choose a valid scope, difficulty and length.');
+        const date=opts.asOf??asOf;
+        if(!dates.includes(date))throw Error('Choose a valid fictional practice date.');
         const schedule=plan(banks);
         // This first delivery path supports only untimed single-answer MCQ.
         const eligibleBanks=banks.map(b=>({...b,questions:b.questions.filter(q=>q.type==='mcq')}));
-        const chosen=R.select(schedule,eligibleBanks,{group,asOf,scope:opts.scope,difficulty:opts.difficulty,count:opts.count,weights:R.defaults,targets:[]},rng);
+        const chosen=R.select(schedule,eligibleBanks,{group,asOf:date,scope:opts.scope,difficulty:opts.difficulty,count:opts.count,weights:R.defaults,targets:[],questionTargets:opts.scope==='continuous'?(opts.questionTargets??[]):[],exposure:opts.scope==='continuous'?(opts.exposure??{}):{}},rng);
         if(!chosen.questions.length)throw Error('No released questions match these choices.');
         return {...chosen,publicationId,weights:clone(R.defaults)};
     }
@@ -46,5 +50,5 @@
             settings:{fixedQuestionSet:true,shuffleQuestions:false,shuffleOptions:false,allowBack:true,showFinalScore:true,feedback:{afterEachQuestion:true,onResultsScreen:true,showCorrectAnswers:true,showExplanations:true}},
             questions:chosen.questions.map(e=>({...clone(e.question),source:{bankId:e.bankId,bankVersion:e.bankVersion,releaseDate:e.releaseDate,category:e.category},sourceTitle:titles.get(e.bankId)}))};
     }
-    return Object.freeze({publicationId,asOf,group,sources,scopes,labels,scopeLabels,plan,select,snapshot,activity});
+    return Object.freeze({publicationId,asOf,dates,group,sources,scopes,labels,scopeLabels,plan,select,snapshot,activity});
 });

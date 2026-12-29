@@ -153,6 +153,7 @@ const mixedPreview = activityParams.get("preview") === "continuous";
 const invalidPreviewLink = mixedPreview && ["activity","mode","class"].some(key=>activityParams.has(key));
 let mixedPreviewBanks = null;
 let mixedSnapshot = null;
+let mixedRemember = false;
 let selectedActivityId = mixedPreview ? "mixed-bank-practice" : activityParams.get("activity");
 const assignedClass = !mixedPreview && selectedActivityId && activityParams.get("mode") === "homework"
     ? (activityParams.get("class") ?? "").trim()
@@ -264,13 +265,24 @@ async function startMixedPreview(code,group,errorBox){
             difficulty:document.getElementById("mixedDifficulty").value||"any",
             count:Number(document.getElementById("mixedCount").value||20)};
         const useResourcePilot=document.getElementById("resourcePilot")?.checked===true;
-        const chosen=useResourcePilot
-            ? globalThis.SB3KResourcePilot.selectPilot(globalThis.SB3KResourcePilot.context(model.plan(banks),banks,model.group,model.asOf),model.publicationId)
-            : model.select(banks,options);
+        const date=document.getElementById("mixedDate").value||model.asOf;
+        if(!model.dates.includes(date))throw Error("Choose a valid fictional date.");
+        const pilot=globalThis.SB3KResourcePilot,personal=globalThis.SB3KPersonalRetrieval;
+        const ctx=pilot.context(model.plan(banks),banks,model.group,date);
+        const consent=document.getElementById("mixedRemember")?.checked===true;
+        options.asOf=date;
+        if(consent){
+            const profile=personal.read(sessionStorage,code);
+            const plan=personal.due(profile,ctx);
+            if(plan.state.lastDate&&date<plan.state.lastDate)throw Error("Choose a date on or after your last remembered fictional practice.");
+            options.questionTargets=plan.keys;options.exposure=plan.exposure;
+        }
+        const chosen=useResourcePilot?pilot.selectPilot(ctx,model.publicationId):model.select(banks,options);
         const nextActivity=model.activity(chosen,banks);
         if(useResourcePilot){nextActivity.resourcePilot=true;nextActivity.title="7.1 Resource Pilot";}
         checkQuestionTypes(nextActivity);
         resetQuizState();
+        mixedRemember=consent;
         Object.assign(student,{studentId:code,name:"",className:"TEST",identificationMethod:"studentId"});
         activity=nextActivity;
         document.getElementById("activityTitle").textContent=activity.title;
@@ -293,7 +305,7 @@ function renderMixedPreviewSummary(){
     if(!mixedPreview||!mixedSnapshot)return;
     const selection=mixedSnapshot.selection,model=globalThis.SB3KMixedPreview;
     const shortfall=selection.requested-activityQuestions.length;
-    document.getElementById("mixedSummaryContext").textContent=(activity.resourcePilot?"7.1 resource pilot":model.scopeLabels[selection.scope])+" • "+activityQuestions.length+" questions"+(shortfall?" ("+shortfall+" fewer than requested)":"")+" • Fictional schedule, 12/05/2027";
+    document.getElementById("mixedSummaryContext").textContent=(activity.resourcePilot?"7.1 resource pilot":model.scopeLabels[selection.scope])+" • "+activityQuestions.length+" questions"+(shortfall?" ("+shortfall+" fewer than requested)":"")+" • Fictional schedule, "+selection.asOf.split("-").reverse().join("/");
     const list=document.getElementById("mixedAllocation");list.replaceChildren();
     for(const category of Object.keys(model.labels)){
         const responses=studentResponses.filter(r=>r.source.category===category);
@@ -392,6 +404,21 @@ function updateResourcePilotControls(){
     }
 }
 document.getElementById("resourcePilot")?.addEventListener("change",updateResourcePilotControls);
+function clearSyntheticRetrievalHistory(){
+    if(!mixedPreview)return;
+    try{
+        globalThis.SB3KPersonalRetrieval.clear(sessionStorage);
+        mixedRemember=false;
+        document.getElementById("mixedRemember").checked=false;
+        document.getElementById("personalRetrievalSummary").classList.add("hidden");
+        document.getElementById("personalRetrievalCards").replaceChildren();
+        document.getElementById("syntheticHistoryEntryStatus").textContent="Fictional retrieval history cleared.";
+        if(sessionId)saveSession();
+        if(!document.getElementById("resultsArea").classList.contains("hidden"))renderResourcePilotResults(true);
+    }catch{document.getElementById("syntheticHistoryEntryStatus").textContent="History could not be cleared; close this tab to end the preview.";}
+}
+document.getElementById("clearSyntheticHistory")?.addEventListener("click",clearSyntheticRetrievalHistory);
+document.getElementById("clearSyntheticHistoryResults")?.addEventListener("click",clearSyntheticRetrievalHistory);
 
 /* ===== EVENT LISTENERS ===== */
 
@@ -590,7 +617,7 @@ function saveSession() {
         const snapshot = JSON.stringify({
             activity,
             activityQuestions,
-            ...(mixedPreview?{mixedSnapshot}:{}),
+            ...(mixedPreview?{mixedSnapshot,mixedRemember}:{}),
             currentQuestionIndex,
             selectedAnswer,
             questionDeadline,
@@ -649,6 +676,7 @@ function restoreSession(persistentKey) {
     if(mixedPreview && (!saved.mixedSnapshot || saved.mixedSnapshot.sessionId!==saved.sessionId || saved.mixedSnapshot.studentCode!==saved.student.studentId || !Array.isArray(saved.activityQuestions) || saved.activityQuestions.length!==saved.mixedSnapshot.items?.length))return;
     if(!mixedPreview && saved.finalResultPacket?.schemaVersion==="2.0")return;
     mixedSnapshot=mixedPreview?saved.mixedSnapshot:null;
+    mixedRemember=mixedPreview&&saved.mixedRemember===true;
     // Keep the original activity and shuffle order across content updates.
     ({
         activity, activityQuestions, currentQuestionIndex, selectedAnswer,
@@ -1802,18 +1830,63 @@ async function renderResourcePilotResults(showBreakdown) {
     const section=document.getElementById("resourceRecommendations");
     const cards=document.getElementById("resourceCards"),status=document.getElementById("resourceStatus");
     cards.replaceChildren();section.classList.toggle("hidden",!mixedPreview||!showBreakdown);
+    const personalSection=document.getElementById("personalRetrievalSummary");
+    personalSection.classList.add("hidden");
+    document.getElementById("personalRetrievalCards").replaceChildren();
     if(!mixedPreview||!showBreakdown)return;
     const attempt=sessionId,attemptActivity=activity;
     status.textContent="Checking your practice responses…";
     try{
         const banks=await loadMixedPreviewBanks(),model=globalThis.SB3KMixedPreview,pilot=globalThis.SB3KResourcePilot;
         if(sessionId!==attempt||activity!==attemptActivity||document.getElementById("resultsArea").classList.contains("hidden"))return;
-        const ctx=pilot.context(model.plan(banks),banks,model.group,model.asOf);
+        const ctx=pilot.context(model.plan(banks),banks,model.group,mixedSnapshot.selection.asOf);
         const recs=pilot.recommendations(ctx,activityQuestions,studentResponses);
-        globalThis.SB3KResourcePreviewUI.render(cards,status,recs);
+        const personal=globalThis.SB3KPersonalRetrieval,code=student.studentId;
+        let onComplete=null;
+        if(mixedRemember){
+            try{
+                const profile=personal.recordActivity(personal.read(sessionStorage,code),ctx,attempt,activityQuestions,studentResponses);
+                personal.save(sessionStorage,profile);
+                renderPersonalRetrieval(profile,ctx);
+                onComplete=(rec,answers)=>{
+                    if(!mixedRemember||sessionId!==attempt||student.studentId!==code||activity!==attemptActivity||document.getElementById("resultsArea").classList.contains("hidden"))return false;
+                    try{
+                        const updated=personal.recordFollowup(personal.read(sessionStorage,code),ctx,attempt,rec,answers);
+                        personal.save(sessionStorage,updated);renderPersonalRetrieval(updated,ctx);return true;
+                    }catch{document.getElementById("personalRetrievalStatus").textContent="Follow-up could not be remembered.";return false}
+                };
+            }catch{
+                personalSection.classList.remove("hidden");
+                document.getElementById("personalRetrievalStatus").textContent="Fictional history could not be saved. Your activity result is unchanged.";
+            }
+        }
+        globalThis.SB3KResourcePreviewUI.render(cards,status,recs,onComplete);
     }catch(error){
         if(sessionId===attempt&&activity===attemptActivity)status.textContent="Resource suggestions are unavailable. Your revision results are unchanged.";
     }
+}
+
+function renderPersonalRetrieval(profile,ctx){
+    const section=document.getElementById("personalRetrievalSummary"),list=document.getElementById("personalRetrievalCards");
+    const state=globalThis.SB3KPersonalRetrieval.derive(profile,ctx.eligible.asOf);
+    const display=d=>d.split("-").reverse().join("/");
+    list.replaceChildren();section.classList.remove("hidden");
+    document.getElementById("personalRetrievalStatus").textContent="Fictional history saved in this tab. Immediate follow-up is not delayed retention. Select Continuous retrieval and a later fictional date with the same code and consent.";
+    for(const c of ctx.concepts){
+        const t=state.targets[c.id];if(!t)continue;
+        const card=document.createElement("article");card.className="resource-rec";
+        const add=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;card.appendChild(el);};
+        add("h4",c.title);
+        add("p","Initial practice: "+t.initial.correct+" / "+t.initial.total+" correct ("+display(t.initial.date)+").");
+        if(t.immediate)add("p","Immediate follow-up: "+t.immediate.correct+" / "+t.immediate.total+" correct ("+display(t.immediate.date)+").");
+        if(t.delayed)add("p","Delayed review: "+t.delayed.correct+" / "+t.delayed.total+" correct ("+display(t.delayed.date)+").");
+        if(t.outcome==="partial")add("p","More distinct delayed questions are needed before drawing a conclusion.");
+        if(t.outcome==="retained-on-review")add("p","Recall was successful in this delayed review; the next interval is longer.");
+        if(t.outcome==="review-again")add("p","More practice suggested after the delayed review.");
+        add("strong",(t.due<=ctx.eligible.asOf?"Review due: ":"Next review: ")+display(t.due));
+        list.appendChild(card);
+    }
+    if(!list.children.length){const p=document.createElement("p");p.textContent="No concepts currently scheduled from the reviewed 7.1 questions.";list.appendChild(p);}
 }
 
 /* ===== GOOGLE SHEETS SUBMISSION ===== */
@@ -2557,7 +2630,8 @@ function returnToStart() {
     }
     resetQuizState();
     if(mixedPreview){
-        activity=emptyMixedPreviewActivity();mixedSnapshot=null;
+        activity=emptyMixedPreviewActivity();mixedSnapshot=null;mixedRemember=false;
+        document.getElementById("mixedRemember").checked=false;
         document.getElementById("resourcePilot").checked=false;
         updateResourcePilotControls();
         document.getElementById("activityTitle").textContent=activity.title;

@@ -50,14 +50,12 @@
         const actual={current:0,earlier:0,previous:questions.length,personal:0};
         return {publicationId,scheduleRevision:ctx.eligible.scheduleRevision,asOf:ctx.eligible.asOf,scope:'all',difficulty:'any',requested:ctx.concepts.length*2,actual,weights:clone(R.defaults),questions};
     }
-    function recommendations(ctx,questions,responses,{limit=3,retryCount=5,rng=Math.random}={}){
-        if(!Array.isArray(questions)||!Array.isArray(responses))return [];
-        const served=new Map(),seenFamilies=new Set();
+    function evidence(ctx,questions,responses){
+        if(!Array.isArray(questions)||!Array.isArray(responses))return new Map();
+        const served=new Map(),allowed=new Set(ctx.concepts.flatMap(c=>c.questions));
         for(const q of questions){
             if(!q?.source||typeof q.id!=='string')continue;
-            // Do not repeat stems already shown, even if their responses were skipped or timed out.
-            seenFamilies.add(R.family(q));
-            if(q.source.bankId!==BANK||q.source.bankVersion!==VERSION)continue;
+            if(!allowed.has(q.id)||q.source.bankId!==BANK||q.source.bankVersion!==VERSION)continue;
             const e=ctx.byId.get(q.id);
             if(e&&q.question===e.question.question&&q.source.releaseDate===e.releaseDate)
                 served.set(key(q.source,q.id),e);
@@ -70,6 +68,12 @@
             // Recompute correctness from the reviewed question, not a supplied percentage.
             if(!observed.has(e.questionId))observed.set(e.questionId,answer.selectedAnswer===e.question.answer);
         }
+        return observed;
+    }
+    function recommendations(ctx,questions,responses,{limit=3,retryCount=5,rng=Math.random}={}){
+        if(!Array.isArray(questions)||!Array.isArray(responses))return [];
+        const observed=evidence(ctx,questions,responses);
+        const seenFamilies=new Set(questions.filter(q=>q&&typeof q.question==='string').map(R.family));
         const ranked=[];
         for(const c of ctx.concepts){
             const evidence=c.questions.filter(id=>observed.has(id));
@@ -89,5 +93,5 @@
         }
         return ranked.sort((a,b)=>b.misses/b.attempted-a.misses/a.attempted||b.misses-a.misses||a.id.localeCompare(b.id)).slice(0,limit);
     }
-    return Object.freeze({BANK,VERSION,concepts,unitReleases,context,selectPilot,recommendations,shuffled});
+    return Object.freeze({BANK,VERSION,concepts,unitReleases,context,selectPilot,evidence,recommendations,shuffled});
 });

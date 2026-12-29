@@ -95,7 +95,21 @@
         </div>
         <p id="entryHelp" class="entry-help">Enter your five-digit code and class. Staging accepts only fictional TEST codes 00000–00099.</p>
         <div id="mixedPreviewOptions" class="identification-option hidden">
-            <p class="preview-notice">Fictional class preview · 12/05/2027. Use code 00000–00099 and class TEST. Results stay in this tab; nothing is sent to Google Sheets.</p>
+            <p class="preview-notice">Fictional class preview. Use code 00000–00099 and class TEST. Nothing is sent to Google Sheets.</p>
+            <label for="mixedDate">Fictional practice date</label>
+            <select id="mixedDate">
+                <option value="2027-05-12">12/05/2027</option><option value="2027-05-19">19/05/2027</option>
+                <option value="2027-05-26">26/05/2027</option><option value="2027-06-02">02/06/2027</option>
+                <option value="2027-06-09">09/06/2027</option><option value="2027-06-16">16/06/2027</option>
+                <option value="2027-06-23">23/06/2027</option><option value="2027-06-30">30/06/2027</option>
+            </select>
+            <label for="mixedRemember" style="display:flex;align-items:center;gap:.5rem">
+                <input id="mixedRemember" type="checkbox" style="width:auto;margin:0">
+                Remember fictional practice in this tab
+            </label>
+            <p class="entry-help">Opt in each session with the same TEST code to simulate delayed retrieval. Future dates have no newly released content in this pilot. Closing this tab normally clears its history.</p>
+            <button id="clearSyntheticHistory" type="button" class="secondary-button">Clear this tab's fictional retrieval history</button>
+            <p id="syntheticHistoryEntryStatus" class="entry-help" role="status"></p>
             <label for="mixedScope">What would you like to revise?</label>
             <select id="mixedScope">
                 <option value="continuous">Continuous retrieval — mix current and older learning</option>
@@ -114,7 +128,7 @@
             </select>
             <label for="mixedCount">Questions</label>
             <select id="mixedCount"><option value="10">10 questions</option><option value="20" selected>20 questions</option></select>
-            <p id="mixedScopeHelp" class="entry-help">Practise released Cells, Forces and Observing the Universe. The held classification subsection is excluded. No personal history is used in this preview.</p>
+            <p id="mixedScopeHelp" class="entry-help">Practise released Cells, Forces and Observing the Universe. The held classification subsection is excluded. Continuous retrieval reserves some places for due concepts when fictional history is enabled.</p>
             <label for="resourcePilot" style="display:flex;align-items:center;gap:.5rem">
                 <input id="resourcePilot" type="checkbox" style="width:auto;margin:0">
                 Start the 7.1 resource pilot
@@ -312,6 +326,12 @@
 
 
 
+        <section id="personalRetrievalSummary" class="revision-section hidden" aria-labelledby="personalHeading">
+            <h3 id="personalHeading">Your next retrieval reviews</h3>
+            <p id="personalRetrievalStatus" class="entry-help" role="status"></p>
+            <div id="personalRetrievalCards"></div>
+            <button id="clearSyntheticHistoryResults" type="button" class="secondary-button">Clear this tab's fictional retrieval history</button>
+        </section>
         <section id="resourceRecommendations" class="revision-section hidden" aria-labelledby="resourceHeading">
             <h3 id="resourceHeading">Targeted revision resources</h3>
             <p id="resourceStatus" class="entry-help" role="status"></p>
@@ -348,7 +368,7 @@
 
     <div class="footer-text">
         <strong>
-            StudyBuddy 3000 Prototype v0.5.9
+            StudyBuddy 3000 Prototype v0.6.0
         </strong>
 
         <span>
@@ -359,11 +379,12 @@
 
 <script src="staging-config.js?v=0.5.8"></script>
 <script src="teacher/scheduler/scheduler.js?v=1"></script>
-<script src="teacher/scheduler/retrieval.js?v=1"></script>
-<script src="teacher/scheduler/student-preview.js?v=1"></script>
-<script src="teacher/scheduler/resource-recommendations.js?v=1"></script>
-<script src="teacher/scheduler/resource-preview-ui.js?v=1"></script>
-<script src="script.js?v=0.5.9"></script>
+<script src="teacher/scheduler/retrieval.js?v=2"></script>
+<script src="teacher/scheduler/student-preview.js?v=2"></script>
+<script src="teacher/scheduler/resource-recommendations.js?v=2"></script>
+<script src="teacher/scheduler/resource-preview-ui.js?v=2"></script>
+<script src="teacher/scheduler/personal-retrieval.js?v=1"></script>
+<script src="script.js?v=0.6.0"></script>
 
 </body>
 </html>
