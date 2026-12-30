@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SB3K · Quiz editor</title>
+<style>
+:root{color-scheme:light;--navy:#102e4b;--teal:#087c82;--ink:#17334a;--muted:#526b7c;--line:#d6e2e8;--bg:#eef4f7}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 system-ui,sans-serif;color:var(--ink)}header{background:var(--navy);color:white;padding:18px max(20px,calc((100vw - 1500px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}h1,h2,h3,p{margin:0}h1{font-size:24px}h2{font-size:18px}h3{font-size:15px}small,.muted{color:var(--muted)}header small{color:#b8d7df}.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.toolbar button{background:#fff;color:var(--navy)}.toolbar a{color:white;text-decoration:none;border:1px solid #64869b;border-radius:7px;padding:9px 13px;font-weight:600}button,input,textarea,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);font-weight:600;padding:9px 13px}button:hover:not(:disabled){border-color:var(--teal);background:#e4f3f2}button:disabled{opacity:.45;cursor:not-allowed}button.primary{background:var(--teal);color:white;border-color:var(--teal)}button.danger{color:#a52534}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #39a9ae;outline-offset:2px}main{max-width:1540px;margin:auto;padding:18px;display:grid;grid-template-columns:300px minmax(0,1fr) 310px;gap:16px;align-items:start}.card{background:white;border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 2px 8px #17334a09}.stack{display:grid;gap:14px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.between{justify-content:space-between}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wide{grid-column:1/-1}label{font-weight:600;display:grid;gap:5px}input:not([type=radio]):not([type=checkbox]),textarea,select{border:1px solid #b8cbd6;border-radius:6px;padding:9px;width:100%;min-width:0;background:white;color:var(--ink)}textarea{min-height:80px;resize:vertical}.check{display:flex;align-items:center;font-weight:400;gap:8px}input[type=radio],input[type=checkbox]{accent-color:var(--teal);width:17px;height:17px;flex:none}.q-list{max-height:57vh;overflow:auto;display:grid;gap:6px}.q-list button{text-align:left;font-weight:500;display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start;padding:9px;overflow-wrap:anywhere}.q-list button.active{border-color:var(--teal);background:#e3f5f2;box-shadow:inset 3px 0 var(--teal)}.q-list small{display:block}.num{background:#eaf1f5;border-radius:5px;text-align:center;font-weight:700}.option{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}.tag{display:grid;grid-template-columns:1fr 1.5fr auto;gap:8px;align-items:center}.section{border-top:1px solid var(--line);padding-top:14px}details summary{cursor:pointer;font-weight:700}details[open] summary{margin-bottom:12px}.preview-answer{width:100%;text-align:left;overflow-wrap:anywhere}.preview-answer.active{background:#dceef2;border-color:#087c82;box-shadow:inset 0 0 0 1px #087c82}.preview-answer.right{background:#d8f1e3;border-color:#429a6a}.preview-answer.wrong{background:#fce4e4;border-color:#b95858}.status{border-radius:8px;background:#e6f3f2;padding:10px;color:#135d61}.invalid{background:#fff0e4;color:#8c421e}.error-list{max-height:240px;overflow:auto;margin:8px 0 0;padding-left:20px;font-size:13px}.notice{max-width:1540px;margin:14px auto 0;padding:0 18px;color:var(--muted)}#message{min-height:1.4em;font-size:14px}#preview p{overflow-wrap:anywhere}.empty{padding:24px;text-align:center;color:var(--muted)}@media(max-width:1100px){main{grid-template-columns:260px minmax(0,1fr)}aside.preview-col{grid-column:2}}@media(max-width:720px){main{display:flex;flex-direction:column;padding:12px}.card,.stack{width:100%}.q-list{max-height:230px}.fields{grid-template-columns:1fr}.tag{grid-template-columns:1fr 1fr auto}header{padding:15px}} 
+dialog{border:1px solid var(--line);border-radius:14px;color:var(--ink);width:min(900px,95vw);max-height:90vh;padding:22px;overflow:auto}dialog::backdrop{background:#102e4b99}.library-entry{border:1px solid var(--line);border-radius:9px;padding:12px;display:grid;gap:8px}.library-entry h3{overflow-wrap:anywhere}.library-revs{display:grid;gap:8px;max-height:260px;overflow:auto}.revision-row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.library-info{font-size:13px;color:var(--muted)}
+#review-dialog{width:min(1000px,95vw)}.review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.review-stat{background:#edf5f6;border-radius:8px;padding:12px}.review-stat strong{display:block;font-size:24px;color:var(--navy)}.review-table{border-collapse:collapse;width:100%;font-size:14px}.review-table th,.review-table td{text-align:left;padding:8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.review-table th{background:#edf5f6}.review-table td:nth-child(n+2),.review-table th:nth-child(n+2){text-align:right}.review-scroll{overflow:auto;max-height:300px}.review-chips{display:flex;gap:6px;flex-wrap:wrap}.review-chips button{padding:3px 8px;font-size:13px}.review-issue{border-left:3px solid #c17d40;padding-left:10px}.review-bar{height:7px;background:#dce8ea;border-radius:5px;overflow:hidden;margin-top:4px}.review-bar span{display:block;height:100%;background:var(--teal)}@media(max-width:600px){.review-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.review-table{font-size:12px}}
+#bulk-dialog{width:min(1050px,95vw)}#bulk-text{min-height:170px;font:13px/1.45 ui-monospace,monospace}#bulk-preview .review-table td{text-align:left;vertical-align:top;white-space:pre-wrap}#bulk-preview .review-table th{text-align:left}#bulk-preview .review-table td:first-child{white-space:nowrap}#bulk-preview .review-scroll{max-height:320px}#bulk-preview .review-table td:nth-child(2){min-width:200px}.bulk-help{background:#edf5f6;border-radius:8px;padding:12px;font-size:13px;overflow-wrap:anywhere}
+#generate-dialog{width:min(1050px,95vw)}#generate-tags{min-height:130px}#generate-preview .review-table td{text-align:left;vertical-align:top}#generate-preview .review-table th{text-align:left}#generate-preview .review-scroll{max-height:330px}
+</style>
+</head>
+<body>
+<header><div><h1>SB3K · Quiz editor</h1><small>Teacher activity authoring</small></div><div class="toolbar"><a href="../workspace/index.html">Teacher workspace</a><a href="../assignments/index.html">Assignments</a><button id="library">Activity library</button><button id="save-revision">Save revision</button><button id="new">New quiz</button><button id="sample">Load example</button><button id="import">Import JSON</button><input id="file" type="file" accept=".json,application/json" hidden><button class="primary" id="export">Export activity JSON</button><button id="prepare">Prepare for review</button></div></header>
+<div class="notice"><span id="message" role="status">Drafts stay in this browser. Exported files are not published automatically.</span></div>
+<main>
+<aside class="stack">
+<section class="card stack"><div class="row between"><h2>Question bank</h2><span id="count" class="muted"></span></div><input id="search" type="search" aria-label="Search questions" placeholder="Search questions or tags"><div class="q-list" id="questions"></div><button class="primary" id="add">+ Add question</button><button id="addtf">+ True / false</button><button id="bulk-import">Import question bank</button><button id="generate-quiz">Generate quiz from bank</button></section>
+<section class="card stack"><h2>Activity check</h2><div id="validation" aria-live="polite"></div><small id="stats"></small><button id="review-bank">Review question bank</button></section>
+</aside>
+<div class="stack">
+<section class="card"><details id="meta-details" open><summary>Activity details &amp; settings</summary><div id="metadata" class="stack"></div></details></section>
+<section class="card stack" id="editor"></section>
+</div>
+<aside class="preview-col stack"><section class="card stack"><h2>Question preview</h2><small>Try the selected question as a student. No results are sent.</small><div id="preview" class="stack"></div></section></aside>
+</main>
+<dialog id="library-dialog" aria-labelledby="library-title"><div class="stack"><div class="row between"><h2 id="library-title">Activity library</h2><button id="close-library">Close</button></div><p class="muted">Saved revisions are stored on this browser only. Export a backup before changing devices or clearing browser data.</p><div class="toolbar"><button id="backup-library">Export library backup</button><button id="restore-library">Import backup</button><input id="library-file" type="file" accept=".json,application/json" hidden></div><input id="library-search" type="search" aria-label="Search activities" placeholder="Search by title, ID, topic or subject"><label class="check"><input id="include-archived" type="checkbox"> Show archived activities</label><p id="library-message" role="status"></p><div id="library-list" class="stack"></div></div></dialog>
+<dialog id="review-dialog" aria-labelledby="review-title"><div class="stack"><div class="row between"><h2 id="review-title">Question bank review</h2><button id="close-review">Close</button></div><p class="muted">Review evidence before publishing. These suggestions do not change questions or replace teacher judgement.</p><div id="review-content" class="stack"></div></div></dialog>
+<dialog id="bulk-dialog" aria-labelledby="bulk-title"><div class="stack"><div class="row between"><h2 id="bulk-title">Import question bank</h2><button id="bulk-close">Close</button></div><p class="muted">Paste cells copied from a spreadsheet or open a CSV / TSV file. Check every row before appending to your working draft.</p><div class="row"><button id="bulk-template">Download CSV template</button><button id="bulk-open-file">Open CSV / TSV</button><input id="bulk-file" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" hidden></div><div class="bulk-help"><strong>Required columns:</strong> Question, Option A, Option B, Correct. Add Option C–F as needed (leave unused options blank). Correct accepts A–F or 1–6. Optional: Marks (default 1), Difficulty (easy / standard / hard), Feedback, Curriculum IDs and Curriculum Names (paired with | separators).</div><label for="bulk-text">Question rows, including column headings</label><textarea id="bulk-text" spellcheck="false" placeholder="Question,Option A,Option B,Option C,Option D,Correct"></textarea><div class="row"><button id="bulk-check" class="primary">Preview import</button><button id="bulk-apply" disabled>Append questions</button><span id="bulk-status" role="status" class="muted"></span></div><div id="bulk-preview" class="stack"></div></div></dialog>
+<dialog id="generate-dialog" aria-labelledby="generate-title"><div class="stack"><div class="row between"><h2 id="generate-title">Generate quiz from bank</h2><button id="generate-close">Close</button></div><p class="muted">Select a fixed quiz from the current working bank. The source bank stays unchanged.</p><div class="status"><label for="generate-revision-target">Revision targets (optional)</label><textarea id="generate-revision-target" rows="2" maxlength="2000" placeholder='["SCI-7.1.1","SCI-7.1.3"]' spellcheck="false"></textarea><div class="row"><button type="button" id="generate-apply-target">Apply revision targets</button><button type="button" id="generate-clear-target">Clear revision targets</button></div><p class="muted">Paste the curriculum tag list only from the revision plan. Do not include student codes, class names, scores or other personal details.</p><p id="generate-target-status" role="status" class="muted"></p></div><label>Classroom preset<select id="generate-preset"><option value="custom">Custom assessment</option><option value="quick-check">Quick check (10 questions)</option><option value="lesson-review">Lesson review (20 questions)</option><option value="topic-revision">Topic revision (30 questions)</option><option value="extended-revision">Extended revision (50 questions)</option></select><small id="generate-preset-note">Choose a preset or configure a custom quiz below.</small></label><div class="fields"><label>New activity ID<input id="generate-id" placeholder="my-quiz"></label><label>New quiz title<input id="generate-name"></label><label>Number of questions<input type="number" min="1" max="500" step="1" id="generate-count"></label><label>Difficulty<select id="generate-difficulty"><option value="any">Any difficulty</option><option value="mixed">Mixed labelled levels (balance where possible)</option><option value="easy">Easy only</option><option value="standard">Standard only</option><option value="hard">Hard only</option><option value="unspecified">Not specified only</option></select></label><label>Selection strategy<select id="generate-strategy"><option value="coverage">Prioritise curriculum coverage</option><option value="random">Random selection</option></select></label><label>Time per question<select id="generate-timer"><option value="inherit">Use bank settings</option><option value="untimed">Untimed</option><option value="normal">Normal (30 s)</option><option value="turbo">Turbo (15 s)</option><option value="insane">Insane (5 s)</option></select></label><label>Question feedback<select id="generate-feedback"><option value="inherit">Use bank settings</option><option value="immediate">Immediate answers and explanations</option><option value="withhold">Withhold per-question feedback</option></select></label><label>Curriculum tags (optional; choose multiple)<select id="generate-tags" multiple size="5"></select><small>None selected = all questions. Selected tags match any of those tags.</small></label></div><button id="generate-preview-button" class="primary">Generate preview / reroll</button><div id="generate-status" class="muted" role="status"></div><div id="generate-preview" class="stack"></div><div class="row"><button id="generate-save" class="primary" disabled>Save as new library activity</button><button id="generate-download" disabled>Download generated JSON</button></div><small>Review the selected questions and marks. A saved generated quiz is a new editable library activity, not a published assignment.</small></div></dialog>
+<script id="builder-model">
+const Builder=(()=>{
+const clone=x=>JSON.parse(JSON.stringify(x)), object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x), nonempty=x=>typeof x==='string'&&x.trim()!=='';
+const flags=['shuffleQuestions','shuffleOptions','allowBack','showFinalScore'], feedbackFlags=['afterEachQuestion','onResultsScreen','showCorrectAnswers','showExplanations'];
+function codeFields(){return {"studentId":{"enabled":true,"required":true},"name":{"enabled":false,"requiredWithoutStudentId":false},"class":{"enabled":true,"required":true,"requiredWithoutStudentId":false}}}
+function normaliseIdentity(a){const f=a?.studentFields;if(f?.studentId?.enabled===true&&f.studentId.required===false&&f?.name?.enabled===true&&f.name.requiredWithoutStudentId===true&&f?.class?.enabled===true&&f.class.requiredWithoutStudentId===true){a.studentFields=codeFields()}return a}
+function newActivity(){return {activityId:'',title:'',subject:'Science',yearLevel:'Year 7',topic:'',version:'1.0',mode:'practice',settings:{shuffleQuestions:false,shuffleOptions:false,allowBack:true,showFinalScore:true,feedback:{afterEachQuestion:true,onResultsScreen:true,showCorrectAnswers:true,showExplanations:true},passingPercentage:50},studentFields:codeFields(),questions:[]}}
+function nextId(a){const ids=new Set(a.questions.map(q=>q.id));let n=1;while(ids.has('q'+n))n++;return 'q'+n}
+function newQuestion(a,tf=false){return {id:nextId(a),type:'mcq',curriculum:[],question:'',options:tf?['True','False']:['','','',''],answer:'',marks:1,feedback:''}}
+function duplicate(a,i){const q=clone(a.questions[i]);q.id=nextId(a);a.questions.splice(i+1,0,q);return i+1}
+function move(a,i,d){const j=i+d;if(j<0||j>=a.questions.length)return i;[a.questions[i],a.questions[j]]=[a.questions[j],a.questions[i]];return j}
+const normalShort=v=>v.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase().normalize('NFC');
+const validShort=v=>typeof v==='string'&&v.length<=200&&normalShort(v).length>0&&normalShort(v).length<=200;
+function validShortKeys(a){return Array.isArray(a)&&a.length>=1&&a.length<=10&&a.every(validShort)&&new Set(a.map(normalShort)).size===a.length}
+// Numerical answers use up to 15 significant decimal digits, with inclusive absolute tolerance.
+const significantDigits = text => text.split(/[eE]/)[0].replace(/[^0-9]/g,"").replace(/^0+|0+$/g,"").length;
+const validNumber = n => typeof n==="number" && Number.isFinite(n) && (n===0 || (Math.abs(n)>=1e-300 && Math.abs(n)<=1e300)) && significantDigits(String(n))<=15;
+function parseNumberAnswer(raw) {
+    if (typeof raw!=="string" || raw.length>100) return null;
+    const text=raw.trim();
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text) || significantDigits(text)>15) return null;
+    const n=Number(text);
+    return validNumber(n) && (n!==0 || significantDigits(text)===0) ? n : null;
+}
+function decimalWithin(value, expected, tolerance) {
+    if (!validNumber(value)||!validNumber(expected)||!validNumber(tolerance)||tolerance<0) return false;
+    const parts = n => {
+        const [mantissa,exponent="0"]=String(Math.abs(n)).split("e");
+        return {digits:mantissa.replace(".",""),scale:Number(exponent)-(mantissa.split(".")[1]||"").length};
+    };
+    const p=[value,expected,tolerance].map(parts), scale=Math.min(...p.map(n=>n.scale));
+    const strip=s=>s.replace(/^0+(?=\d)/,"");
+    const [a,b,t]=p.map(n=>strip(n.digits+"0".repeat(n.scale-scale)));
+    const cmp=(x,y)=>x.length-y.length || (x===y?0:x>y?1:-1);
+    function arithmetic(x,y,add) {
+        if(!add&&cmp(x,y)<0)[x,y]=[y,x];
+        let carry=0,out="",i=x.length-1,j=y.length-1;
+        while(i>=0||j>=0) {
+            let n=(i>=0?Number(x[i--]):0)+(add?1:-1)*(j>=0?Number(y[j--]):0)+carry;
+            carry=add?Math.floor(n/10):n<0?-1:0;
+            out=String((n+10)%10)+out;
+        }
+        return strip((add&&carry?String(carry):"")+out);
+    }
+    return cmp(arithmetic(a,b,(value<0)!==(expected<0)),t)<=0;
+}
+function correctOptions(q){return q.type==='number'?[q.answer]:q.type==='mcq'?[q.answer]:q.answers}
+function numericKey(q){return validNumber(q.answer)&&validNumber(q.tolerance)&&q.tolerance>=0}
+
+function setType(q,type){if(type===q.type)return;
+ if(type==='number'){delete q.options;delete q.answers;q.answer=null;q.tolerance=0}
+ else if(type==='short_answer'){q.answers=q.type==='number'?[]:correctOptions(q).filter(Boolean);delete q.answer;delete q.options;delete q.tolerance}
+ else if(type==='multi_select'||type==='mcq'){if(q.type==='short_answer'||q.type==='number'){q.options=['','','',''];delete q.answers;delete q.tolerance;q.answer=''}
+ if(type==='multi_select'){q.answers=q.answer?[q.answer]:[];delete q.answer}else if(q.type!=='short_answer'&&q.type!=='number'){q.answer=q.answers?.length===1?q.answers[0]:'';delete q.answers}}
+ else throw Error('Unsupported question type');q.type=type}
+function setOption(q,i,value){const old=q.options[i];if(old!==''&&q.options.indexOf(old)===i){if(q.type==='multi_select')q.answers=q.answers.map(a=>a===old?value:a).filter(Boolean);else if(old===q.answer)q.answer=value}q.options[i]=value}
+function removeOption(q,i){if(q.options.length<=2)return;if(q.type==='multi_select')q.answers=q.answers.filter(a=>a!==q.options[i]);else if(q.options[i]===q.answer)q.answer='';q.options.splice(i,1)}
+function safeImage(s){return typeof s==='string'&&(/^(activities\/images\/)[a-zA-Z0-9_./% -]+$/.test(s)&&!s.includes('..')||/^https:\/\/[^\s]+$/i.test(s))}
+function validate(a){const errors=[];const err=(k,m)=>errors.push({key:k,message:m});
+if(!object(a)){err('activity','Activity must be an object.');return errors}
+for(const k of ['activityId','title','subject','yearLevel','topic','version'])if(!nonempty(a[k]))err('activity',k+' is required.');
+if(nonempty(a.activityId)&&!/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(a.activityId))err('activity','Activity ID must use letters, numbers, hyphens or underscores.');
+if(!['practice','homework'].includes(a.mode))err('activity','Select practice or homework mode.');
+if(!object(a.settings))err('settings','Missing settings.');else{if(a.settings.timerMode!==undefined&&!['untimed','normal','turbo','insane'].includes(a.settings.timerMode))err('settings','Choose a valid timer mode.');if(a.settings.fixedQuestionSet!==undefined&&typeof a.settings.fixedQuestionSet!=='boolean')err('settings','Fixed question set must be true or false.');for(const k of flags)if(typeof a.settings[k]!=='boolean')err('settings',k+' must be true or false.');if(!Number.isFinite(a.settings.passingPercentage)||a.settings.passingPercentage<0||a.settings.passingPercentage>100)err('settings','Passing percentage must be 0–100.');for(const k of feedbackFlags)if(typeof a.settings.feedback?.[k]!=='boolean')err('settings','Feedback '+k+' must be true or false.')}
+if(a.studentFields?.studentId?.enabled!==true||a.studentFields?.studentId?.required!==true||a.studentFields?.name?.enabled!==false||a.studentFields?.name?.requiredWithoutStudentId!==false||a.studentFields?.class?.enabled!==true||a.studentFields?.class?.required!==true||a.studentFields?.class?.requiredWithoutStudentId!==false)err('settings','Five-digit Student ID and class are required; names disabled.');
+if(!Array.isArray(a.questions)||!a.questions.length){err('questions','Add at least one question.');return errors}
+const ids=new Set();a.questions.forEach((q,i)=>{const k='q'+i,e=m=>err(k,'Q'+(i+1)+': '+m);
+if(!object(q)){e('Invalid question.');return}if(!['mcq','multi_select','short_answer','number'].includes(q.type))e('Unsupported question type.');
+if(!nonempty(q.id))e('Question ID is required.');else if(ids.has(q.id))e('Duplicate question ID.');ids.add(q.id);
+if(!nonempty(q.question))e('Enter question text.');
+if(q.type==='number'){if('options' in q||'answers' in q||!numericKey(q))e('Enter a finite numerical answer and non-negative tolerance (up to 15 significant digits).')}else if(q.type==='short_answer'){if('answer' in q||'options' in q||!validShortKeys(q.answers))e('Enter 1–10 distinct accepted answers, each 1–200 characters.')}else if(!Array.isArray(q.options)||q.options.length<2||q.options.length>6)e('Provide 2–6 options.');else{if(q.options.some(o=>!nonempty(o)))e('Complete every option.');if(new Set(q.options.map(o=>typeof o==='string'?o.trim().toLowerCase():o)).size!==q.options.length)e('Options must be distinct.');if(q.type==='multi_select'){if('answer' in q||!Array.isArray(q.answers)||q.answers.length<2||new Set(q.answers).size!==q.answers.length||q.answers.some(a=>!nonempty(a)||!q.options.includes(a)))e('Choose at least two distinct correct answers from the options.')}else if('answers' in q||!nonempty(q.answer)||!q.options.includes(q.answer))e('Choose a correct answer.')}
+if(!Number.isSafeInteger(q.marks)||q.marks<1)e('Marks must be a positive whole number.');
+if(q.feedback!==undefined&&typeof q.feedback!=='string')e('Feedback must be text.');
+if(q.difficulty!==undefined&&!['easy','standard','hard'].includes(q.difficulty))e('Choose a supported difficulty.');
+if(!Array.isArray(q.curriculum)||q.curriculum.some(t=>!object(t)||!nonempty(t.id)||!nonempty(t.name)))e('Every curriculum tag needs an ID and name.');else if(new Set(q.curriculum.map(t=>t.id)).size!==q.curriculum.length)e('Curriculum tag IDs must be distinct.');
+if(q.image!==undefined&&(!object(q.image)||!safeImage(q.image.src)||!nonempty(q.image.alt)||q.image.caption!==undefined&&typeof q.image.caption!=='string'))e('Image requires an activities/images/ or HTTPS reference and alt text.');
+});return errors}
+function parse(raw){const a=normaliseIdentity(JSON.parse(raw));const errors=validate(a);if(errors.length)throw Error(errors.slice(0,5).map(e=>e.message).join(' '));return a}
+function serialise(a){const errors=validate(a);if(errors.length)throw Error(errors[0].message);return JSON.stringify(a,null,2)+'\n'}
+function reviewBank(a){
+  const questions=Array.isArray(a?.questions)?a.questions:[],tags=new Map(),prompts=new Map(),answerGroups=new Map();
+  const difficulty={easy:0,standard:0,hard:0,unspecified:0},untagged=[],noFeedback=[],invalidAnswers=[],duplicates=[],runs=[];
+  let totalMarks=0,run=[],previous=-1;
+  const normal=v=>typeof v==='string'?v.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase():'';
+  const finishRun=()=>{if(run.length>=3)runs.push({position:previous+1,indices:run});run=[]};
+  questions.forEach((q,i)=>{
+    const mark=Number.isSafeInteger(q?.marks)&&q.marks>0?q.marks:0;totalMarks+=mark;
+    const d=q?.difficulty;difficulty[['easy','standard','hard'].includes(d)?d:'unspecified']++;
+    const prompt=normal(q?.question);if(prompt){if(!prompts.has(prompt))prompts.set(prompt,[]);prompts.get(prompt).push(i)}
+    if(!normal(q?.feedback))noFeedback.push(i);
+    const validTags=(Array.isArray(q?.curriculum)?q.curriculum:[]).filter(t=>typeof t?.id==='string'&&t.id.trim()&&typeof t.name==='string'&&t.name.trim());
+    if(!validTags.length)untagged.push(i);
+    const counted=new Set();
+    for(const t of validTags){const id=t.id.trim(),name=t.name.trim();if(!tags.has(id))tags.set(id,{id,names:new Set(),indices:[],marks:0});const group=tags.get(id);group.names.add(name);if(!counted.has(id)){counted.add(id);group.indices.push(i);group.marks+=mark}}
+    if(q?.type==='number'){if(!numericKey(q))invalidAnswers.push(i);finishRun();previous=-1;return}
+    if(q?.type==='short_answer'){if(!validShortKeys(q.answers))invalidAnswers.push(i);finishRun();previous=-1;return}
+    if(q?.type==='multi_select'){if(!Array.isArray(q.answers)||q.answers.length<2||new Set(q.answers).size!==q.answers.length||q.answers.some(a=>!normal(a)||!Array.isArray(q.options)||q.options.filter(o=>o===a).length!==1))invalidAnswers.push(i);finishRun();previous=-1;return}
+    const opts=q?.options,n=Array.isArray(opts)?opts.length:0,pos=n>=2&&n<=6&&normal(q?.answer)&&opts.filter(o=>o===q.answer).length===1?opts.indexOf(q.answer):-1;
+    if(pos<0){invalidAnswers.push(i);finishRun();previous=-1;return}
+    if(!answerGroups.has(n))answerGroups.set(n,{options:n,counts:Array(n).fill(0),indices:[]});
+    const group=answerGroups.get(n);group.counts[pos]++;group.indices.push(i);
+    if(pos!==previous){finishRun();previous=pos}run.push(i);
+  });
+  finishRun();
+  for(const indices of prompts.values())if(indices.length>1)duplicates.push(indices);
+  const coverage=[...tags.values()].map(t=>({...t,names:[...t.names].sort()})).sort((x,y)=>x.id.localeCompare(y.id,undefined,{numeric:true}));
+  const distribution=[...answerGroups.values()].sort((x,y)=>x.options-y.options).map(g=>({...g,uneven:g.indices.length>=g.options&&Math.max(...g.counts)-Math.min(...g.counts)>1}));
+  return {total:questions.length,totalMarks,tagged:questions.length-untagged.length,coverage,difficulty,untagged,noFeedback,invalidAnswers,duplicates,runs,distribution,shuffleOptions:a?.settings?.shuffleOptions===true,shuffleQuestions:a?.settings?.shuffleQuestions===true};
+}
+const bulkHeaders=['Question','Option A','Option B','Option C','Option D','Option E','Option F','Correct','Marks','Difficulty','Feedback','Curriculum IDs','Curriculum Names'];
+const bulkLimit=500,bulkTextLimit=1000000;
+function bulkTemplate(){
+ const rows=[bulkHeaders,['Which planet is our home?','Earth','Mars','Venus','Jupiter','','','A','1','easy','Earth is our home planet.','SCI-7.1.5','Observing the Universe'],['Earth orbits the Sun.','True','False','','','','','1','1','standard','Earth moves around the Sun.','SCI-7.1.5','Observing the Universe']];
+ return rows.map(row=>row.map(v=>'"'+v.replace(/"/g,'""')+'"').join(',')).join('\r\n')+'\r\n';
+}
+function bulkRows(raw){
+ if(typeof raw!=='string'||raw.length>bulkTextLimit)throw Error('Use a text file or paste of at most 1 million characters.');
+ const text=raw.replace(/^\uFEFF/,'').replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+ const header=text.split('\n').find(line=>line.trim())||'',delimiter=header.includes('\t')?'\t':',',rows=[];
+ let row=[],field='',quoted=false,closed=false,line=1,start=1;
+ const pushField=()=>{row.push(field);field='';closed=false};
+ const pushRow=()=>{pushField();if(row.some(x=>x.trim()))rows.push({line:start,cells:row});if(rows.length>bulkLimit+1)throw Error('Import at most '+bulkLimit+' questions at once.');row=[]};
+ for(let i=0;i<text.length;i++){
+  const c=text[i];
+  if(quoted){if(c==='"'){if(text[i+1]==='"'){field+='"';i++}else{quoted=false;closed=true}}else{field+=c;if(c==='\n')line++}continue}
+  if(c===delimiter){pushField();continue}
+  if(c==='\n'){pushRow();line++;start=line;continue}
+  if(closed)throw Error('Line '+line+': unexpected text after a quoted cell.');
+  if(c==='"'){if(field!=='')throw Error('Line '+line+': quote inside an unquoted cell.');quoted=true}else field+=c;
+ }
+ if(quoted)throw Error('Line '+start+': unclosed quoted cell.');
+ if(field||row.length||closed)pushRow();
+ return rows;
+}
+function emptyPlaceholder(q){return q&&JSON.stringify(q)===JSON.stringify({...newQuestion({questions:[]}),id:q.id})}
+function bulkPreview(raw,a){
+ const errors=[],warnings=[],questions=[];
+ const fail=(line,message)=>errors.push({line,message});
+ let rows;try{rows=bulkRows(raw)}catch(e){fail(null,e.message);return {questions,errors,warnings,removePlaceholder:false}}
+ if(rows.length<2){fail(null,'Include a header row and at least one question.');return {questions,errors,warnings,removePlaceholder:false}}
+ const header=rows.shift(),normal=s=>s.trim().toLowerCase().replace(/[ _-]+/g,' '),names=header.cells.map(normal),allowed=bulkHeaders.map(normal);
+ const keys=new Set();names.forEach((name,i)=>{if(!name||!allowed.includes(name))fail(header.line,'Unrecognised column '+(i+1)+': '+header.cells[i]);else if(keys.has(name))fail(header.line,'Duplicate column '+header.cells[i]+'.');keys.add(name)});
+ for(const name of ['question','option a','option b','correct'])if(!keys.has(name))fail(header.line,'Missing column: '+name+'.');
+ if(errors.length)return {questions,errors,warnings,removePlaceholder:false};
+ const existing=Array.isArray(a?.questions)?a.questions:[],removePlaceholder=existing.length===1&&emptyPlaceholder(existing[0]),preserved=removePlaceholder?[]:existing;
+ if(preserved.length+rows.length>bulkLimit)fail(null,'The working bank would exceed '+bulkLimit+' questions. Split it into separate activities.');
+ const ids=new Set(existing.map(q=>q.id)),prompts=new Map(),answerText=s=>s.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();
+ preserved.forEach((q,i)=>{if(q.question?.trim())prompts.set(answerText(q.question),'existing Q'+(i+1))});
+ let next=1;
+ for(const {line,cells} of rows){
+  const initialErrors=errors.length;if(cells.length!==names.length){fail(line,'Expected '+names.length+' columns, found '+cells.length+'.');continue}
+  const fields=Object.fromEntries(names.map((name,i)=>[name,cells[i].trim()])),get=name=>fields[name]??'';
+  const opts='abcdef'.split('').map(x=>get('option '+x));let last=opts.length-1;while(last>=0&&!opts[last])last--;
+  if(last<1||opts.slice(0,last+1).some(v=>!v))fail(line,'Provide 2–6 consecutive options starting at A.');
+  const options=opts.slice(0,last+1),correct=get('correct').toUpperCase(),position=/^[A-F]$/.test(correct)?correct.charCodeAt(0)-65:/^[1-6]$/.test(correct)?Number(correct)-1:-1;
+  if(position<0||position>=options.length||!options[position])fail(line,'Correct must identify a non-blank option (A–F or 1–6).');
+  const markText=get('marks'),marks=markText===''?1:/^[1-9]\d*$/.test(markText)?Number(markText):NaN;
+  if(!Number.isSafeInteger(marks)||marks<1)fail(line,'Marks must be a positive whole number.');
+  const difficulty=get('difficulty').toLowerCase();if(difficulty&&!['easy','standard','hard'].includes(difficulty))fail(line,'Difficulty must be easy, standard or hard.');
+  const idText=get('curriculum ids'),nameText=get('curriculum names'),tagIds=idText?idText.split('|').map(v=>v.trim()):[],tagNames=nameText?nameText.split('|').map(v=>v.trim()):[];
+  if(tagIds.length!==tagNames.length||tagIds.some(v=>!v)||tagNames.some(v=>!v))fail(line,'Pair each curriculum ID with a name using the same number of | separators.');
+  if(new Set(tagIds).size!==tagIds.length)fail(line,'Duplicate curriculum ID in this question.');
+  while(ids.has('q'+next))next++;
+  const id='q'+next;ids.add(id);next++;
+  const q={id,type:'mcq',curriculum:tagIds.map((id,i)=>({id,name:tagNames[i]})),question:get('question'),options,answer:options[position]??'',marks,feedback:get('feedback')};
+  if(difficulty)q.difficulty=difficulty;
+  if(errors.length===initialErrors){
+   for(const issue of validate({...newActivity(),questions:[q]}).filter(e=>e.key==='q0'))fail(line,issue.message.replace(/^Q1: /,''));
+  }
+  if(errors.length!==initialErrors)continue;
+  const prompt=answerText(q.question);
+  if(prompts.has(prompt))warnings.push({line,message:'Repeated question text matches '+prompts.get(prompt)+'. Review before publishing.'});
+  else prompts.set(prompt,'line '+line);
+  if(!q.curriculum.length)warnings.push({line,message:'No curriculum tags.'});
+  if(!q.feedback)warnings.push({line,message:'No explanation / feedback.'});
+  questions.push({line,question:q});
+ }
+ return {questions,errors,warnings,removePlaceholder,existingCount:preserved.length};
+}
+function bulkApply(raw,a){
+ const result=bulkPreview(raw,a);
+ if(result.errors.length||!result.questions.length)throw Error('Resolve all import errors and preview again.');
+ const existing=result.removePlaceholder?[]:a.questions;
+ return {...a,questions:[...existing,...result.questions.map(r=>r.question)]};
+}
+const presetDefinitions=Object.freeze({
+ 'quick-check':{label:'Quick check',count:10},
+ 'lesson-review':{label:'Lesson review',count:20},
+ 'topic-revision':{label:'Topic revision',count:30},
+ 'extended-revision':{label:'Extended revision',count:50}
+});
+function quizPreset(key){
+ if(!Object.prototype.hasOwnProperty.call(presetDefinitions,key))throw Error('Unknown quiz preset.');
+ return {...presetDefinitions[key],difficulty:'any',strategy:'coverage',timerMode:'untimed',feedbackMode:'immediate'};
+}
+function revisionTarget(source,raw){
+ if(typeof raw!=='string'||raw.length>2000)throw Error('Paste only a short JSON list of 1–3 curriculum tag IDs.');
+ let tags;try{tags=JSON.parse(raw)}catch{throw Error('Paste the curriculum tag list exactly as shown in the revision plan.')}
+ if(!Array.isArray(tags)||tags.length<1||tags.length>3||tags.some(t=>typeof t!=='string'||!t.trim()||t!==t.trim()||t.length>200)||new Set(tags).size!==tags.length)throw Error('Expected 1–3 distinct curriculum tag IDs, not a student report.');
+ const issues=validate(source);if(issues.length)throw Error('Resolve source bank issues first: '+issues[0].message);
+ const coverage=reviewBank(source).coverage,missing=tags.filter(t=>!source.questions.some(q=>q.curriculum.some(c=>c.id===t)));
+ if(missing.length)throw Error('Bank is missing '+missing.length+' requested tag(s): '+missing.join(', ')+'. Choose another bank or add matching questions.');
+ const ambiguous=coverage.filter(c=>tags.includes(c.id)&&(c.names.length!==1||source.questions.some(q=>q.curriculum.some(t=>t.id.trim()===c.id&&t.id!==c.id))));
+ if(ambiguous.length)throw Error('Resolve inconsistent tag IDs or names in the bank: '+ambiguous.map(c=>c.id).join(', '));
+ const eligible=source.questions.filter(q=>q.curriculum.some(t=>tags.includes(t.id))).length;
+ return {tags,eligible,count:Math.min(10,eligible),coverage:tags.map(t=>coverage.find(c=>c.id===t))};
+}
+function generateQuiz(source,config,rng=Math.random){
+ const issues=validate(source);if(issues.length)throw Error('Resolve source bank issues first: '+issues[0].message);
+ const {id,title,count,difficulty='any',tags=[],strategy='coverage',timerMode='inherit',feedbackMode='inherit',requireAllTags=false}=config;
+ if(typeof requireAllTags!=='boolean'||(requireAllTags&&(!Array.isArray(tags)||!tags.length)))throw Error('Targeted revision requires curriculum tags.');
+ if(!['inherit','untimed','normal','turbo','insane'].includes(timerMode)||!['inherit','immediate','withhold'].includes(feedbackMode))throw Error('Choose valid timing and feedback settings.');
+ if(typeof id!=='string'||!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(id)||id.toLowerCase()===source.activityId.toLowerCase())throw Error('Enter a new activity ID distinct from the source.');
+ if(!nonempty(title))throw Error('Enter a quiz title.');
+ if(!Number.isSafeInteger(count)||count<1||count>500)throw Error('Choose 1–500 questions.');
+ const levels=['easy','standard','hard','unspecified'];
+ if(!['any','mixed',...levels].includes(difficulty)||!['coverage','random'].includes(strategy)||!Array.isArray(tags)||new Set(tags).size!==tags.length)throw Error('Invalid selection options.');
+ const level=q=>q.difficulty||'unspecified',tagIDs=q=>q.curriculum.map(t=>t.id);
+ const allTags=new Map();for(const q of source.questions)for(const t of q.curriculum){if(!allTags.has(t.id))allTags.set(t.id,new Set());allTags.get(t.id).add(t.name)}
+ if(tags.some(t=>!allTags.has(t)))throw Error('Choose curriculum tags from the source bank.');
+ const wanted=new Set(tags.length?tags:allTags.keys());
+ const candidates=source.questions.filter(q=>(difficulty==='any'||(difficulty==='mixed'?level(q)!=='unspecified':level(q)===difficulty))&&(!tags.length||tagIDs(q).some(t=>wanted.has(t))));
+ if(count>candidates.length)throw Error('Only '+candidates.length+' questions match those filters. Reduce the count or widen the filters.');
+ const remaining=candidates.slice();for(let i=remaining.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[remaining[i],remaining[j]]=[remaining[j],remaining[i]]}
+ const selected=[],tagCounts=new Map([...wanted].map(t=>[t,0])),levelCounts=Object.fromEntries(levels.map(l=>[l,0]));
+ const rank=q=>{const ts=tagIDs(q).filter(t=>wanted.has(t)),coverage=strategy==='coverage'?ts.filter(t=>tagCounts.get(t)===0).length:0,spread=strategy==='coverage'&&ts.length?ts.reduce((sum,t)=>sum+1/(1+tagCounts.get(t)),0)/ts.length:0;
+  return [coverage,difficulty==='mixed'?1/(1+levelCounts[level(q)]):0,spread]};
+ const greater=(a,b)=>{for(let i=0;i<a.length;i++){if(a[i]>b[i])return true;if(a[i]<b[i])return false}return false};
+ while(selected.length<count){
+  let best=0,score=rank(remaining[0]);for(let i=1;i<remaining.length;i++){const r=rank(remaining[i]);if(greater(r,score)){best=i;score=r}}
+  const [q]=remaining.splice(best,1);selected.push(q);levelCounts[level(q)]++;for(const t of tagIDs(q))if(wanted.has(t))tagCounts.set(t,tagCounts.get(t)+1)
+ }
+ if(requireAllTags&&[...tagCounts.values()].some(n=>n===0))throw Error('Targeted revision must cover every requested tag. Increase the count, adjust difficulty or reroll.');
+ // Shuffle the selected set irrespective of its greedy selection order. The player may also shuffle presentation.
+ for(let i=selected.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[selected[i],selected[j]]=[selected[j],selected[i]]}
+ const activity=clone(source);activity.activityId=id;activity.title=title.trim();activity.version='1.0';activity.settings.fixedQuestionSet=true;activity.questions=selected.map(clone);
+ if(timerMode!=='inherit')activity.settings.timerMode=timerMode;
+ if(feedbackMode==='immediate')Object.assign(activity.settings.feedback,{afterEachQuestion:true,showCorrectAnswers:true,showExplanations:true});
+ else if(feedbackMode==='withhold')activity.settings.feedback.afterEachQuestion=false;
+ serialise(activity);
+ const report={eligible:candidates.length,count,marks:selected.reduce((n,q)=>n+q.marks,0),difficulty:levelCounts,
+   tags:[...wanted].map(id=>({id,names:[...allTags.get(id)],available:candidates.filter(q=>tagIDs(q).includes(id)).length,selected:tagCounts.get(id)})),
+   unmapped:selected.filter(q=>!q.curriculum.length).length};
+ return {activity,report};
+}
+return {clone,normaliseIdentity,newActivity,newQuestion,nextId,duplicate,move,setOption,removeOption,setType,correctOptions,normalShort,validShort,validNumber,parseNumberAnswer,decimalWithin,validate,parse,serialise,reviewBank,bulkTemplate,bulkPreview,bulkApply,bulkTextLimit,quizPreset,generateQuiz,revisionTarget};
+})();
+</script>
+<script id="library-model">
+const ActivityLibrary=(()=>{
+const clone=Builder.clone, object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x), text=x=>typeof x==='string', safeId=x=>text(x)&&/^lib-[a-zA-Z0-9-]+$/.test(x), date=x=>text(x)&&Number.isFinite(Date.parse(x));
+function draftShape(a){return object(a)&&['activityId','title','subject','yearLevel','topic','version','mode'].every(k=>text(a[k]))&&object(a.settings)&&object(a.settings.feedback)&&object(a.studentFields)&&Array.isArray(a.questions)&&a.questions.every(q=>object(q)&&text(q.id)&&['mcq','multi_select','short_answer','number'].includes(q.type)&&text(q.question)&&(q.type==='number'?(!('options' in q)&&!('answers' in q)&&(q.answer===null||typeof q.answer==='number'&&Number.isFinite(q.answer))&&(q.tolerance===null||typeof q.tolerance==='number'&&Number.isFinite(q.tolerance))):q.type==='short_answer'?!('options' in q)&&!('answer' in q)&&Array.isArray(q.answers)&&q.answers.every(text):Array.isArray(q.options)&&q.options.every(text)&&(q.type==='multi_select'?Array.isArray(q.answers)&&q.answers.every(text)&&!('answer' in q):text(q.answer)&&!('answers' in q)))&&(q.marks===null||typeof q.marks==='number'&&Number.isFinite(q.marks))&&Array.isArray(q.curriculum)&&q.curriculum.every(t=>object(t)&&text(t.id)&&text(t.name))&&(q.feedback===undefined||text(q.feedback))&&(q.difficulty===undefined||text(q.difficulty))&&(q.image===undefined||object(q.image)&&text(q.image.src)&&text(q.image.alt)&&(q.image.caption===undefined||text(q.image.caption))) )}
+// Incomplete editor drafts are supported; malformed backup structures are not.
+function empty(){return {schema:1,entries:[]}}
+function parse(raw){const l=JSON.parse(raw);if(!object(l)||l.schema!==1||!Array.isArray(l.entries))throw Error('Not an SB3K activity library backup.');const ids=new Set(),activityIds=new Set();
+for(const e of l.entries){if(!object(e)||!safeId(e.id)||ids.has(e.id)||typeof e.archived!=='boolean'||!Array.isArray(e.revisions)||!e.revisions.length)throw Error('Invalid or duplicate library entry.');ids.add(e.id);
+for(let i=0;i<e.revisions.length;i++){const r=e.revisions[i];if(!object(r)||r.number!==i+1||!date(r.savedAt)||!draftShape(r.activity))throw Error('Invalid revision in library backup.');}
+const id=latest(e).activity.activityId;if(id&&activityIds.has(id))throw Error('Activity IDs must be unique within the library.');if(id)activityIds.add(id);
+}return l}
+function latest(e){return e.revisions[e.revisions.length-1]}
+function find(l,id){return l.entries.find(e=>e.id===id)}
+function save(l,a,binding,id,time){if(!draftShape(a)||!date(time))throw Error('Cannot save malformed draft.');const copy=clone(l),e=binding&&find(copy,binding.id);
+if(binding&&(!e||e.archived||latest(e).number!==binding.number))throw Error('The saved activity has changed or is archived. Reopen its latest revision before saving.');
+if(copy.entries.some(x=>x.id!==e?.id&&a.activityId&&latest(x).activity.activityId===a.activityId))throw Error('This activity ID already exists in the library. Open that activity or choose a new ID.');
+if(e&&JSON.stringify(latest(e).activity)===JSON.stringify(a))return {library:copy,binding:{id:e.id,number:latest(e).number},unchanged:true};
+if(!e&&(!safeId(id)||find(copy,id)))throw Error('Invalid new library ID.');
+const entry=e||{id,archived:false,revisions:[]};entry.revisions.push({number:entry.revisions.length+1,savedAt:time,activity:clone(a)});if(!e)copy.entries.push(entry);
+return {library:copy,binding:{id:entry.id,number:latest(entry).number},unchanged:false}}
+function archive(l,id,value){const copy=clone(l),e=find(copy,id);if(!e)throw Error('Activity not found.');e.archived=Boolean(value);return copy}
+function merge(l,other){const copy=clone(l);for(const e of other.entries){const old=find(copy,e.id);if(old){if(JSON.stringify(old)!==JSON.stringify(e))throw Error('Backup conflicts with a saved activity. No changes made.');continue}copy.entries.push(clone(e))}return parse(JSON.stringify(copy))}
+function review(a){Builder.serialise(a);const path='activities/'+a.activityId+'.json';return {schema:1,status:'pending-review',activity:clone(a),manifestEntry:{id:a.activityId,title:a.title,subject:a.subject,yearLevel:a.yearLevel,path},targetPath:path}}
+return {empty,parse,latest,find,save,archive,merge,review,draftShape}
+})();
+</script>
+<script id="builder-ui">
+'use strict';
+const EXAMPLE={"activityId":"demo-science-7-1","title":"7.1 Observing the Universe Quick Check","subject":"Science","yearLevel":"Year 7","topic":"Observing the Universe","version":"1.0","mode":"practice","settings":{"shuffleQuestions":true,"shuffleOptions":true,"allowBack":true,"showFinalScore":true,"feedback":{"afterEachQuestion":false,"onResultsScreen":true,"showCorrectAnswers":false,"showExplanations":false},"passingPercentage":50},"studentFields":{"studentId":{"enabled":true,"required":true},"name":{"enabled":false,"requiredWithoutStudentId":false},"class":{"enabled":true,"required":true,"requiredWithoutStudentId":false}},"questions":[{"id":"q1","type":"mcq","curriculum":[{"id":"SCI-7.1.1","name":"Nature of science"}],"question":"Which statement best describes the purpose of science?","options":["To memorise facts","To explain the natural world using evidence","To prove that old ideas are always wrong","To make guesses without testing them"],"answer":"To explain the natural world using evidence","marks":1,"feedback":"Science uses evidence from observations and investigations to explain the natural world."},{"id":"q2","type":"mcq","curriculum":[{"id":"SCI-7.1.1","name":"Nature of science"}],"question":"Which of these is most important when scientists make a claim?","options":["Personal opinion","Evidence","Popularity","Luck"],"answer":"Evidence","marks":1,"feedback":"Scientific claims should be supported by evidence."},{"id":"q3","type":"mcq","curriculum":[{"id":"SCI-7.1.2","name":"Practice of science"}],"question":"Why do scientists repeat investigations?","options":["To waste time","To check whether results are reliable","To avoid writing conclusions","To change the question"],"answer":"To check whether results are reliable","marks":1,"feedback":"Repeating investigations helps scientists check the reliability of their results."},{"id":"q4","type":"mcq","curriculum":[{"id":"SCI-7.1.2","name":"Practice of science"}],"question":"What is a fair test?","options":["An investigation where only one variable is changed at a time","An investigation where everything is changed","An investigation with no measurements","An investigation based only on guesses"],"answer":"An investigation where only one variable is changed at a time","marks":1,"feedback":"A fair test changes one variable and keeps other conditions controlled."},{"id":"q5","type":"mcq","curriculum":[{"id":"SCI-7.1.3","name":"Space science"}],"question":"Which object is at the centre of our Solar System?","options":["Earth","The Moon","The Sun","Mars"],"answer":"The Sun","marks":1,"feedback":"The Sun is the star at the centre of our Solar System."},{"id":"q6","type":"mcq","curriculum":[{"id":"SCI-7.1.3","name":"Space science"}],"question":"What causes day and night on Earth?","options":["Earth rotating on its axis","Earth moving closer to the Sun","The Moon blocking sunlight","The Sun moving around Earth"],"answer":"Earth rotating on its axis","marks":1,"feedback":"Day and night are caused by Earth rotating on its axis."},{"id":"q7","type":"mcq","curriculum":[{"id":"SCI-7.1.4","name":"Aboriginal astronomy"}],"question":"Why are Aboriginal and Torres Strait Islander astronomical knowledges important in science learning?","options":["They show long-term observations of the sky and environment","They are unrelated to observation","They are only stories with no patterns","They replace all modern science"],"answer":"They show long-term observations of the sky and environment","marks":1,"feedback":"Aboriginal and Torres Strait Islander astronomical knowledges include careful observations of sky patterns and environmental changes."},{"id":"q8","type":"mcq","curriculum":[{"id":"SCI-7.1.4","name":"Aboriginal astronomy"}],"question":"Which is an example of using sky observations in everyday life?","options":["Using star patterns to support navigation or seasonal knowledge","Ignoring patterns in the night sky","Changing the length of a day","Stopping the Moon from moving"],"answer":"Using star patterns to support navigation or seasonal knowledge","marks":1,"feedback":"Sky observations can support navigation, seasonal knowledge and understanding environmental patterns."},{"id":"q9","type":"mcq","curriculum":[{"id":"SCI-7.1.5","name":"Observing the Universe in context"}],"question":"Why have models of the Universe changed over time?","options":["New evidence and better technology have improved our understanding","Scientists stopped observing the sky","Old ideas are always correct","The Universe stopped changing"],"answer":"New evidence and better technology have improved our understanding","marks":1,"feedback":"Scientific models can change when new evidence or better technology improves our understanding."},{"id":"q10","type":"mcq","curriculum":[{"id":"SCI-7.1.5","name":"Observing the Universe in context"}],"question":"Which tool has helped scientists observe distant objects in space?","options":["Telescope","Microscope","Thermometer","Stopwatch"],"answer":"Telescope","marks":1,"feedback":"Telescopes help scientists observe distant objects in space."}]};
+const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key='sb3k.quiz-editor.draft.v2', oldKey='sb3k.quiz-editor.draft.v1', libraryKey='sb3k.activity-library.v1';
+let activity=Builder.newActivity(),selected=0,previewChoice=null,previewSubmitted=false,binding=null;
+function message(m){$('message').textContent=m}
+try{const saved=localStorage.getItem(key);if(saved){const d=JSON.parse(saved);if(!ActivityLibrary.draftShape(d.activity))throw Error('Invalid draft');activity=Builder.normaliseIdentity(d.activity);binding=d.binding||null}else{const old=localStorage.getItem(oldKey);if(old){const d=JSON.parse(old);if(ActivityLibrary.draftShape(d))activity=Builder.normaliseIdentity(d)}}}catch(e){message('Local draft could not be restored.')}
+if(!activity.questions.length)activity.questions.push(Builder.newQuestion(activity));
+function save(){try{localStorage.setItem(key,JSON.stringify({activity,binding}));message('Working draft saved in this browser.')}catch(e){message('Local storage unavailable. Export a JSON backup when the activity is valid.')}}
+function field(label,path,value,type='text'){return '<label>'+esc(label)+'<input type="'+type+'" data-field="'+esc(path)+'" value="'+esc(value)+'"'+(type==='number'?' min="0" max="100"':'')+'></label>'}
+function check(label,path,value){return '<label class="check"><input type="checkbox" data-field="'+path+'" '+(value?'checked':'')+'>'+esc(label)+'</label>'}
+function options(values,current){return values.map(([v,l])=>'<option value="'+esc(v)+'" '+(v===current?'selected':'')+'>'+esc(l)+'</option>').join('')}
+function renderMeta(){const a=activity,s=a.settings,f=s.feedback;
+$('metadata').innerHTML='<div class="fields">'+field('Activity ID','activityId',a.activityId)+field('Version','version',a.version)+field('Title','title',a.title)+field('Topic','topic',a.topic)+field('Subject','subject',a.subject)+field('Year level','yearLevel',a.yearLevel)+'<label>Mode<select data-field="mode">'+options([['practice','Practice'],['homework','Homework']],a.mode)+'</select></label>' +field('Passing percentage','settings.passingPercentage',s.passingPercentage,'number')+'<label>Question timing<select data-field="settings.timerMode">'+options([['untimed','Untimed'],['normal','Normal (30 s)'],['turbo','Turbo (15 s)'],['insane','Insane (5 s)']],s.timerMode||'untimed')+'</select></label></div><div class="section fields">'+[['Shuffle questions','shuffleQuestions'],['Shuffle options','shuffleOptions'],['Allow review of previous submitted answers (read-only)','allowBack'],['Show final score','showFinalScore'],['Fixed question set (no adaptive revision selection)','fixedQuestionSet']].map(([l,k])=>check(l,'settings.'+k,s[k])).join('')+'</div><div class="section"><h3>Feedback</h3><div class="fields">'+[['After each question','afterEachQuestion'],['On results screen','onResultsScreen'],['Show correct answers','showCorrectAnswers'],['Show explanations','showExplanations']].map(([l,k])=>check(l,'settings.feedback.'+k,f[k])).join('')+'</div></div><small>Student identification: required five-digit ZipGrade code and class; names disabled.</small>';
+}
+function renderList(){const term=$('search').value.toLowerCase();const invalid=new Set(Builder.validate(activity).map(e=>e.key));$('count').textContent=activity.questions.length+' questions';$('questions').innerHTML=activity.questions.map((q,i)=>({q,i})).filter(({q})=>[q.id,q.question,q.difficulty,...q.curriculum.map(t=>t.id+' '+t.name)].join(' ').toLowerCase().includes(term)).map(({q,i})=>'<button data-index="'+i+'" class="'+(i===selected?'active':'')+'" '+(i===selected?'aria-current="true"':'')+'><span class="num">'+(i+1)+'</span><div>'+esc(q.question||'Untitled question')+'<small>'+esc(q.id)+' · '+q.marks+' mark'+(q.marks===1?'':'s')+(q.difficulty?' · '+esc(q.difficulty):'')+(invalid.has('q'+i)?' · Needs attention':'')+'</small></div></button>').join('')||'<p class="empty">No matching questions.</p>'}
+function renderEditor(){const q=activity.questions[selected];if(!q){$('editor').innerHTML='<p class="empty">Add a question to get started.</p>';return}
+$('editor').innerHTML='<div class="row between"><h2>Question '+(selected+1)+'</h2><span class="muted">'+esc(q.id)+'</span></div><div class="row"><button data-action="up" '+(selected===0?'disabled':'')+'>↑ Move up</button><button data-action="down" '+(selected===activity.questions.length-1?'disabled':'')+'>↓ Move down</button><button data-action="duplicate">Duplicate</button><button class="danger" data-action="delete">Delete</button></div><label>Question type<select data-q="type">'+options([['mcq','Multiple choice / true or false'],['multi_select','Multiple select'],['short_answer','Short answer'],['number','Numerical answer']],q.type)+'</select></label><label>Question text<textarea data-q="question">'+esc(q.question)+'</textarea></label><div class="fields"><label>Marks<input type="number" min="1" step="1" data-q="marks" value="'+esc(q.marks)+'"></label><label>Difficulty<select data-q="difficulty">'+options([['','Not specified'],['easy','Easy'],['standard','Standard'],['hard','Hard']],q.difficulty||'')+'</select></label></div>'+(q.type==='number'?'<div class="section stack"><h3>Numerical answer</h3><label>Correct number<input type="number" step="any" data-q="answer" value="'+esc(q.answer)+'"></label><label>Absolute tolerance (zero for exact)<input type="number" min="0" step="any" data-q="tolerance" value="'+esc(q.tolerance)+'"></label><small>Numbers only; specify units in the question. Up to 15 significant digits, scientific notation accepted.</small></div>':q.type==='short_answer'?'<div class="section stack"><h3>Accepted answers</h3><label>One alternative answer per line (1–10)<textarea data-q="accepted" maxlength="2010">'+esc(q.answers.join('\n'))+'</textarea></label><small>Exact match ignoring capitalisation and repeated spaces. Enter all acceptable variants.</small></div>':'<div class="section stack"><h3>Answer options</h3><small>'+(q.type==='multi_select'?'Select at least two correct answers. All-or-nothing marking.':'Select the radio button beside the correct answer.')+'</small>'+q.options.map((o,i)=>'<div class="option"><input type="'+(q.type==='multi_select'?'checkbox':'radio')+'" name="correct" aria-label="Option '+(i+1)+' is correct" data-correct="'+i+'" '+(o!==''&&Builder.correctOptions(q).includes(o)&&q.options.indexOf(o)===i?'checked':'')+'><input aria-label="Option '+(i+1)+'" placeholder="Option '+(i+1)+'" data-option="'+i+'" value="'+esc(o)+'"><button data-action="remove-option" data-i="'+i+'" '+(q.options.length<=2?'disabled':'')+' aria-label="Remove option '+(i+1)+'">×</button></div>').join('')+'<button data-action="add-option" '+(q.options.length>=6?'disabled':'')+'>+ Add option</button></div>')+'<label>Explanation / feedback<textarea data-q="feedback">'+esc(q.feedback)+'</textarea></label><div class="section stack"><h3>Curriculum mapping</h3>'+q.curriculum.map((t,i)=>'<div class="tag"><input aria-label="Tag '+(i+1)+' ID" placeholder="SCI-7.1.1" data-tag="'+i+'" data-tkey="id" value="'+esc(t.id)+'"><input aria-label="Tag '+(i+1)+' name" placeholder="Outcome / concept" data-tag="'+i+'" data-tkey="name" value="'+esc(t.name)+'"><button data-action="remove-tag" data-i="'+i+'" aria-label="Remove tag">×</button></div>').join('')+'<button data-action="add-tag">+ Add curriculum tag</button></div><div class="section stack"><h3>Diagram / image</h3>'+(q.image?'<label>Image path or HTTPS URL<input data-image="src" value="'+esc(q.image.src)+'"></label><label>Alt text<input data-image="alt" value="'+esc(q.image.alt)+'"></label><label>Caption (optional)<input data-image="caption" value="'+esc(q.image.caption)+'"></label><button data-action="remove-image">Remove image</button>':'<button data-action="add-image">+ Add image reference</button>')+'</div>';
+}
+function renderPreview(){const q=activity.questions[selected];if(!q){$('preview').innerHTML='<p class="muted">No question selected.</p>';return}
+if(q.type==='number'||q.type==='short_answer'){
+ const v=typeof previewChoice==='string'?previewChoice:'',ok=q.type==='number'?Builder.parseNumberAnswer(v)!==null&&Builder.decimalWithin(Builder.parseNumberAnswer(v),q.answer,q.tolerance):Builder.validShort(v)&&q.answers.filter(Builder.validShort).map(Builder.normalShort).includes(Builder.normalShort(v));
+ $('preview').innerHTML='<p><strong>'+esc(q.question||'Your question appears here.')+'</strong></p>'+(q.image?'<div class="status">Diagram reference: '+esc(q.image.alt||q.image.src||'Not set')+'</div>':'')+'<label>Answer<input data-short-preview value="'+esc(v)+'" maxlength="'+(q.type==='number'?100:200)+'" '+(previewSubmitted?'disabled':'')+'></label>'+(previewSubmitted?'<div role="status" class="status">'+(ok?'Correct.':'Not correct.')+' '+esc(q.feedback||'')+'</div><button data-preview="reset">Try again</button>':'<button data-preview="submit">Submit answer</button>');return}
+const multi=q.type==='multi_select',chosen=Array.isArray(previewChoice)?previewChoice:[],correct=multi&&chosen.length===q.answers.length&&q.answers.length>=2&&chosen.every(i=>q.answers.includes(q.options[i]));
+$('preview').innerHTML='<p><strong>'+esc(q.question||'Your question appears here.')+'</strong></p>'+(q.image?'<div class="status">Diagram reference: '+esc(q.image.alt||q.image.src||'Not set')+'</div>':'')+(multi?'<p>Select all correct answers.</p>':'')+q.options.map((o,i)=>'<button class="preview-answer '+(multi?(chosen.includes(i)?(previewSubmitted?(q.answers.includes(o)?'right':'wrong'):'active'):''):(previewChoice===i?(o===q.answer&&o!==''?'right':'wrong'):''))+'" '+(multi?'aria-pressed="'+chosen.includes(i)+'" '+(previewSubmitted?'disabled ':''):'')+'data-preview="'+i+'">'+esc(o||'Option '+(i+1))+'</button>').join('')+(multi?(!previewSubmitted?'<button data-preview="submit" '+(!chosen.length?'disabled':'')+'>Submit selections</button>':'<div role="status" class="status">'+(correct?'Correct.':'Not correct.')+' '+esc(q.feedback||'')+'</div><button data-preview="reset">Try again</button>'):(previewChoice!==null?'<div role="status" class="status">'+(q.answer!==''&&q.options[previewChoice]===q.answer?'Correct.':'Not correct.')+' '+esc(q.feedback||'')+'</div><button data-preview="reset">Try again</button>':''))
+}
+function refresh(){const errors=Builder.validate(activity);$('validation').innerHTML=errors.length?'<div class="status invalid"><strong>'+errors.length+' issue'+(errors.length===1?'':'s')+' to resolve</strong><ul class="error-list">'+errors.map(e=>'<li>'+esc(e.message)+'</li>').join('')+'</ul></div>':'<div class="status"><strong>Ready to export</strong></div>';$('export').disabled=errors.length>0;$('prepare').disabled=errors.length>0;$('stats').textContent=activity.questions.reduce((n,q)=>n+(Number.isSafeInteger(q.marks)?q.marks:0),0)+' total marks';renderList();renderPreview()}
+function reviewChips(indices){return '<div class="review-chips">'+indices.map(i=>'<button data-review-index="'+i+'" aria-label="Edit question '+(i+1)+'">Q'+(i+1)+'</button>').join('')+'</div>'}
+function renderBankReview(){
+ const r=Builder.reviewBank(activity),letters='ABCDEF';
+ const metric=(value,label)=>'<div class="review-stat"><strong>'+value+'</strong>'+esc(label)+'</div>';
+ const issue=(title,indices)=>indices.length?'<div class="review-issue stack"><h3>'+esc(title)+' ('+indices.length+')</h3>'+reviewChips(indices)+'</div>':'';
+ const duplicateIssues=r.duplicates.map(g=>issue('Repeated question text',g)).join('');
+ const tagConflicts=r.coverage.filter(t=>t.names.length>1).map(t=>issue('Check tag '+t.id+': '+t.names.join(' / '),t.indices)).join('');
+ const runIssues=(!r.shuffleOptions&&!r.shuffleQuestions?r.runs:[]).map(g=>issue('Repeated correct position '+letters[g.position-1],g.indices)).join('');
+ const uneven=r.shuffleOptions?'':r.distribution.filter(g=>g.uneven).map(g=>'<p class="review-issue">Uneven correct-answer positions in '+g.options+'-option questions. Review the spread.</p>').join('');
+ const checks=[duplicateIssues,tagConflicts,issue('No curriculum tag',r.untagged),issue('No explanation / feedback',r.noFeedback),issue('Missing or ambiguous correct answer',r.invalidAnswers),runIssues,uneven].join('');
+ $('review-content').innerHTML='<div class="review-grid">'+metric(r.total,'Questions')+metric(r.totalMarks,'Total marks')+metric(r.tagged+' / '+r.total,'Curriculum mapped')+'</div><section class="section stack"><h3>Curriculum coverage</h3><small>Counts and marks overlap if a question has multiple tags. Missing syllabus content needs teacher review.</small>'+(r.coverage.length?'<div class="review-scroll"><table class="review-table"><thead><tr><th scope="col">Curriculum tag</th><th scope="col">Questions</th><th scope="col">Marks</th></tr></thead><tbody>'+r.coverage.map(t=>'<tr><td><strong>'+esc(t.id)+'</strong><br>'+esc(t.names.join(' / '))+'<div class="review-bar"><span style="width:'+Math.round(100*t.indices.length/Math.max(r.total,1))+'%"></span></div></td><td>'+t.indices.length+'</td><td>'+t.marks+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">No curriculum tags yet.</p>')+'</section><section class="section stack"><h3>Difficulty</h3><div class="review-grid">'+metric(r.difficulty.easy,'Easy')+metric(r.difficulty.standard,'Standard')+metric(r.difficulty.hard,'Hard')+metric(r.difficulty.unspecified,'Not specified')+'</div></section><section class="section stack"><h3>Correct-answer positions</h3><small>'+(r.shuffleOptions?'Options are shuffled for students. These counts describe the stored bank only.':'Options are not shuffled. Review the stored position spread.')+(r.shuffleQuestions?' Questions are shuffled.':' Questions retain their stored order.')+'</small>'+(r.distribution.length?'<table class="review-table"><thead><tr><th scope="col">Options</th>'+[...letters].map(l=>'<th scope="col">'+l+'</th>').join('')+'</tr></thead><tbody>'+r.distribution.map(g=>'<tr><th scope="row">'+g.options+'</th>'+[...letters].map((_,i)=>'<td>'+(i<g.options?g.counts[i]:'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<p class="muted">No resolved answers yet.</p>')+'</section><section class="section stack"><h3>Items to review</h3>'+ (checks||'<p class="status">No flagged patterns in these checks. Review accuracy and curriculum alignment separately.</p>')+'</section>';
+}
+$('review-bank').onclick=()=>{renderBankReview();$('review-dialog').showModal()};
+$('close-review').onclick=()=>$('review-dialog').close();
+$('review-content').addEventListener('click',e=>{const b=e.target.closest('[data-review-index]');if(!b)return;const i=Number(b.dataset.reviewIndex);if(Number.isInteger(i)&&i>=0&&i<activity.questions.length){$('review-dialog').close();$('search').value='';select(i);$('editor').scrollIntoView?.({block:'start'});$('editor').querySelector('[data-q="question"]')?.focus()}});
+let bulkSnapshot=null,bulkFileRequest=0;
+function resetBulk(){bulkSnapshot=null;$('bulk-apply').disabled=true;$('bulk-apply').textContent='Append questions';$('bulk-status').textContent='';$('bulk-preview').innerHTML=''}
+function showBulkPreview(){
+ const raw=$('bulk-text').value,result=Builder.bulkPreview(raw,activity);
+ const errors=result.errors,warnings=result.warnings,rows=result.questions;
+ const items=rows=>'<ul class="error-list">'+rows.map(r=>'<li>'+esc(r.line?'Line '+r.line+': '+r.message:r.message)+'</li>').join('')+'</ul>';
+ $('bulk-status').textContent=errors.length?errors.length+' issue'+(errors.length===1?'':'s')+' to resolve':rows.length+' question'+(rows.length===1?'':'s')+' ready to append';
+ $('bulk-preview').innerHTML=(errors.length?'<div class="status invalid"><strong>Nothing has been added. Fix every row before importing.</strong>'+items(errors)+'</div>':'<div class="status">'+(result.removePlaceholder?'The untouched blank starter question will be removed. ':'')+esc(result.existingCount)+' existing questions retained; '+(result.existingCount+rows.length)+' total after import.</div>')+(warnings.length?'<details><summary>'+warnings.length+' advisory note'+(warnings.length===1?'':'s')+'</summary>'+items(warnings)+'</details>':'')+(rows.length?'<div class="review-scroll"><table class="review-table"><thead><tr><th scope="col">Line</th><th scope="col">Question</th><th scope="col">Options (correct marked)</th><th scope="col">Marks</th><th scope="col">Curriculum</th></tr></thead><tbody>'+rows.map(({line,question:q})=>'<tr><td>'+line+'</td><td>'+esc(q.question)+'</td><td>'+q.options.map((o,i)=>esc(String.fromCharCode(65+i)+'. '+o)+(o===q.answer?' <strong>(correct)</strong>':'')).join('<br>')+'</td><td>'+q.marks+'</td><td>'+esc(q.curriculum.map(t=>t.id+' · '+t.name).join('\n'))+'</td></tr>').join('')+'</tbody></table></div>':'');
+ $('bulk-apply').disabled=errors.length>0||!rows.length;
+ $('bulk-apply').textContent=errors.length||!rows.length?'Append questions':'Append '+rows.length+' question'+(rows.length===1?'':'s');
+ bulkSnapshot=errors.length||!rows.length?null:{raw,draft:JSON.stringify(activity.questions)};
+}
+$('bulk-import').onclick=()=>{resetBulk();$('bulk-dialog').showModal()};
+$('bulk-close').onclick=()=>{bulkFileRequest++;resetBulk();$('bulk-dialog').close()};
+$('bulk-dialog').addEventListener('close',()=>{bulkFileRequest++;resetBulk()});
+$('bulk-text').addEventListener('input',()=>{bulkFileRequest++;resetBulk()});
+$('bulk-check').onclick=showBulkPreview;
+$('bulk-open-file').onclick=()=>$('bulk-file').click();
+$('bulk-file').addEventListener('change',async e=>{
+ const f=e.target.files[0],request=++bulkFileRequest;resetBulk();if(!f)return;
+ try{if(f.size>Builder.bulkTextLimit*4)throw Error('File too large. Import a smaller bank.');const raw=await f.text();if(request!==bulkFileRequest)return;if(raw.length>Builder.bulkTextLimit)throw Error('File too large. Import a smaller bank.');$('bulk-text').value=raw;showBulkPreview()}catch(err){if(request===bulkFileRequest)$('bulk-status').textContent=err.message}finally{e.target.value=''}
+});
+$('bulk-template').onclick=()=>{const url=URL.createObjectURL(new Blob(['\uFEFF'+Builder.bulkTemplate()],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');link.href=url;link.download='SB3K-question-bank-template.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+$('bulk-apply').onclick=()=>{
+ if(!bulkSnapshot||bulkSnapshot.raw!==$('bulk-text').value||bulkSnapshot.draft!==JSON.stringify(activity.questions)){resetBulk();$('bulk-status').textContent='The import or working bank changed. Preview again.';return}
+ try{const before=activity.questions.length,pristine=Builder.bulkPreview(bulkSnapshot.raw,activity).removePlaceholder;activity=Builder.bulkApply(bulkSnapshot.raw,activity);const count=activity.questions.length-before+(pristine?1:0);selected=activity.questions.length-count;previewChoice=null;previewSubmitted=false;$('search').value='';$('bulk-text').value='';resetBulk();$('bulk-dialog').close();renderAll();save();message('Appended '+count+' question'+(count===1?'':'s')+' to the working draft. Review the bank before publishing.')}catch(err){resetBulk();$('bulk-status').textContent=err.message}
+};
+let generated=null,appliedTarget=null;
+function resetGenerator(){generated=null;$('generate-save').disabled=true;$('generate-download').disabled=true;$('generate-preview').innerHTML='';$('generate-status').textContent=''}
+function generatorConfig(){
+ const raw=$('generate-revision-target').value;
+ const selected=[...$('generate-tags').selectedOptions].map(o=>o.value);
+ if(raw||appliedTarget){
+  if(!appliedTarget||raw!==appliedTarget.raw)throw Error('Apply the current revision targets or clear them before generating.');
+  const target=Builder.revisionTarget(activity,raw);
+  if(selected.length!==target.tags.length||target.tags.some(t=>!selected.includes(t)))throw Error('Selected tags differ from revision targets. Reapply or clear targets.');
+ }
+ return {id:$('generate-id').value.trim(),title:$('generate-name').value.trim(),count:Number($('generate-count').value),difficulty:$('generate-difficulty').value,strategy:$('generate-strategy').value,timerMode:$('generate-timer').value,feedbackMode:$('generate-feedback').value,tags:selected,requireAllTags:Boolean(appliedTarget)}}
+$('generate-quiz').onclick=()=>{
+ resetGenerator();appliedTarget=null;$('generate-revision-target').value='';$('generate-target-status').textContent='';$('generate-id').value=(activity.activityId||'quiz')+'-generated';$('generate-name').value=(activity.title||'Quiz')+' – generated quiz';$('generate-count').value=String(Math.min(30,activity.questions.length));$('generate-difficulty').value='any';$('generate-strategy').value='coverage';
+ const tags=Builder.reviewBank(activity).coverage;$('generate-tags').innerHTML=tags.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.id+' · '+t.names.join(' / '))+'</option>').join('');
+ $('generate-preset').value='custom';$('generate-timer').value='inherit';$('generate-feedback').value='inherit';$('generate-preset-note').textContent='Choose a preset or configure a custom quiz below.';
+ $('generate-dialog').showModal();
+};
+$('generate-revision-target').addEventListener('input',()=>{resetGenerator();$('generate-target-status').textContent='Apply the edited targets before generating, or clear them.'});
+$('generate-clear-target').onclick=()=>{
+ resetGenerator();appliedTarget=null;$('generate-revision-target').value='';$('generate-target-status').textContent='Revision targets cleared. Choose curriculum tags manually.';
+ for(const o of $('generate-tags').options)o.selected=false;
+};
+$('generate-apply-target').onclick=()=>{
+ resetGenerator();appliedTarget=null;
+ try{
+  const raw=$('generate-revision-target').value,t=Builder.revisionTarget(activity,raw);
+  for(const o of $('generate-tags').options)o.selected=t.tags.includes(o.value);
+  appliedTarget={raw};
+  $('generate-id').value=(activity.activityId||'quiz')+'-targeted-revision';$('generate-name').value=(activity.title||'Quiz')+' – targeted revision';
+  $('generate-count').value=String(t.count);$('generate-difficulty').value='any';$('generate-strategy').value='coverage';$('generate-timer').value='untimed';$('generate-feedback').value='immediate';$('generate-preset').value='custom';
+  $('generate-preset-note').textContent='Targeted revision defaults: untimed, immediate feedback and full requested tag coverage. Adjust settings and preview.';
+  $('generate-target-status').textContent=t.coverage.map(c=>c.id+' · '+c.names[0]).join(' | ')+' — '+t.eligible+' matching questions; proposed '+t.count+'. Verify these tag names before preview.';
+ }catch(e){$('generate-target-status').textContent=e.message;}
+};
+$('generate-preset').addEventListener('change',()=>{
+ resetGenerator();const key=$('generate-preset').value;
+ if(key==='custom'){$('generate-preset-note').textContent='Custom settings; edit the fields below.';return}
+ const p=Builder.quizPreset(key);
+ $('generate-id').value=(activity.activityId||'quiz')+'-'+key;
+ $('generate-name').value=(activity.title||'Quiz')+' – '+p.label;
+ $('generate-count').value=String(p.count);$('generate-difficulty').value=p.difficulty;$('generate-strategy').value=p.strategy;$('generate-timer').value=p.timerMode;$('generate-feedback').value=p.feedbackMode;
+ $('generate-preset-note').textContent=p.count>activity.questions.length?'Only '+activity.questions.length+' questions are in this bank. Reduce the count or expand the bank; your preset has not been silently shortened.':'Preset defaults applied. Adjust any field below; selected curriculum tags are retained.';
+});
+for(const id of ['generate-id','generate-name','generate-count','generate-difficulty','generate-strategy','generate-tags','generate-timer','generate-feedback'])$(id).addEventListener('input',()=>{
+ resetGenerator();$('generate-preset').value='custom';$('generate-preset-note').textContent='Customised settings; generate a fresh preview.';
+});
+$('generate-dialog').addEventListener('close',()=>{resetGenerator();appliedTarget=null;$('generate-revision-target').value='';$('generate-target-status').textContent=''});
+$('generate-close').onclick=()=>{$('generate-dialog').close();resetGenerator()};
+$('generate-preview-button').onclick=()=>{
+ resetGenerator();try{
+ const config=generatorConfig(),result=Builder.generateQuiz(activity,config),r=result.report;
+ generated={...result,source:JSON.stringify(activity),config:JSON.stringify(config)};
+ $('generate-status').textContent=r.count+' selected from '+r.eligible+' eligible questions · '+r.marks+' marks';
+ const missing=r.tags.filter(t=>t.selected===0);
+ const timing=result.activity.settings.timerMode||'untimed',seconds={normal:30,turbo:15,insane:5}[timing]||0,f=result.activity.settings.feedback;
+ const summary='Timing: '+(seconds?timing+' ('+seconds+' s/question; '+Math.floor(seconds*r.count/60)+' min '+(seconds*r.count%60)+' s maximum answer time, excluding feedback)':'Untimed')+' · '+(f.afterEachQuestion?'Immediate feedback'+(f.showCorrectAnswers?' with answers':'')+(f.showExplanations?' and explanations':''):'Per-question feedback withheld');
+ $('generate-preview').innerHTML='<div class="status">Fixed quiz: students receive all '+r.count+' selected questions. Source remains unchanged.</div><p>'+esc(summary)+'</p><p>Difficulty: '+Object.entries(r.difficulty).map(([k,n])=>esc(k)+': '+n).join(' · ')+'</p>'+(missing.length?'<p class="status invalid">Coverage is incomplete: '+esc(missing.map(t=>t.id).join(', '))+'. Adjust the filters or count and reroll.</p>':'')+'<p class="muted">Coverage balancing is a best-effort selection, not guaranteed. Questions can count towards multiple tags. '+r.unmapped+' selected without tags.</p>'+(r.tags.length?'<div class="review-scroll"><table class="review-table"><thead><tr><th>Curriculum tag</th><th>Eligible</th><th>Selected</th></tr></thead><tbody>'+r.tags.map(t=>'<tr><td>'+esc(t.id+' · '+t.names.join(' / '))+'</td><td>'+t.available+'</td><td>'+t.selected+'</td></tr>').join('')+'</tbody></table></div>':'')+'<div class="review-scroll"><table class="review-table"><thead><tr><th>Question</th><th>Difficulty</th><th>Marks</th><th>Correct answer</th></tr></thead><tbody>'+result.activity.questions.map(q=>'<tr><td>'+esc(q.question)+'</td><td>'+esc(q.difficulty||'unspecified')+'</td><td>'+q.marks+'</td><td>'+esc(q.type==='number'?String(q.answer)+' ± '+q.tolerance:Builder.correctOptions(q).join('; '))+'</td></tr>').join('')+'</tbody></table></div>';
+ $('generate-save').disabled=false;$('generate-download').disabled=false;
+ }catch(e){$('generate-status').textContent=e.message}
+};
+function currentGenerated(){if(!generated||generated.source!==JSON.stringify(activity)||generated.config!==JSON.stringify(generatorConfig())){resetGenerator();throw Error('The source or options changed. Generate a new preview.')}return generated.activity}
+$('generate-save').onclick=()=>{try{const quiz=currentGenerated();const l=readLibrary();if(l.entries.some(e=>ActivityLibrary.latest(e).activity.activityId.toLowerCase()===quiz.activityId.toLowerCase()))throw Error('That activity ID already exists in the library. Choose a different ID and generate again.');const result=ActivityLibrary.save(l,quiz,null,uniqueId(),new Date().toISOString());writeLibrary(result.library);$('generate-save').disabled=true;$('generate-status').textContent='Saved as a new library activity. Open it from Activity library; the current source bank is unchanged.'}catch(e){$('generate-status').textContent=e.message}};
+$('generate-download').onclick=()=>{try{const quiz=currentGenerated();downloadJSON(quiz.activityId+'.json',quiz);$('generate-status').textContent='Generated quiz JSON downloaded. Source bank unchanged.'}catch(e){$('generate-status').textContent=e.message}};
+function changed(){previewChoice=null;previewSubmitted=false;save();refresh()}
+function renderAll(){renderMeta();renderEditor();refresh()}
+function select(i){selected=i;previewChoice=null;previewSubmitted=false;renderEditor();refresh()}
+function add(tf){activity.questions.push(Builder.newQuestion(activity,tf));$('search').value='';select(activity.questions.length-1);save()}
+function replace(a,b=null){activity=Builder.normaliseIdentity(a);binding=b;selected=0;previewChoice=null;previewSubmitted=false;$('search').value='';renderAll();save()}
+$('metadata').addEventListener('input',e=>{const t=e.target,p=t.dataset.field;if(!p)return;const keys=p.split('.');let obj=activity;keys.slice(0,-1).forEach(k=>obj=obj[k]);obj[keys.at(-1)]=t.type==='checkbox'?t.checked:t.type==='number'?(t.value===''?null:Number(t.value)):t.value;changed()});
+$('editor').addEventListener('input',e=>{const t=e.target,d=t.dataset,q=activity.questions[selected];if(!q)return;if(d.q){if(q.type==='number'&&['answer','tolerance'].includes(d.q)){q[d.q]=Builder.parseNumberAnswer(t.value);changed();return}if(d.q==='accepted'){q.answers=t.value.split(/\r?\n/);changed();return}if(d.q==='type'){Builder.setType(q,t.value);renderEditor();changed();return}if(d.q==='difficulty'&&!t.value)delete q.difficulty;else q[d.q]=d.q==='marks'?(t.value===''?null:Number(t.value)):t.value}else if(d.option!==undefined){Builder.setOption(q,Number(d.option),t.value);$('editor').querySelectorAll('[data-correct]').forEach(r=>r.checked=Builder.correctOptions(q).some(a=>a!==''&&q.options.indexOf(a)===Number(r.dataset.correct)))}else if(d.correct!==undefined){const option=q.options[Number(d.correct)];if(q.type==='multi_select'){q.answers=q.answers.filter(a=>a!==option);if(t.checked&&option)q.answers.push(option);else if(!option)t.checked=false}else{q.answer=option;if(!q.answer)t.checked=false}}else if(d.tag!==undefined)q.curriculum[Number(d.tag)][d.tkey]=t.value;else if(d.image)q.image[d.image]=t.value;else return;changed()});
+$('editor').addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;const q=activity.questions[selected],i=Number(b.dataset.i);switch(b.dataset.action){case'up':selected=Builder.move(activity,selected,-1);break;case'down':selected=Builder.move(activity,selected,1);break;case'duplicate':selected=Builder.duplicate(activity,selected);break;case'delete':if(!confirm('Delete this question?'))return;activity.questions.splice(selected,1);selected=Math.max(0,Math.min(selected,activity.questions.length-1));break;case'add-option':if(q.options.length<6)q.options.push('');break;case'remove-option':Builder.removeOption(q,i);break;case'add-tag':q.curriculum.push({id:'',name:''});break;case'remove-tag':q.curriculum.splice(i,1);break;case'add-image':q.image={src:'',alt:''};break;case'remove-image':delete q.image;break;default:return}renderEditor();changed()});
+$('preview').addEventListener('input',e=>{if(e.target.dataset.shortPreview!==undefined&&!previewSubmitted)previewChoice=e.target.value});
+$('preview').addEventListener('click',e=>{const b=e.target.closest('[data-preview]');if(!b)return;if(b.dataset.preview==='reset'){previewChoice=null;previewSubmitted=false}else if(['short_answer','number'].includes(activity.questions[selected]?.type)){if(b.dataset.preview==='submit'&&(activity.questions[selected].type==='number'?Builder.parseNumberAnswer(previewChoice)!==null:Builder.validShort(previewChoice)))previewSubmitted=true;else return}else if(activity.questions[selected]?.type==='multi_select'){if(b.dataset.preview==='submit'){if(!Array.isArray(previewChoice)||!previewChoice.length)return;previewSubmitted=true}else if(!previewSubmitted){const i=Number(b.dataset.preview),chosen=Array.isArray(previewChoice)?previewChoice:[];previewChoice=chosen.includes(i)?chosen.filter(v=>v!==i):[...chosen,i]}}else previewChoice=Number(b.dataset.preview);renderPreview()});
+$('questions').addEventListener('click',e=>{const b=e.target.closest('[data-index]');if(b)select(Number(b.dataset.index))});
+$('search').addEventListener('input',renderList);$('add').onclick=()=>add(false);$('addtf').onclick=()=>add(true);
+$('new').onclick=()=>{if(!confirm('Replace the current draft? Export your work first if you need a copy.'))return;const a=Builder.newActivity();a.questions.push(Builder.newQuestion(a));replace(a)};
+$('sample').onclick=()=>{if(!confirm('Replace the current draft with an editable example?'))return;const a=Builder.clone(EXAMPLE);a.activityId+='-draft';a.title+=' (draft copy)';replace(a)};
+$('import').onclick=()=>$('file').click();
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const a=Builder.parse(await f.text());if(confirm('Replace this draft with '+a.title+'?'))replace(a)}catch(err){message('Import failed: '+err.message)}finally{e.target.value=''}});
+$('export').onclick=()=>{try{const contents=Builder.serialise(activity),url=URL.createObjectURL(new Blob([contents],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download=activity.activityId+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message('Activity JSON exported. It has not been published.')}catch(err){message(err.message)}};
+function readLibrary(){const raw=localStorage.getItem(libraryKey);return raw?ActivityLibrary.parse(raw):ActivityLibrary.empty()}
+function writeLibrary(l){localStorage.setItem(libraryKey,JSON.stringify(l))}
+function downloadJSON(name,data){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function libraryMessage(s){$('library-message').textContent=s}
+function uniqueId(){return 'lib-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2))}
+function renderLibrary(){try{const l=readLibrary(),term=$('library-search').value.toLowerCase(),archived=$('include-archived').checked;
+const entries=l.entries.filter(e=>archived||!e.archived).filter(e=>{const a=ActivityLibrary.latest(e).activity;return [a.activityId,a.title,a.topic,a.subject].join(' ').toLowerCase().includes(term)}).sort((a,b)=>ActivityLibrary.latest(b).savedAt.localeCompare(ActivityLibrary.latest(a).savedAt));
+$('library-list').innerHTML=entries.map(e=>{const r=ActivityLibrary.latest(e),a=r.activity,issues=Builder.validate(a).length;return '<article class="library-entry"><div class="row between"><h3>'+esc(a.title||'Untitled activity')+'</h3><span class="library-info">'+(e.archived?'Archived · ':'')+(issues?'Draft · '+issues+' issues':'Ready for review')+'</span></div><p class="library-info">'+esc(a.activityId||'No activity ID')+' · '+esc(a.subject)+' · '+esc(a.yearLevel)+' · '+a.questions.length+' questions · v'+esc(a.version)+' · '+e.revisions.length+' saved revision'+(e.revisions.length===1?'':'s')+'</p><div class="row">'+(e.archived?'':'<button data-lib="open" data-id="'+e.id+'" data-rev="'+r.number+'">Open latest</button>')+'<button data-lib="'+(e.archived?'unarchive':'archive')+'" data-id="'+e.id+'">'+(e.archived?'Restore activity':'Archive')+'</button></div><details><summary>Revision history</summary><div class="library-revs">'+e.revisions.slice().reverse().map(x=>'<div class="revision-row"><span>Revision '+x.number+' · '+esc(new Date(x.savedAt).toLocaleString('en-AU'))+' · v'+esc(x.activity.version)+'</span>'+(e.archived?'':'<button data-lib="open" data-id="'+e.id+'" data-rev="'+x.number+'">Open revision</button>')+'</div>').join('')+'</div></details></article>'}).join('')||'<p class="empty">No matching saved activities. Save a revision from the editor to add one.</p>';
+}catch(e){libraryMessage(e.message);$('library-list').innerHTML=''}}
+$('library').onclick=()=>{libraryMessage('');renderLibrary();$('library-dialog').showModal()};
+$('close-library').onclick=()=>$('library-dialog').close();
+$('library-search').addEventListener('input',renderLibrary);
+$('include-archived').addEventListener('change',renderLibrary);
+$('save-revision').onclick=()=>{try{const result=ActivityLibrary.save(readLibrary(),activity,binding,uniqueId(),new Date().toISOString());writeLibrary(result.library);binding=result.binding;save();message(result.unchanged?'No changes since last saved revision.':'Saved activity revision '+binding.number+' in the library.')}catch(e){message('Could not save revision: '+e.message)}};
+$('library-list').addEventListener('click',e=>{const b=e.target.closest('button[data-lib]');if(!b)return;try{const l=readLibrary(),entry=ActivityLibrary.find(l,b.dataset.id);if(!entry)throw Error('Activity not found.');switch(b.dataset.lib){case'open':{if(entry.archived)throw Error('Restore this activity first.');const r=entry.revisions.find(r=>r.number===Number(b.dataset.rev));if(!r)throw Error('Revision not found.');if(!confirm('Replace the current working draft with revision '+r.number+'? Save a revision first to retain any unsaved changes.'))return;replace(Builder.clone(r.activity),{id:entry.id,number:ActivityLibrary.latest(entry).number});$('library-dialog').close();message('Opened revision '+r.number+'. Saving creates a new revision.');break}case'archive':case'unarchive':{const archive=b.dataset.lib==='archive';if(archive&&!confirm('Archive this activity? Its revision history will be retained.'))return;writeLibrary(ActivityLibrary.archive(l,entry.id,archive));renderLibrary();libraryMessage(archive?'Activity archived.':'Activity restored.');break}}}catch(err){libraryMessage(err.message)}});
+$('backup-library').onclick=()=>{try{downloadJSON('SB3K-activity-library-backup.json',readLibrary());libraryMessage('Library backup exported.')}catch(e){libraryMessage(e.message)}};
+$('restore-library').onclick=()=>$('library-file').click();
+$('library-file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const incoming=ActivityLibrary.parse(await f.text());if(confirm('Import '+incoming.entries.length+' activities? Existing entries will not be overwritten.')){writeLibrary(ActivityLibrary.merge(readLibrary(),incoming));renderLibrary();libraryMessage('Backup imported.')}}catch(err){libraryMessage('Import failed: '+err.message)}finally{e.target.value=''}});
+$('prepare').onclick=()=>{try{const packageData=ActivityLibrary.review(activity);downloadJSON(activity.activityId+'-review.json',packageData);message('Review package exported with activity and manifest entry. Nothing has been published.')}catch(err){message(err.message)}};
+renderAll();
+if(typeof location!=='undefined'&&typeof URLSearchParams!=='undefined'){
+ const view=new URLSearchParams(location.search).get('view');
+ if(view==='library')$('library').onclick();
+ else if(view==='review')$('review-bank').onclick();
+ else if(view==='bulk')$('bulk-import').onclick();
+ else if(view==='generate')$('generate-quiz').onclick();
+}
+</script>
+</body></html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-AU">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Retrieval progress | StudyBuddy 3000</title>
+<link rel="stylesheet" href="../dashboard.css"><link rel="stylesheet" href="progress.css">
+</head>
+<body>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true">SB</span><div>StudyBuddy 3000<small>Teacher workspace</small></div></div>
+<nav aria-label="Teacher tools"><a href="../workspace/index.html">Teacher workspace</a> <a href="../index.html">Learning analytics</a></nav><span class="demo">Fictional data only</span></header>
+<main>
+<div class="intro"><div><h1>Retrieval progress</h1><p>Review effort, practice after intervention and delayed recall across the class.</p></div></div>
+<section class="filters progress-filters" aria-label="Report filters">
+<label>Class<select id="classFilter"></select></label>
+<label>Fictional report date<select id="dateFilter"></select></label>
+<button id="reset" class="plain" type="button">Reset filters</button>
+</section>
+<p class="scope" id="scope" role="status"></p>
+<div id="metrics" class="metrics progress-metrics" aria-label="Class summary"></div>
+<div id="error" role="alert" hidden></div>
+<section class="panel">
+<div class="panel-title"><div><h2>Concepts to revisit</h2><p>Due reviews first. Delayed evidence is measured separately from the immediate follow-up.</p></div></div>
+<div class="scroll"><table><thead><tr><th scope="col">Concept</th><th scope="col">Learners with targets</th><th scope="col">Due / overdue</th><th scope="col">Immediate follow-up</th><th scope="col">Delayed evidence</th><th scope="col">Due learner codes</th></tr></thead><tbody id="concepts"></tbody></table></div>
+<p class="note">A successful delayed review means all answers were correct in the latest qualifying delayed check (at least two distinct question IDs). For each concept, the number of learners with a recorded delayed check is the denominator; learners without a check are not counted as unsuccessful.</p>
+</section>
+<section class="panel">
+<div class="panel-title"><div><h2>Student summaries</h2><p>Choose a student to inspect initial, immediate and delayed evidence for each target.</p></div>
+<div class="student-tools"><label>Find a student code<input id="codeFilter" type="search" inputmode="numeric" maxlength="5" placeholder="e.g. 00001"></label><label class="check"><input id="dueOnly" type="checkbox"> Due reviews only</label></div></div>
+<div class="scroll"><table><thead><tr><th scope="col">Student code</th><th scope="col">Class</th><th scope="col">Practice attempts</th><th scope="col">Mapped answers<br><small>Practice + follow-up</small></th><th scope="col">Concept targets</th><th scope="col">Due / overdue</th><th scope="col">Delayed evidence</th><th scope="col">Details</th></tr></thead><tbody id="students"></tbody></table></div>
+<p id="studentCount" class="note"></p><p class="note">Practice attempts can contain questions outside the six reviewed concepts. Mapped-answer counts are not the total number of questions completed across SB3K. Zero recorded practice is not a zero mark.</p>
+</section>
+<section class="panel">
+<div class="panel-title"><div><h2>Class comparison</h2><p>Fictional roster coverage and reviews due by class.</p></div></div>
+<div class="scroll"><table><thead><tr><th scope="col">Class</th><th scope="col">Practised / roster</th><th scope="col">No practice recorded</th><th scope="col">Mapped answers</th><th scope="col">Learners with due reviews</th><th scope="col">Successful delayed checks / checked targets</th></tr></thead><tbody id="classes"></tbody></table></div>
+<p class="note">Classes may be at different teaching stages. Counts and proportions are descriptive, not rankings or evidence of teacher effectiveness.</p></section>
+<aside class="panel methods"><h2>How to interpret this view</h2><p>The pilot schedules a review seven days after a substantial observed gap. Immediate follow-up shows performance after practice, not delayed retention. Successful delayed checks extend the interval to 14, then 28 days. Unchecked and partial evidence remain distinct from incorrect responses. Different questions and small samples can produce changing scores; compare patterns over time rather than treating score changes as proof of intervention impact or mastery.</p><p>All displayed histories and class assignments are fixed fictional examples. This page does not read student browser history, the receiver, Google Sheets, or school records. Real data requires approved authentication, class-scoped authorisation and a verified reporting adapter.</p></aside>
+<footer>SB3K teacher retrieval progress demo v0.6.1 · Synthetic only · No live reporting connection</footer>
+</main>
+<dialog id="detail" aria-labelledby="detailTitle"><div class="dialog-head"><div><h2 id="detailTitle"></h2><p id="detailContext" class="note"></p></div><button id="close" class="outline" type="button">Close</button></div><div id="detailBody"></div></dialog>
+<script src="../scheduler/scheduler.js"></script><script src="../scheduler/retrieval.js"></script>
+<script src="../scheduler/student-preview.js"></script><script src="../scheduler/resource-recommendations.js"></script>
+<script src="../scheduler/personal-retrieval.js"></script>
+<script src="fixtures.js"></script><script src="model.js"></script><script src="progress.js"></script>
+</body></html>

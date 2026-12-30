@@ -1,0 +1,20 @@
+.top nav{display:flex;gap:18px;flex-wrap:wrap}.top nav a{color:#fff;font-size:14px;font-weight:700;text-underline-offset:3px}
+.top nav a:focus-visible{outline:3px solid #72beeb;outline-offset:3px}
+.progress-filters{grid-template-columns:repeat(2,minmax(160px,1fr)) auto;max-width:780px}
+.progress-metrics{grid-template-columns:repeat(5,minmax(0,1fr))}
+.student-tools{display:flex;gap:15px;align-items:end;flex-wrap:wrap}
+.student-tools label:first-child{min-width:170px}.check{display:flex;align-items:center;gap:7px;min-height:43px;white-space:nowrap}
+.check input{width:18px;min-height:18px;margin:0;accent-color:#07878c}
+.flag{display:inline-block;padding:3px 8px;border-radius:5px;background:#fff0dc;color:#81500e;font-weight:700;white-space:nowrap}
+.good{color:#08686b;font-weight:700}.neutral{color:#526a7e}.codes{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;max-width:240px}
+.methods p{margin-top:10px;font-size:14px}#detail{max-width:950px}
+.detail-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 20px}
+.detail-cards>div{border:1px solid var(--border);background:#f8fafc;border-radius:8px;padding:10px;min-width:0}
+.detail-cards strong{display:block;font-size:19px;margin-top:4px}.detail-cards span{font-size:12px;color:var(--muted)}
+.detail-target{padding:15px 0;border-bottom:1px solid var(--border)}.detail-target h3{margin:0 0 4px;font-size:16px}.detail-target p{font-size:14px}
+.evidence{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.evidence section{border:1px solid var(--border);border-radius:8px;padding:10px;background:#f7fafb}
+.evidence h4{font-size:12px;margin:0 0 5px;color:var(--muted)}.evidence strong{display:block;font-size:19px}.evidence small{display:block;margin-top:4px;color:var(--muted)}
+.timeline{margin-top:20px}#error{background:#fff1e0;color:#733f16;padding:12px;border-radius:8px;margin-bottom:16px}
+[hidden]{display:none!important}.metric strong{font-variant-numeric:tabular-nums}
+@media(max-width:1100px){.progress-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.progress-filters{grid-template-columns:1fr;max-width:none}.top nav{gap:10px}.student-tools{width:100%;align-items:start}.student-tools label:first-child{width:100%}.evidence,.detail-cards{grid-template-columns:1fr}.progress-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
