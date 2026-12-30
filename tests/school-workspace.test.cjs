@@ -82,5 +82,10 @@ test('in-process HTTP handler checks role, origin and student receipt isolation 
  assert.equal((await request('/api/retrieval-report',{classId:'SciL'})).code,401);
  assert.equal((await request('/api/retrieval-report',{classId:'MusLa'},teacher)).code,403);
  assert.equal((await request('/api/retrieval-report',{classId:'SciL'},teacher,'https://other.invalid')).code,403);
+ assert.equal((await request('/api/followup-start',{parentId:run.id},student)).body.available,false);
+ for(const cookie of [teacher,other,admin])assert.equal((await request('/api/followup-start',{parentId:run.id},cookie)).code,403);
+ assert.equal((await request('/api/followup-start',{parentId:run.id})).code,401);
+ assert.equal((await request('/api/followup-start',{parentId:run.id},student,'https://other.invalid')).code,403);
+ assert.equal((await request('/api/followup-submit',{id:'SYNTH-FAKE',answers:['x']},student)).code,403);
  assert.equal((await request('/workspace.js')).code,200);
 });

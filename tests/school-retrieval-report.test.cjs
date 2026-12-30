@@ -13,7 +13,7 @@ async function practice(x,teacher,student,right,classId='SciL'){
 const release=(app,s,classId='SciL',subject='science')=>app.release(s,{classId,bankId:'SYNTH-BANK-'+subject,version:'1.0',section:'intro',date:'2027-02-01',expected:0});
 test('server-marked practice becomes a due review and qualifying delayed performance',async()=>{
  const x=setup(),{app,login,day}=x,t=await login('teacher-SciL'),s=await login('student-a');release(app,t);
- await practice(x,t,s,false);let r=app.retrievalReport(t,request);assert.equal(r.metrics.currentRoster,2);assert.equal(r.metrics.participants,1);assert.equal(r.metrics.questions,2);assert.equal(r.metrics.due,0);assert.equal(r.rows[1].attempts,0);assert.equal(r.rows[1].targets.length,0);assert.equal(r.immediateFollowupAvailable,false);
+ await practice(x,t,s,false);let r=app.retrievalReport(t,request);assert.equal(r.metrics.currentRoster,2);assert.equal(r.metrics.participants,1);assert.equal(r.metrics.questions,2);assert.equal(r.metrics.due,0);assert.equal(r.rows[1].attempts,0);assert.equal(r.rows[1].targets.length,0);assert.equal(r.immediateFollowupAvailable,true);
  let target=r.rows[0].targets[0];assert.equal(target.initial.correct,0);assert.equal(target.initial.total,2);assert.equal(target.immediate,null);assert.equal(target.due,'2027-02-17');
  day('2027-02-16');await practice(x,t,s,true);r=app.retrievalReport(t,request);assert.equal(r.metrics.checked,0);
  day('2027-02-17');assert.equal(app.retrievalReport(t,request).metrics.due,1);await practice(x,t,s,true);

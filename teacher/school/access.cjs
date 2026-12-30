@@ -2,7 +2,8 @@
 // School-wide authorisation reference. Server-only. No deployment or real records.
 const crypto=require('node:crypto'),S=require('../scheduler/scheduler.js'),R=require('../scheduler/retrieval.js'),{activity,calendar}=require('./questions.cjs'),{parseBank,template}=require('./bank-import.cjs');
 const {demoSources,digest:sourceDigest}=require('./sheet-sources.cjs');
-const {project}=require('./analytics.cjs');
+const {project,factsFor}=require('./analytics.cjs');
+const {gapGroups,verifyFollowup}=require('./followup.cjs');
 const {projectClass}=require('./retrieval-report.cjs');
 const clone=x=>JSON.parse(JSON.stringify(x));
 const shuffle=xs=>{const a=[...xs];for(let i=a.length-1;i>0;i--){const j=crypto.randomInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -164,6 +165,50 @@ class SchoolAccess{
   const feedback={questions:a.items.length,earned:a.items.reduce((n,q,i)=>n+(q.answer===answers[i]?q.marks:0),0),available:a.items.reduce((n,q)=>n+q.marks,0),items:a.items.map((q,i)=>({correct:answers[i]===q.answer,answer:q.answer,feedback:q.feedback}))};
   const next=clone(this.#state),c=next.classes.find(c=>c.id===a.classId);next.attempts.find(x=>x.id===id).submission={answers,feedback};next.results.push({id,learnerId:l.id,classId:a.classId,subject:c.subject,date:a.date,questions:feedback.questions,earned:feedback.earned,available:feedback.available});this.#commit(next);return {...feedback,retry:false};
  }
+ // A separate same-day, parent-bound intervention. No client-supplied marks,
+ // question IDs, teacher identity or class. Only fresh released question IDs.
+ #followupContext(session,parentId){
+  const l=this.#learner(this.#account(session)),parent=(this.#state.attempts||[]).find(a=>a.id===parentId&&a.learnerId===l.id&&a.submission);
+  if(!parent||parent.date!==this.#date()||!this.#current(l).some(c=>c.id===parent.classId))deny();
+  const receipts=this.#state.results.filter(r=>r.id===parent.id&&r.learnerId===l.id&&r.classId===parent.classId);
+  if(receipts.length!==1)deny();
+  const receipt=receipts[0],facts=factsFor(receipt,parent,this.#state.banks);
+  if(!facts)deny();
+  const plan=this.#state.plans.find(p=>p.classId===parent.classId)||{revision:0,rows:[]},s=this.#schedule(plan);
+  const eligible=S.eligibility(s.plan,s.banks,'TEST',this.#date()).questions,seen=new Set(parent.items.map(i=>i.key));
+  const groups=gapGroups(facts).map(g=>({...g,candidates:eligible.filter(e=>e.bankId===g.bankId&&e.bankVersion===g.version&&e.topicIds.includes(g.section)&&!seen.has(R.key(e.bankId,e.bankVersion,e.questionId))).map(e=>{const bank=s.banks.find(b=>b.activityId===e.bankId&&b.version===e.bankVersion);return {key:R.key(e.bankId,e.bankVersion,e.questionId),q:bank.questions.find(q=>q.id===e.questionId)};})}));
+  const existing=(this.#state.followups||[]).find(f=>f.parentId===parent.id);
+  return {l,parent,receipt,groups,existing};
+ }
+ startFollowup(session,input){
+  if(!input||typeof input.parentId!=='string'||Object.keys(input).some(k=>k!=='parentId'))deny();
+  const {l,parent,groups,existing}=this.#followupContext(session,input.parentId);
+  if(existing?.submission)return {available:false,reason:'Follow-up already completed.'};
+  if(existing){
+   const allowed=groups.find(g=>g.key===existing.groupKey);
+   if(!allowed||existing.items.some(q=>!allowed.candidates.some(c=>c.key===q.key)))return {available:false,reason:'The follow-up is no longer released.'};
+   return {available:true,id:existing.id,classId:parent.classId,section:allowed.name,items:existing.items.map(({answer,feedback,...q})=>q)};
+  }
+  const g=groups.find(g=>g.candidates.length);
+  if(!g)return {available:false,reason:'No fresh released questions match a substantial gap in this attempt.'};
+  const next=clone(this.#state);next.followups??=[];if(next.followups.length>=2000)invalid('Synthetic follow-up limit.');
+  const items=shuffle(g.candidates).slice(0,3).map(({key,q})=>({key,question:q.question,options:shuffle(q.options),answer:q.answer,marks:q.marks,feedback:q.feedback}));
+  const id='SYNTH-FOLLOWUP-'+crypto.randomUUID();next.followups.push({id,parentId:parent.id,learnerId:l.id,classId:parent.classId,date:parent.date,groupKey:g.key,items});this.#commit(next);
+  return {available:true,id,classId:parent.classId,section:g.name,items:items.map(({answer,feedback,...q})=>q)};
+ }
+ submitFollowup(session,input){
+  if(!input||typeof input.id!=='string'||Object.keys(input).some(k=>!['id','answers'].includes(k)))deny();
+  const l=this.#learner(this.#account(session)),f=(this.#state.followups||[]).find(f=>f.id===input.id&&f.learnerId===l.id);if(!f)deny();
+  const {parent,receipt,groups}=this.#followupContext(session,f.parentId),answers=input.answers;
+  if(!Array.isArray(answers)||answers.length!==f.items.length||answers.some((x,i)=>typeof x!=='string'||!f.items[i].options.includes(x)))invalid('Answer every follow-up question using a listed option.');
+  const feedback=()=>({questions:f.items.length,earned:f.items.reduce((n,q,i)=>n+(q.answer===answers[i]?q.marks:0),0),available:f.items.reduce((n,q)=>n+q.marks,0),items:f.items.map((q,i)=>({correct:answers[i]===q.answer,answer:q.answer,feedback:q.feedback}))});
+  if(f.submission){if(JSON.stringify(f.submission.answers)!==JSON.stringify(answers))invalid('Follow-up receipt conflict.');return {...feedback(),retry:true};}
+  const g=groups.find(g=>g.key===f.groupKey);if(!g||f.items.some(q=>!g.candidates.some(c=>c.key===q.key)))invalid('Follow-up is no longer released.');
+  const report=feedback(),completed={...f,submission:{answers,earned:report.earned,available:report.available}};
+  if(!verifyFollowup(completed,parent,receipt,this.#state.banks))invalid('Follow-up evidence could not be verified.');
+  const next=clone(this.#state);next.followups[next.followups.findIndex(x=>x.id===f.id)]=completed;this.#commit(next);
+  return {...report,retry:false};
+ }
  // Only trusted verified receipt ingestion may call this; not a student HTTP endpoint.
  // Demonstrates class-at-attempt attribution, not scoring/receipt authenticity.
  ingestVerified({id,learnerId,classId,date,questions,earned,available}){
@@ -198,7 +243,7 @@ class SchoolAccess{
   const learners=this.#state.learners.filter(l=>enrolments.some(e=>e.learnerId===l.id)).map(l=>({id:l.id,code:l.code,current:enrolments.some(e=>e.learnerId===l.id&&within(e,asOf))}));
   const results=this.#state.results.filter(r=>r.classId===cls.id&&r.subject===cls.subject&&r.date<=asOf&&enrolments.some(e=>e.learnerId===r.learnerId&&within(e,r.date)));
   const ids=new Set(results.map(r=>r.id)),attempts=(this.#state.attempts||[]).filter(a=>ids.has(a.id)&&a.classId===cls.id);
-  return clone(projectClass({classId:cls.id,subject:cls.subject,asOf,learners,results,attempts,banks:this.#state.banks.filter(b=>b.subject===cls.subject&&b.cohort===cls.cohort)}));
+  return clone(projectClass({classId:cls.id,subject:cls.subject,asOf,learners,results,attempts,followups:(this.#state.followups||[]).filter(f=>ids.has(f.parentId)&&f.classId===cls.id),banks:this.#state.banks.filter(b=>b.subject===cls.subject&&b.cohort===cls.cohort)}));
  }
  report(session,classId){this.#class(this.#account(session),classId);return clone(this.#state.results.filter(r=>r.classId===classId).map(({learnerId,...r})=>({...r,code:this.#state.learners.find(l=>l.id===learnerId).code})));}
  myHistory(session){const l=this.#learner(this.#account(session));return clone(this.#state.results.filter(r=>r.learnerId===l.id).map(({learnerId,...r})=>r));}

@@ -28,7 +28,7 @@ Draft only. Use consenting approved staff accounts and fictional records. School
 
 1. Check successful and denied requests at the server even when the interface is bypassed.
 2. Confirm no student browser history, raw answers, tokens or unrelated classes are forwarded to the retrieval report; test no-store responses and sign-out/switching.
-3. Use fictional practice with a known two-question gap, a later due check, repeated and missing evidence, and zero returns. Confirm effort, initial gap, delayed recall and uncertainty are distinct. Immediate intervention remains explicitly unavailable in school workspace until independently verified.
+3. Use fictional practice with a known two-question gap, a later due check, repeated and missing evidence, and zero returns. Confirm effort, initial gap, delayed recall and uncertainty are distinct. Also complete a server-issued same-day follow-up on fresh question IDs; verify it remains separate from delayed recall, and that it is denied after release hold or a changed receipt. Confirm no fresh questions produces no intervention. The archive transfer of follow-up records remains pending.
 4. Verify approved Google Sheets/Drive adapter, class/year enrolment mapping, access isolation, retention, audit, backup, network reliability and throughput before any live records.
 5. Keep the branch in draft if any check fails or institutional policy blocks the identity flow. No permission broadening or real deployment as a workaround.
 
