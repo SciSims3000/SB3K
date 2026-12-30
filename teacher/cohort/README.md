@@ -68,3 +68,7 @@ The school export performs a full preflight and writes one atomic batch. See the
 ### v0.6.6 — recoverable annual transfer
 
 The fictional Sheets provider now freezes the full annual receipt manifest before accepting the first receipt, resumes in bounded batches, validates all expected routes/raw rows and blocks rollover until complete. See [Sheets recovery contract](sheets/README.md). The SQLite atomic export is unchanged. Actual workbooks, SSO, full-scale capacity and correction workflow remain unverified.
+
+### v0.6.7 — whole-school capacity gate
+
+The [capacity model and test report](../../docs/COHORT-CAPACITY-2026-12-30.md) models 2,000- and 3,000-student schools, exercises 6,680 fictional receipts through the existing transport codec, and identifies current manifest and route limits as blockers. Proposed term/group shards, segmented manifests and durable queue are not implemented. Run `node --test tests/cohort-capacity.test.cjs`. No live load testing or deployment.
