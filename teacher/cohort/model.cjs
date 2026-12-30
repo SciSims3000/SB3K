@@ -49,7 +49,7 @@ function validateEvent(e){
   const item=JSON.stringify([q.bankId,q.bankVersion,q.itemId]);if(seen.has(item))fail('Duplicate item in attempt.');seen.add(item);
   const tags=new Set();for(const t of q.concepts){if(!allowed(t,['id','name'])||!identifier(t.id)||typeof t.name!=='string'||!t.name.trim()||t.name.length>200||tags.has(t.id))fail('Invalid response concept.');tags.add(t.id);}
  }
- if(Object.hasOwn(e,'followup')){
+ if(Object.prototype.hasOwnProperty.call(e,'followup')){
   const f=e.followup;
   if(!allowed(f,['sourceReceiptDigest','bankId','bankVersion','sectionId','sectionName','responses'])||typeof f.sourceReceiptDigest!=='string'||!/^[a-f0-9]{64}$/.test(f.sourceReceiptDigest)||!identifier(f.bankId)||!identifier(f.bankVersion)||!identifier(f.sectionId)||typeof f.sectionName!=='string'||!f.sectionName.trim()||f.sectionName.length>200||!Array.isArray(f.responses)||f.responses.length<1||f.responses.length>3)fail('Invalid immediate follow-up.');
   // Reuse the response fact validator, with no nested intervention.

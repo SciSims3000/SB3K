@@ -39,7 +39,7 @@ function resolve(index,event,date){
  return match[0].learnerId;
 }
 function validateEvent(e){
- if(!allowed(e,['schema','sessionId','sourceReceiptDigest','schoolId','cohortId','subject','year','code','classCode','received','clock','start','responses'])||e.schema!==1||!synthetic(e.sessionId)||!synthetic(e.schoolId)||!synthetic(e.cohortId)||!synthetic(e.subject)||!Number.isInteger(e.year)||!/^9[0-9]{4}$/.test(e.code)||typeof e.code!=='string'||!synthetic(e.classCode)||instant(e.received)===null||+localDate(instant(e.received)).slice(0,4)!==e.year||!Array.isArray(e.responses)||e.responses.length<1||e.responses.length>500)fail('Invalid synthetic verified event.');
+ if(!allowed(e,['schema','sessionId','sourceReceiptDigest','schoolId','cohortId','subject','year','code','classCode','received','clock','start','responses','followup'])||e.schema!==1||!synthetic(e.sessionId)||!synthetic(e.schoolId)||!synthetic(e.cohortId)||!synthetic(e.subject)||!Number.isInteger(e.year)||!/^9[0-9]{4}$/.test(e.code)||typeof e.code!=='string'||!synthetic(e.classCode)||instant(e.received)===null||+localDate(instant(e.received)).slice(0,4)!==e.year||!Array.isArray(e.responses)||e.responses.length<1||e.responses.length>500)fail('Invalid synthetic verified event.');
  if(e.sourceReceiptDigest!==undefined&&(typeof e.sourceReceiptDigest!=='string'||!/^[a-f0-9]{64}$/.test(e.sourceReceiptDigest)))fail('Invalid source receipt digest.');
  if(!['receipt-proxy','unknown'].includes(e.clock)||e.clock==='receipt-proxy'&&(instant(e.start)===null||instant(e.start)>instant(e.received)||instant(e.received)-instant(e.start)>4*3600000+300000))fail('Invalid retrieval chronology.');
  const seen=new Set();
@@ -47,6 +47,15 @@ function validateEvent(e){
   if(!allowed(q,['ordinal','bankId','bankVersion','itemId','marksAvailable','marksEarned','answered','concepts'])||q.ordinal!==i+1||!identifier(q.bankId)||!identifier(q.bankVersion)||!identifier(q.itemId)||!Number.isSafeInteger(q.marksAvailable)||q.marksAvailable<1||q.marksAvailable>1000||!Number.isSafeInteger(q.marksEarned)||![0,q.marksAvailable].includes(q.marksEarned)||typeof q.answered!=='boolean'||!q.answered&&q.marksEarned!==0||!Array.isArray(q.concepts)||!q.concepts.length)fail('Invalid verified response fact.');
   const item=JSON.stringify([q.bankId,q.bankVersion,q.itemId]);if(seen.has(item))fail('Duplicate item in attempt.');seen.add(item);
   const tags=new Set();for(const t of q.concepts){if(!allowed(t,['id','name'])||!identifier(t.id)||typeof t.name!=='string'||!t.name.trim()||t.name.length>200||tags.has(t.id))fail('Invalid response concept.');tags.add(t.id);}
+ }
+ if(Object.prototype.hasOwnProperty.call(e,'followup')){
+  const f=e.followup;
+  if(!allowed(f,['sourceReceiptDigest','bankId','bankVersion','sectionId','sectionName','responses'])||typeof f.sourceReceiptDigest!=='string'||!/^[a-f0-9]{64}$/.test(f.sourceReceiptDigest)||!identifier(f.bankId)||!identifier(f.bankVersion)||!identifier(f.sectionId)||typeof f.sectionName!=='string'||!f.sectionName.trim()||f.sectionName.length>200||!Array.isArray(f.responses)||f.responses.length<1||f.responses.length>3)fail('Invalid immediate follow-up.');
+  // Reuse the response fact validator, with no nested intervention.
+  const {followup,...parent}=e;validateEvent({...parent,responses:f.responses});
+  const match=q=>q.bankId===f.bankId&&q.bankVersion===f.bankVersion&&q.concepts.some(t=>t.id===f.sectionId&&t.name===f.sectionName);
+  const original=e.responses.filter(match),misses=original.filter(q=>q.answered&&q.marksEarned!==q.marksAvailable).length;
+  if(original.some(q=>!q.answered)||misses<2||misses/original.length<=.25||f.responses.some(q=>!q.answered||!match(q)||seen.has(JSON.stringify([q.bankId,q.bankVersion,q.itemId]))))fail('Follow-up must match a substantial parent gap and fresh items.');
  }
 }
 function verifyEnvelope(envelope){
@@ -59,11 +68,32 @@ function verifyEnvelope(envelope){
 function fixtureEnvelope(event){validateEvent(event);return {event,receiptDigest:digest(event)};}
 function makeLearner(){return {...totals(),classes:Object.create(null),concepts:Object.create(null)};}
 function factTotals(q){return {attempts:0,questions:1,answered:q.answered?1:0,timeouts:q.answered?0:1,earned:q.marksEarned,available:q.marksAvailable};}
+// Optional additive evidence. Legacy records retain their exact old shape;
+// absence is unrecorded coverage, never a zero score.
+const interventionTotals=()=>({sessions:0,questions:0,correct:0,earned:0,available:0,parentQuestions:0,parentCorrect:0});
+function addIntervention(a,b){for(const k of Object.keys(interventionTotals()))a[k]+=(b[k]||0);}
+function addInterventionProfile(dest,src){
+ if(!src)return;
+ const target=dest.followup??={...interventionTotals(),concepts:Object.create(null)};
+ addIntervention(target,src);
+ for(const [key,entry] of Object.entries(src.concepts||{})){
+  const row=target.concepts[key]??={bankId:entry.bankId,bankVersion:entry.bankVersion,id:entry.id,name:entry.name,...interventionTotals()};
+  addIntervention(row,entry);
+ }
+}
+function interventionFor(e){
+ const f=e.followup;if(!f)return null;
+ const original=e.responses.filter(q=>q.bankId===f.bankId&&q.bankVersion===f.bankVersion&&q.concepts.some(t=>t.id===f.sectionId&&t.name===f.sectionName));
+ const v={sessions:1,questions:f.responses.length,correct:f.responses.filter(q=>q.marksEarned===q.marksAvailable).length,earned:f.responses.reduce((n,q)=>n+q.marksEarned,0),available:f.responses.reduce((n,q)=>n+q.marksAvailable,0),parentQuestions:original.length,parentCorrect:original.filter(q=>q.marksEarned===q.marksAvailable).length};
+ const key=JSON.stringify([f.bankId,f.bankVersion,f.sectionId,f.sectionName]);
+ return {...v,concepts:{[key]:{bankId:f.bankId,bankVersion:f.bankVersion,id:f.sectionId,name:f.sectionName,...v}}};
+}
 function computeDelta(events,opening){
  const delta=Object.create(null);
  for(const event of events){
   const e=event.event,learner=event.learnerId,d=delta[learner]??=makeLearner(),c=d.classes[e.classCode]??=totals();
   d.attempts++;c.attempts++;
+  if(e.followup){const follow=interventionFor(e);addInterventionProfile(d,follow);addInterventionProfile(c,follow);}
   const perConcept=new Map();
   for(const q of e.responses){
    const t=factTotals(q);addTotals(d,t);addTotals(c,t);
@@ -95,8 +125,8 @@ function computeDelta(events,opening){
 function closeProfile(opening,delta){
  const out=clone(opening);
  for(const [id,d] of Object.entries(delta)){
-  const v=out[id]??=makeLearner();addTotals(v,d);
-  for(const [cl,t] of Object.entries(d.classes))addTotals(v.classes[cl]??=totals(),t);
+  const v=out[id]??=makeLearner();addTotals(v,d);addInterventionProfile(v,d.followup);
+  for(const [cl,t] of Object.entries(d.classes)){const dest=v.classes[cl]??=totals();addTotals(dest,t);addInterventionProfile(dest,t.followup);}
   for(const [key,c] of Object.entries(d.concepts)){
    if(!v.concepts[key])v.concepts[key]=emptyConcept({bankId:c.bankId,bankVersion:c.bankVersion},{id:c.id,name:c.name});
    const target=v.concepts[key];addMarks(target,c);for(const b of bands)addMarks(target.lag[b],c.lag[b]);
@@ -105,7 +135,7 @@ function closeProfile(opening,delta){
  }
  return out;
 }
-function summarise(profile){const t=totals();for(const v of Object.values(profile))addTotals(t,v);return t;}
+function summarise(profile){const t=totals();for(const v of Object.values(profile)){addTotals(t,v);if(v.followup)addIntervention(t.followup??=interventionTotals(),v.followup);}return t;}
 // Deterministic reference adapter. An actual transactional/persistent provider is
 // a future gate. Partition raw envelopes remain intact; pointers are versioned.
 class MemoryCohortStore{
@@ -410,6 +440,14 @@ class SheetsCohortStore{
 /* Synthetic, read-only query boundary. Grants are injected server-side, not accepted from clients. */
 const pct=(earned,available)=>available?100*earned/available:null;
 const dashboardTotals=r=>({attempts:r?.attempts||0,questions:r?.questions||0,answered:r?.answered||0,timeouts:r?.timeouts||0,earned:r?.earned||0,available:r?.available||0,percent:pct(r?.earned||0,r?.available||0)});
+// Explicit projection: no parent receipt, item IDs, answers or digest crosses the UI boundary.
+const followupCounts=f=>Object.fromEntries(['sessions','questions','correct','earned','available','parentQuestions','parentCorrect'].map(k=>[k,f[k]]));
+function followupView(f){
+ if(!f)return null;
+ const concepts=Object.values(f.concepts||{}).map(c=>({bankId:c.bankId,bankVersion:c.bankVersion,id:c.id,name:c.name,...followupCounts(c)})).sort((a,b)=>a.name.localeCompare(b.name)||a.bankId.localeCompare(b.bankId)||a.bankVersion.localeCompare(b.bankVersion));
+ if(concepts.length>500)throw Error('Unavailable');
+ return {...followupCounts(f),concepts};
+}
 function createDashboardService(store,grant){
  const years=store.years.slice(),scope=store.scope;
  const permission=JSON.parse(JSON.stringify(grant));
@@ -428,16 +466,16 @@ function createDashboardService(store,grant){
   const history=required.map(y=>{
    if(!store.pointers.has(y))return {year:y,level:7+y-years[0],status:'unavailable'};
    const q=store.query(permission,y,id),r=q?.record;
-   return {year:y,level:7+y-years[0],status:r?'verified':'no-evidence',...dashboardTotals(r),classes:Object.entries(r?.classes||{}).map(([classCode,t])=>({classCode,...dashboardTotals(t)})),
+   return {year:y,level:7+y-years[0],status:r?'verified':'no-evidence',...dashboardTotals(r),followup:followupView(r?.followup),classes:Object.entries(r?.classes||{}).map(([classCode,t])=>({classCode,...dashboardTotals(t),followup:followupView(t.followup)})),
     enrolments:enrolments.filter(e=>e.year===y).map(({classCode,from,to})=>({classCode,from,to}))};
   });
   const snapshot=store.pointers.get(year);
-  if(!snapshot)return {fictionalOnly:true,code,year,history,status:'unavailable',cumulative:null,concepts:[]};
+  if(!snapshot)return {fictionalOnly:true,code,year,history,status:'unavailable',cumulative:null,followup:null,concepts:[]};
   const r=store.query(permission,year,id,{cumulative:true})?.record;
   const concepts=Object.values(r?.concepts||{}).map(c=>({bankId:c.bankId,bankVersion:c.bankVersion,id:c.id,name:c.name,questions:c.questions,earned:c.earned,available:c.available,percent:pct(c.earned,c.available),lagUnknown:c.lagUnknown,lagBlocked:c.lagBlocked,
     lag:bands.map(b=>({band:b,...c.lag[b],percent:pct(c.lag[b].earned,c.lag[b].available)}))})).sort((a,b)=>a.name.localeCompare(b.name)||a.bankId.localeCompare(b.bankId)||a.bankVersion.localeCompare(b.bankVersion));
   if(concepts.length>500)throw Error('Unavailable'); // Provider pagination is a later gate.
-  return {fictionalOnly:true,code,year,history,status:r?'verified':'no-evidence',cumulative:dashboardTotals(r),concepts,snapshot:snapshot.slice(0,12)};
+  return {fictionalOnly:true,code,year,history,status:r?'verified':'no-evidence',cumulative:dashboardTotals(r),followup:followupView(r?.followup),concepts,snapshot:snapshot.slice(0,12)};
  }
  const profile=(code,year)=>typeof store.withReadSnapshot==='function'?store.withReadSnapshot(()=>readProfile(code,year)):readProfile(code,year);
  return {catalogue,profile};
@@ -467,6 +505,15 @@ function fixture({count=240,entryYear=2027,cohortId='SYNTH-2027',schoolId='SYNTH
  }
  return {scope,roster,partitions,store,event,classOf};
 }
+// Separate optional test event. Existing fixture records and seed digests remain unchanged.
+function followupFixture(f,year=2027){
+ const e=f.event(0,year,year+'-03-02',99,{questions:2,clock:'unknown'});e.start=null;
+ const tag={id:'cell-structure',name:'Cell structure'};
+ const fact=(i,correct)=>({ordinal:i,bankId:'fictional-cell-parts',bankVersion:'1.0',itemId:'cell-'+i,marksAvailable:1,marksEarned:correct?1:0,answered:true,concepts:[tag]});
+ e.responses=[fact(1,false),fact(2,false)];
+ e.followup={sourceReceiptDigest:digest({parent:e.sessionId,kind:'fictional-followup'}),bankId:'fictional-cell-parts',bankVersion:'1.0',sectionId:tag.id,sectionName:tag.name,responses:[3,4,5].map((i,j)=>({...fact(i,true),ordinal:j+1}))};
+ return e;
+}
 
-return {SheetsCohortStore,createDashboardService,digest,fixture,fixtureEnvelope};
+return {SheetsCohortStore,createDashboardService,digest,fixture,followupFixture,fixtureEnvelope};
 })();

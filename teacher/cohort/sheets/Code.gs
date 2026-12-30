@@ -51,3 +51,12 @@ function seedSyntheticYear_(year){
  for(const p of store.yearPartitions(year))store.reconcile(p.id);
  store.commit(store.prepare(year),year);
 }
+
+// Optional single fictional follow-up example; run BEFORE seedYear7_ on a new
+// synthetic cohort. It never changes previously accepted legacy receipts.
+function seedFollowupExample_(){
+ const cfg=cohortConfig_(),store=new CohortRuntime.SheetsCohortStore(cfg.io),f=CohortRuntime.fixture({count:12});
+ if(store.rosterDigest!==CohortRuntime.digest(f.roster))throw Error('Only exact fictional roster allowed.');
+ const event=CohortRuntime.followupFixture(f,2027);
+ return store.accept('SYNTH-2027-H1',CohortRuntime.fixtureEnvelope(event));
+}

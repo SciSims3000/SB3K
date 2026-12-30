@@ -38,3 +38,20 @@ test('dashboard UI renders results, switches year and clears previous learner on
  el('year').value='2027';el('lookup').events.submit({preventDefault(){}});await new Promise(r=>setImmediate(r));assert.match(el('metrics').innerHTML,/80/);assert.doesNotMatch(el('annual').innerHTML,/2032/);
  el('code').value='90099';el('lookup').events.submit({preventDefault(){}});await new Promise(r=>setImmediate(r));assert.equal(el('profile').hidden,true);assert.match(el('status').textContent,/No authorised/);
 });
+test('generated dashboard UI renders recorded intervention separately, then clears it for another learner or invalidated year',async()=>{
+ const vm=require('node:vm'),fs=require('node:fs'),{fixture,followupFixture}=require('../teacher/cohort/fixtures.cjs'),{fixtureEnvelope}=require('../teacher/cohort/model.cjs');
+ const f=fixture({count:2}),s=f.store();s.accept('SYNTH-2027-H1',fixtureEnvelope(followupFixture(f)));
+ for(const p of s.yearPartitions(2027))s.reconcile(p.id);s.commit(s.prepare(2027));
+ const svc=createDashboardService(s,{...s.scope,role:'synthetic-reader',years:s.years,classes:[...new Set(s.roster.enrolments.map(e=>e.classCode))]});
+ const els=new Map();function el(id){if(!els.has(id))els.set(id,{value:id==='code'?'90000':'',innerHTML:'',textContent:'',hidden:true,events:{},replaceChildren(...c){this.value=c[0]?.value||''},addEventListener(k,f){this.events[k]=f}});return els.get(id);}
+ const makeRun=()=>{let success,failure;return {withSuccessHandler(fn){success=fn;return this},withFailureHandler(fn){failure=fn;return this},getCohortCatalogue(){try{success(svc.catalogue())}catch(e){failure(e)}},getCohortProfile(code,year){try{success(svc.profile(code,year))}catch(e){failure(e)}}};};
+ const ctx=vm.createContext({document:{getElementById:el},Option:function(text,value){this.value=value;this.text=text;},google:{script:{get run(){return makeRun()}}},URLSearchParams,Intl});
+ const html=fs.readFileSync('teacher/cohort/sheets/Dashboard.html','utf8');assert.match(html,/id="followup"/);assert.match(html,/Follow-up answers<\/th>/);
+ const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];vm.runInContext(script,ctx);await new Promise(r=>setImmediate(r));
+ assert.match(el('followup').innerHTML,/unavailable/);
+ el('year').value='2027';el('lookup').events.submit({preventDefault(){}});await new Promise(r=>setImmediate(r));
+ assert.match(el('followup').innerHTML,/0 \/ 2/);assert.match(el('followup').innerHTML,/3 \/ 3/);assert.match(el('followup').innerHTML,/Cell structure/);assert.match(el('annual').innerHTML,/<td>3<\/td>/);
+ assert.match(el('metrics').innerHTML,/Questions practised<\/span><strong>2/);assert.match(el('classes').innerHTML,/3 separate follow-up answers/);
+ el('code').value='90001';el('lookup').events.submit({preventDefault(){}});await new Promise(r=>setImmediate(r));assert.match(el('followup').innerHTML,/No verified follow-up/);assert.doesNotMatch(el('followup').innerHTML,/Cell structure/);
+ s.reopen('SYNTH-2027-H1');el('code').value='90000';el('lookup').events.submit({preventDefault(){}});await new Promise(r=>setImmediate(r));assert.match(el('followup').innerHTML,/unavailable/);assert.doesNotMatch(el('followup').innerHTML,/3 \/ 3/);
+});

@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto');
-const {SheetsCohortStore}=require('../teacher/cohort/sheets-store.cjs'),{fixture}=require('../teacher/cohort/fixtures.cjs'),{fixtureEnvelope,digest}=require('../teacher/cohort/model.cjs'),{createDashboardService}=require('../teacher/cohort/dashboard-service.cjs');
+const {SheetsCohortStore}=require('../teacher/cohort/sheets-store.cjs'),{fixture,followupFixture}=require('../teacher/cohort/fixtures.cjs'),{fixtureEnvelope,digest}=require('../teacher/cohort/model.cjs'),{createDashboardService}=require('../teacher/cohort/dashboard-service.cjs');
 class MockIO{
  constructor(){this.data=new Map();this.reads=[];this.writes=[];this.busy=false;this.fault=null;}
  locked(fn){if(this.busy)throw Error('Lock busy');this.busy=true;try{return fn()}finally{this.busy=false}}
@@ -121,4 +121,79 @@ test('existing trusted mixed-report adapter imports verified fixture rows into m
  const bad=structuredClone(raw);bad.mixedResponses[0]['Marks Awarded']=5;assert.equal(importMixedReports(bad,s,mappings).sourceRejected,1);
  roll(s,2027);const p=createDashboardService(new SheetsCohortStore(io),grant(s)).profile('90000',2027);assert.equal(p.cumulative.questions,1);assert.equal(p.cumulative.percent,100);
  assert.doesNotMatch(JSON.stringify(p),/Packet Digest|sourceReceiptDigest|00012/);
+});
+
+test('mixed legacy and intervention receipts yield identical six-year Sheets and memory summaries',()=>{
+ const {f,io,s}=setup(),m=f.store();
+ for(const year of s.years){
+  for(const target of [s,m]){
+   add(target,f,0,year,'02-10',1);
+   if([2027,2030].includes(year))target.accept('SYNTH-'+year+'-H1',fixtureEnvelope(followupFixture(f,year)));
+  }
+  const j=roll(s,year);for(const p of m.yearPartitions(year))m.reconcile(p.id);const jm=m.prepare(year);m.commit(jm);
+  assert.equal(j,jm);assert.equal(s.version(year,j).checksum,m.checkedVersion(jm).checksum);
+ }
+ const reopened=new SheetsCohortStore(io),svc=createDashboardService(reopened,grant(reopened));io.reads=[];
+ const p=svc.profile('90000',2032);assert.equal(p.cumulative.questions,124);assert.equal(p.cumulative.attempts,8);
+ assert.equal(p.followup.sessions,2);assert.equal(p.followup.questions,6);assert.equal(p.followup.correct,6);assert.equal(p.followup.parentCorrect,0);assert.equal(p.followup.parentQuestions,4);
+ assert.deepEqual(p.history.map(y=>y.followup?.questions??null),[3,null,null,3,null,null]);
+ assert.equal(p.history[0].classes[0].followup.questions,3);assert.equal(p.followup.concepts[0].name,'Cell structure');
+ const c=p.concepts.find(x=>x.bankId==='fictional-cell-parts');assert.equal(c.questions,4);assert.ok(c.lag.every(x=>x.questions===0));
+ assert.equal(io.reads.filter(r=>r[2]==='Profiles').length,7);assert.ok(io.reads.every(r=>r[0]==='get'&&!r[2].startsWith('Raw-')&&!r[2].startsWith('Routes-')));
+ assert.doesNotMatch(JSON.stringify(p),/receiptDigest|sourceReceiptDigest|itemId|learnerId|responses":\[/i);
+ assert.equal(svc.profile('90001',2032).followup,null);
+ assert.throws(()=>createDashboardService(reopened,{...grant(reopened),years:[2032]}).profile('90000',2032));
+ assert.throws(()=>createDashboardService(reopened,{...grant(reopened),classes:grant(reopened).classes.filter(c=>c!=='SYNTH-Y7-2')}).profile('90000',2032));
+ reopened.reopen('SYNTH-2027-H2');const unavailable=svc.profile('90000',2032);assert.equal(unavailable.followup,null);assert.ok(unavailable.history.every(y=>y.status==='unavailable'&&!y.followup));
+});
+for(const [label,select] of [['route',(_b,t,_k,v)=>t.startsWith('Routes-')&&v.status==='PENDING'],['raw',(_b,t)=>t.startsWith('Raw-')],['completion',(_b,t,_k,v)=>t.startsWith('Routes-')&&v.status==='DONE']])for(const timing of ['before','after'])test('follow-up '+label+' '+timing+' interruption preserves one complete parent receipt',()=>{
+ const {f,io,s}=setup(),env=fixtureEnvelope(followupFixture(f));
+ io.fault=(...a)=>select(...a)?timing:null;
+ assert.throws(()=>s.accept('SYNTH-2027-H1',env),/Interrupted/);
+ const r=new SheetsCohortStore(io);
+ r.recover(2027);r.accept('SYNTH-2027-H1',env);assert.equal(r.accept('SYNTH-2027-H1',env).retry,true);
+ assert.equal(io.list('2027','Raw-SYNTH-2027-H1').length,1);assert.equal(io.list('index','Routes-2027').length,1);
+ const v=r.version(2027,roll(r,2027));assert.equal(v.annualTotals.attempts,1);assert.equal(v.annualTotals.questions,2);assert.equal(v.annualTotals.followup.questions,3);
+});
+test('follow-up profile recovery, lost commit acknowledgement, and conflicting receipt are fail-closed',()=>{
+ const {f,io,s}=setup(),event=followupFixture(f),env=fixtureEnvelope(event);
+ s.accept('SYNTH-2027-H1',env);
+ const altered=structuredClone(event);altered.followup.responses[0].marksEarned=0;
+ assert.throws(()=>s.accept('SYNTH-2027-H1',fixtureEnvelope(altered)),/Conflicting/);
+ const malformed=structuredClone(event);malformed.followup.responses[0]=event.responses[0];
+ assert.throws(()=>fixtureEnvelope(malformed),/Follow-up/);
+ for(const p of s.yearPartitions(2027))s.reconcile(p.id);
+ io.fault=(_b,t,k)=>t==='Profiles'&&k.endsWith(':closing')?'after':null;
+ assert.throws(()=>s.prepare(2027),/Interrupted/);assert.equal(s.pointers.size,0);
+ const r=new SheetsCohortStore(io),job=r.prepare(2027);
+ io.fault=(b,t,k,v)=>b==='index'&&t==='Config'&&k==='state'&&v.pointers[2027]?'after':null;
+ assert.throws(()=>r.commit(job,2027),/Interrupted/);
+ const again=new SheetsCohortStore(io);assert.equal(again.commit(job,2027).retry,true);
+ assert.equal(createDashboardService(again,grant(again)).profile('90000',2027).followup.questions,3);
+ const v=again.version(2027,job);assert.equal(v.annualTotals.questions,2);assert.equal(v.annualTotals.followup.sessions,1);
+ const raw=io.table('2027','Raw-SYNTH-2027-H1').get(event.sessionId);raw.event.followup.responses[0].marksEarned=0;
+ assert.throws(()=>again.accept('SYNTH-2027-H1',env),/reconciliation/);
+});
+test('generated Apps Script VM persists optional follow-up through all seven simulated workbooks',()=>{
+ const g=gas();g.run('provisionSyntheticCohort_()');
+ assert.equal(g.run('seedFollowupExample_().retry'),false);assert.equal(g.run('seedFollowupExample_().retry'),true);
+ for(let i=7;i<=12;i++)g.run('seedYear'+i+'_()');
+ const p=JSON.parse(JSON.stringify(g.run("getCohortProfile('90000',2032)")));
+ assert.equal(p.cumulative.questions,242);assert.equal(p.cumulative.attempts,13);assert.equal(p.followup.questions,3);assert.equal(p.followup.parentQuestions,2);assert.equal(p.followup.correct,3);
+ assert.deepEqual(p.history.map(y=>y.followup?.questions??null),[3,null,null,null,null,null]);
+ assert.equal(g.run("getCohortProfile('90001',2032).followup"),null);
+ assert.equal(g.run('seedFollowupExample_().retry'),true);
+ assert.doesNotMatch(JSON.stringify(p),/receiptDigest|sourceReceiptDigest|itemId|learnerId|responses":\[/i);
+ g.session.active='other@example.test';assert.throws(()=>g.run("getCohortProfile('90000',2032)"),/No authorised/);
+ assert.throws(()=>g.run('seedFollowupExample_()'),/Unauthorised/);
+});
+test('legacy committed Sheets year cannot silently acquire an intervention',()=>{
+ const g=gas();g.run('provisionSyntheticCohort_()');g.run('seedYear7_()');
+ assert.throws(()=>g.run('seedFollowupExample_()'),/frozen/);
+ assert.equal(g.run("getCohortProfile('90000',2027).followup"),null);
+ assert.equal(g.run("getCohortProfile('90000',2027).cumulative.questions"),40);
+});
+test('legacy event and annual checksum stay identical to the v0.6.4 generated runtime',()=>{
+ const g=gas(),v=JSON.parse(g.run("JSON.stringify((()=>{const f=CohortRuntime.fixture({count:2}),s=f.store(),env=CohortRuntime.fixtureEnvelope(f.event(0,2027,'2027-02-01',1));s.accept('SYNTH-2027-H1',env);for(const p of s.yearPartitions(2027))s.reconcile(p.id);const j=s.prepare(2027);return {digest:env.receiptDigest,job:j,checksum:s.checkedVersion(j).checksum}})())"));
+ assert.deepEqual(v,{digest:'c0e67883d5f9591cde76b8e966630e5f8285139b7fcad4888d4ff5c21865bdcf',job:'dc00d0d3eb0eea72070bbcd63c8f7b3ecc40c049d0b9da92fb89b296ecda0063',checksum:'8b095e0bed825df0eca89f53c808aaaecdf1fd1c7122ad748062468b5cc6b422'});
 });

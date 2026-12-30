@@ -1,6 +1,6 @@
 /* Fictional-only roster and partition plan for offline tests. Never submit these codes. */
 'use strict';
-const {MemoryCohortStore,fixtureEnvelope}=require('./model.cjs');
+const {MemoryCohortStore,fixtureEnvelope,digest}=require('./model.cjs');
 function fixture({count=240,entryYear=2027,cohortId='SYNTH-2027',schoolId='SYNTH-SCHOOL',subject='SYNTH-SCIENCE'}={}){
  const scope={schoolId,cohortId,subject},enrolments=[],partitions=[];
  const classOf=(i,y,second=false)=>'SYNTH-Y'+(7+y-entryYear)+'-'+(1+(i+(second?1:0))%8);
@@ -23,6 +23,15 @@ function fixture({count=240,entryYear=2027,cohortId='SYNTH-2027',schoolId='SYNTH
   return {schema:1,...scope,sessionId:'SYNTH-'+cohortId.slice(6)+'-'+year+'-'+i+'-'+serial,year,code:String(90000+i),classCode:classOf(i,year,second&&i%3===0),received,clock,start,responses};
  }
  return {scope,roster,partitions,store,event,classOf};
+}
+// Separate optional test event. Existing fixture records and seed digests remain unchanged.
+function followupFixture(f,year=2027){
+ const e=f.event(0,year,year+'-03-02',99,{questions:2,clock:'unknown'});e.start=null;
+ const tag={id:'cell-structure',name:'Cell structure'};
+ const fact=(i,correct)=>({ordinal:i,bankId:'fictional-cell-parts',bankVersion:'1.0',itemId:'cell-'+i,marksAvailable:1,marksEarned:correct?1:0,answered:true,concepts:[tag]});
+ e.responses=[fact(1,false),fact(2,false)];
+ e.followup={sourceReceiptDigest:digest({parent:e.sessionId,kind:'fictional-followup'}),bankId:'fictional-cell-parts',bankVersion:'1.0',sectionId:tag.id,sectionName:tag.name,responses:[3,4,5].map((i,j)=>({...fact(i,true),ordinal:j+1}))};
+ return e;
 }
 function simulate({students=240,sessionsPerYear=40,questions=20}={}){
  if(!Number.isInteger(students)||students<1||students>1000||!Number.isInteger(sessionsPerYear)||sessionsPerYear<2||sessionsPerYear>200)throw Error('Invalid simulation size.');
@@ -47,4 +56,4 @@ function simulate({students=240,sessionsPerYear=40,questions=20}={}){
  }
  return {annual,index:s.index(),store:s,fixture:f};
 }
-module.exports={fixture,simulate};
+module.exports={fixture,followupFixture,simulate};
