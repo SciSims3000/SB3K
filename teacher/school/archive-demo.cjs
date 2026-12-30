@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const {SchoolAccess,fixture,issuer,domain}=require('./access.cjs'),{RegistryStore}=require('./store.cjs'),{SqliteCohortStore}=require('../cohort/sqlite-store.cjs'),{fixtureEnvelope}=require('../cohort/model.cjs'),{ArchiveBridge,exportSchoolYear}=require('./archive-bridge.cjs');
 const verify=async id=>({iss:issuer,sub:'fixture-'+id,hd:domain,email_verified:true});
-async function buildDemo(dir){
+async function buildDemo(dir,{withFollowups=false}={}){
  const archivePath=path.join(dir,'science-archive.sqlite'),schoolPath=path.join(dir,'school-2032.sqlite'),sourcePath=path.join(dir,'school-2027.sqlite');
  if([archivePath,schoolPath,sourcePath].some(f=>fs.existsSync(f)))throw Error('Choose a new empty demo directory; existing records will not be replaced.');
  const scope={schoolId:'SYNTH-SCHOOL',cohortId:'SYNTH-2027',subject:'SYNTH-SCIENCE'};
@@ -23,6 +23,26 @@ async function buildDemo(dir){
   const app=new SchoolAccess(source.load(),{verify,today:()=>day,persist:(n,p)=>source.save(n,p)}),teacher=await app.signIn('teacher-SciL');
   app.release(teacher,{classId:'SciL',bankId:'SYNTH-BANK-science',version:'1.0',section:'intro',date:'2027-02-01',expected:0});
   for(const date of ['2027-02-10','2027-05-03','2027-07-19']){day=date;for(const l of ['student-a','student-b']){const s=await app.signIn(l),a=app.startPractice(s,{classId:'SciL',scope:'all'});app.submitPractice(s,{id:a.id,answers:a.items.map(q=>q.question.includes('DNA')?'Nucleus':'Cell membrane')});}}
+  if(withFollowups){
+   // Separate immutable fictional bank; don't change the older seed bank edition.
+   const {headers,parseBank}=require('./bank-import.cjs');
+   const questions=[
+    ['Which structure contains most genetic material in a typical animal cell?','Nucleus','Cell membrane','Mitochondrion','Cell wall','The nucleus contains most of the cell’s DNA.'],
+    ['Which structure regulates movement of substances into and out of a cell?','Cell membrane','Nucleus','Ribosome','Chloroplast','The cell membrane regulates exchange.'],
+    ['Which organelle is a major site of aerobic respiration?','Mitochondrion','Nucleus','Cell wall','Vacuole','Mitochondria support aerobic respiration.'],
+    ['Which structure provides rigid support around a plant cell?','Cell wall','Ribosome','Nucleolus','Cell membrane','The cell wall provides structural support.'],
+    ['In which region of a cell do many chemical reactions occur?','Cytoplasm','Cell wall','Nucleolus','Outside the cell','Many metabolic reactions occur in the cytoplasm.']
+   ];
+   const text=[headers.join('\t'),...questions.map(([question,correct,b,c,d,feedback],i)=>['f'+i,'cell-parts','Cell parts',question,correct,b,c,d,'A','1','standard',feedback].join('\t'))].join('\n');
+   const bank=app.publishBank(teacher,{subject:'science',title:'Fictional cell follow-up examples',text});
+   app.release(teacher,{classId:'SciL',bankId:'SYNTH-BANK-science',version:'1.0',section:'intro',date:'2027-02-01',expected:1,status:'held'});
+   app.release(teacher,{classId:'SciL',bankId:bank.id,version:bank.version,section:'cell-parts',date:'2027-02-01',expected:2});
+   const answersById=new Map(parseBank(text).questions.map(q=>[q.id,q.answer]));
+   day='2027-07-20';const student=await app.signIn('student-a'),run=app.startPractice(student,{classId:'SciL',scope:'all',count:2});
+   app.submitPractice(student,{id:run.id,answers:run.items.map(q=>q.options.find(o=>o!==answersById.get(JSON.parse(q.key)[2])))});
+   const f=app.startFollowup(student,{parentId:run.id});if(!f.available)throw Error('Fictional follow-up unavailable.');
+   app.submitFollowup(student,{id:f.id,answers:f.items.map(q=>answersById.get(JSON.parse(q.key)[2]))});
+  }
   exportSchoolYear(source.load(),store,binding,2027);
  }finally{source.close();}
  // Years 8–11 are explicit synthetic archive fixtures, not real school results.
@@ -41,7 +61,7 @@ async function buildDemo(dir){
 }
 if(require.main===module){(async()=>{
  const dir=process.argv[2],port=Number(process.argv[3]||8770);if(!dir||!Number.isInteger(port)||port<1024||port>65535)throw Error('Choose a new demo directory and valid loopback port.');
- fs.mkdirSync(dir);const d=await buildDemo(dir);
+ fs.mkdirSync(dir);const d=await buildDemo(dir,{withFollowups:process.argv.includes('--followup')});
  require('./server.cjs').createServer(d.schoolPath,port,{initialState:d.initial,today:d.today,archive:d.archive,readOnly:true,closeArchive:()=>d.store.close()}).listen(port,'127.0.0.1',()=>console.log('Fictional six-year archive preview: http://127.0.0.1:'+port));
  })().catch(e=>{console.error(e);process.exitCode=1;});}
 module.exports={buildDemo};

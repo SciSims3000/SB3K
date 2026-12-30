@@ -4,6 +4,7 @@ const crypto=require('node:crypto'),S=require('../scheduler/scheduler.js'),R=req
 const {demoSources,digest:sourceDigest}=require('./sheet-sources.cjs');
 const {project,factsFor}=require('./analytics.cjs');
 const {gapGroups,verifyFollowup}=require('./followup.cjs');
+const {liveFollowupSummary}=require('./followup-archive.cjs');
 const {projectClass}=require('./retrieval-report.cjs');
 const clone=x=>JSON.parse(JSON.stringify(x));
 const shuffle=xs=>{const a=[...xs];for(let i=a.length-1;i>0;i--){const j=crypto.randomInt(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -232,6 +233,7 @@ class SchoolAccess{
   const results=this.#state.results.filter(r=>r.learnerId===learner.id&&allowed.has(r.classId)&&r.subject===cls.subject&&r.date<=date),ids=new Set(results.map(r=>r.id));
   const attempts=(this.#state.attempts||[]).filter(x=>ids.has(x.id)&&x.learnerId===learner.id&&allowed.has(x.classId));
   const live=project({learner,subject:cls.subject,classes,enrolments,results,attempts,banks:this.#state.banks.filter(b=>b.subject===cls.subject),asOf:date});
+  live.followup=liveFollowupSummary({results,attempts,followups:(this.#state.followups||[]).filter(f=>ids.has(f.parentId)&&allowed.has(f.classId)&&f.learnerId===learner.id),banks:this.#state.banks.filter(b=>b.subject===cls.subject&&b.cohort===cls.cohort)});
   const archive=scope==='subject'&&this.#archive?this.#archive.profile({schoolId:this.#state.school,cohort:cls.cohort,subject:cls.subject,actorId:a.id,learnerId:learner.id,asOf:date,live}):null;
   return clone({...live,archive,scope,selectedClass:classId,coverageLabel:scope==='class'?'Selected class only':'Authorised classes in this subject only'});
  }
