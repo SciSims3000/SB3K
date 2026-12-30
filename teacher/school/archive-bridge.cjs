@@ -68,7 +68,7 @@ class ArchiveBridge{
 // Offline writer adapter. Verify all source rows BEFORE writes. No aggregate-only
 // rows can be transformed into item facts. Archive 'received' is a date anchor,
 // explicitly clock unknown; no fabricated real receipt time or lag.
-function exportSchoolYear(state,store,binding,year){
+function prepareSchoolYearTransfer(state,store,binding,year){
  const b=validateBinding(store,binding);if(state.school!==b.schoolId||!store.years.includes(year))fail('Wrong school/year.');
  const rows=state.results.filter(r=>r.subject===b.subject&&+r.date.slice(0,4)===year),seen=new Set(),batch=[];
  const rowIds=new Set(rows.map(r=>r.id)),classIds=new Set(state.classes.filter(c=>c.subject===b.subject&&c.year===year&&c.cohort===b.cohort).map(c=>c.id));
@@ -92,8 +92,18 @@ function exportSchoolYear(state,store,binding,year){
   }
   batch.push({partitionId:partition[0].id,envelope:fixtureEnvelope(e)});
  }
+ if(batch.length>1000)fail('Archive export batch exceeds synthetic limit.');return batch;
+}
+function exportSchoolYear(state,store,binding,year){
+ const batch=prepareSchoolYearTransfer(state,store,binding,year);
  // Persistent provider applies all new receipts in one transaction; retries idempotent.
  if(typeof store.acceptMany!=='function')fail('Transactional archive provider required.');
- if(!batch.length)return [];if(batch.length>1000)fail('Archive export batch exceeds synthetic limit.');return store.acceptMany(batch);
+ if(!batch.length)return [];return store.acceptMany(batch);
 }
-module.exports={ArchiveBridge,validateBinding,exportSchoolYear};
+// Sheets has no cross-workbook transaction. The provider freezes an immutable
+// full-year manifest before any receipt and verifies all routes before sealing.
+function exportSchoolYearToSheets(state,store,binding,year,limit=25){
+ if(typeof store.transferYear!=='function')fail('Recoverable Sheets provider required.');
+ return store.transferYear(year,prepareSchoolYearTransfer(state,store,binding,year),limit);
+}
+module.exports={ArchiveBridge,validateBinding,exportSchoolYear,exportSchoolYearToSheets};

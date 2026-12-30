@@ -280,7 +280,7 @@ class SheetsCohortStore{
   if(!c||c.schema!==1||c.checksum!==digest({roster:c.roster,partitions:c.partitions}))fail('Invalid cohort configuration.');
   const m=new MemoryCohortStore(c.roster,c.partitions);
   this.roster=m.roster;this.rosterIndex=validateRoster(this.roster);this.rosterDigest=m.rosterDigest;this.scope=m.scope;this.years=m.years;
-  this.plan=c.partitions;this.learners=[...this.rosterIndex.byLearner.keys()].sort();this.depth=0;this.cachedState=null;
+  this.plan=c.partitions;this.learners=[...this.rosterIndex.byLearner.keys()].sort();this.depth=0;this.cachedState=null;this.manifestCache=new Map();
   this.state();
  }
  static initialise(io,roster,partitions){
@@ -298,7 +298,7 @@ class SheetsCohortStore{
    return new SheetsCohortStore(io);
   });
  }
- locked(fn){if(this.depth)return fn();return this.io.locked(()=>{this.depth++;try{return fn()}finally{this.depth--;this.cachedState=null}});}
+ locked(fn){if(this.depth)return fn();return this.io.locked(()=>{this.depth++;try{return fn()}finally{this.depth--;this.cachedState=null;this.manifestCache.clear()}});}
  withReadSnapshot(fn){return this.locked(fn);}
  state(){
   if(this.depth&&this.cachedState)return copy(this.cachedState);
@@ -307,6 +307,7 @@ class SheetsCohortStore{
   if(checksum!==digest(body)||!Number.isSafeInteger(body.revision)||body.revision<0||Object.keys(body.partitions||{}).length!==this.plan.length||!Array.isArray(body.journal)||body.journal.length>1000)fail('Invalid cohort index state.');
   for(const p of this.plan){const v=body.partitions[p.id];if(!v||!Number.isSafeInteger(v.epoch)||v.epoch<0||!Number.isSafeInteger(v.pending)||v.pending<0||typeof v.sealed!=='boolean'||v.sealed&&v.pending)fail('Invalid partition index state.');}
   for(const [y,j] of Object.entries(body.pointers||{}))if(!this.years.includes(Number(y))||!(/^[a-f0-9]{64}$/).test(j)||Number(y)!==this.years[0]&&!body.pointers[Number(y)-1])fail('Invalid pointer lineage.');
+  for(const [y,d] of Object.entries(body.transfers||{}))if(!this.years.includes(Number(y))||!/^[a-f0-9]{64}$/.test(d))fail('Invalid transfer anchor.');
   if(this.depth)this.cachedState=copy(body);return body;
  }
  save(s){if(s.journal.length>1000)fail('Index journal capacity reached.');s.revision++;this.io.put('index','Config','state',{...s,checksum:digest(s)});this.cachedState=copy(s);}
@@ -328,8 +329,76 @@ class SheetsCohortStore{
   if(!raw||raw.learnerId!==r.learnerId||raw.event.sessionId!==r.session||raw.event.year!==r.year||raw.receiptDigest!==r.digest||fixtureEnvelope(raw.event).receiptDigest!==r.digest)fail('Raw event reconciliation failed.');
   return raw;
  }
+ // The index anchor is written BEFORE the manifest or receipts. A missing
+ // manifest after interruption therefore cannot silently enable annual rollover.
+ transferKey(year){return 'Transfer-'+year}
+ readManifest(year,allowMissing=false){
+  if(this.manifestCache.has(year))return this.manifestCache.get(year);
+  const anchor=this.state().transfers?.[year],v=this.io.get('index','Config',this.transferKey(year));
+  if(!v){if(anchor&&!allowMissing)fail('Pending transfer manifest requires recovery.');return null;}
+  const {checksum,status,manifest,...extra}=v;
+  if(Object.keys(extra).length||!anchor||checksum!==digest({status,manifest})||anchor!==digest(manifest)||!['PENDING','COMPLETE'].includes(status)||manifest.schema!==1||manifest.year!==year||manifest.rosterDigest!==this.rosterDigest||!eq(manifest.scope,this.scope)||!Array.isArray(manifest.entries)||manifest.entries.length>1000)fail('Invalid transfer manifest.');
+  const entries=new Map();let last='';
+  for(const e of manifest.entries){if(typeof e.session!=='string'||e.session<=last||!/^SYNTH-/.test(e.session)||!/^[a-f0-9]{64}$/.test(e.digest)||!this.plan.some(p=>p.year===year&&p.id===e.partitionId))fail('Invalid manifest entry.');last=e.session;entries.set(e.session,e);}
+  const result={status,manifest,entries};if(this.depth)this.manifestCache.set(year,result);return result;
+ }
+ saveManifest(year,manifest,status){
+  this.io.put('index','Config',this.transferKey(year),{status,manifest,checksum:digest({status,manifest})});this.manifestCache.delete(year);
+  const v=this.readManifest(year);if(v.status!==status||!eq(v.manifest,manifest))fail('Transfer manifest write not verified.');return v;
+ }
+ checkManifestRoute(year,session,partitionId,receiptDigest){
+  const m=this.readManifest(year);if(!m)return;
+  const e=m.entries.get(session);if(!e||e.partitionId!==partitionId||e.digest!==receiptDigest)fail('Receipt outside immutable transfer manifest.');
+ }
+ checkTransferRows(year,m){
+  const routes=new Map(),rawSeen=new Set();
+  for(const {key,value:r} of this.io.list('index',this.routeTab(year))){
+   this.validateRoute(r);const e=m.entries.get(key);
+   if(!e||r.year!==year||r.session!==key||r.partitionId!==e.partitionId||r.digest!==e.digest||routes.has(key))fail('Transfer route reconciliation failed.');
+   routes.set(key,r);
+  }
+  for(const p of this.plan.filter(p=>p.year===year))for(const {key,value:raw} of this.io.list(String(year),this.rawTab(p.id))){
+   const r=routes.get(key);if(!r||r.partitionId!==p.id||rawSeen.has(key))fail('Unindexed transfer raw event.');
+   this.validateRaw(raw,r);rawSeen.add(key);
+  }
+  const done=new Set();for(const [key,r] of routes)if(r.status==='DONE'){if(!rawSeen.has(key))fail('Missing raw event for completed transfer receipt.');done.add(key);}
+  return done;
+ }
+ requireCompleteTransfer(year){
+  const m=this.readManifest(year);if(!m)return;
+  if(m.status!=='COMPLETE'||this.checkTransferRows(year,m).size!==m.entries.size)fail('Pending or unreconciled annual transfer.');
+ }
+ // Caller supplies the complete, frozen, preflighted school-year source on
+ // every retry. Only manifest identities (not unsent student evidence) persist.
+ transferYear(year,batch,limit=25){return this.locked(()=>{
+  if(!this.years.includes(year)||!Array.isArray(batch)||batch.length>1000||!Number.isInteger(limit)||limit<1||limit>100)fail('Invalid synthetic transfer scope or limit.');
+  const model=new MemoryCohortStore(this.roster,this.plan),items=new Map();
+  for(const item of batch){
+   const {partitionId,envelope}=item,session=envelope.event.sessionId;
+   if(envelope.event.year!==year||items.has(session))fail('Duplicate or wrong-year transfer receipt.');
+   model.accept(partitionId,envelope);items.set(session,item);
+  }
+  const entries=[...items.keys()].sort().map(session=>{const {partitionId,envelope}=items.get(session);return {session,partitionId,digest:envelope.receiptDigest};});
+  const manifest={schema:1,year,scope:this.scope,rosterDigest:this.rosterDigest,entries},anchor=digest(manifest),s=this.state();
+  let m=this.readManifest(year,true);
+  if(s.transfers?.[year]&&s.transfers[year]!==anchor)fail('Transfer source differs from frozen manifest.');
+  if(!m){
+   if(s.pointers[year]||this.yearPartitions(year).some(p=>p.sealed||p.pending)||this.io.list('index',this.routeTab(year)).length||this.plan.filter(p=>p.year===year).some(p=>this.io.list(String(year),this.rawTab(p.id)).length))fail('Transfer requires an empty, unsealed year or its existing manifest.');
+   for(const session of items.keys())if(this.findRoute(session))fail('Transfer receipt already routed in another year.');
+   if(!s.transfers?.[year]){s.transfers={...s.transfers,[year]:anchor};this.save(s);}
+   m=this.saveManifest(year,manifest,'PENDING');
+  }
+  let done=this.checkTransferRows(year,m);
+  if(m.status==='COMPLETE'&&done.size!==entries.length)fail('Incomplete completed transfer.');
+  if(m.status==='PENDING'){
+   let count=0;for(const e of entries){if(done.has(e.session))continue;if(count++>=limit)break;const item=items.get(e.session);this.accept(item.partitionId,item.envelope);}
+   done=this.checkTransferRows(year,m);
+   if(done.size===entries.length)m=this.saveManifest(year,manifest,'COMPLETE');
+  }
+  return {year,status:m.status,total:entries.length,completed:done.size,remaining:entries.length-done.size,manifestDigest:anchor};
+ });}
  finishRoute(r){
-  this.validateRoute(r);
+  this.validateRoute(r);this.checkManifestRoute(r.year,r.session,r.partitionId,r.digest);
   const p=this.plan.find(p=>p.id===r.partitionId),book=String(r.year);
   if(r.status==='DONE'){this.validateRaw(this.io.get(book,this.rawTab(p.id),r.session),r);return {...this.routeResult(r),retry:true};}
   const env=r.envelope;
@@ -345,6 +414,7 @@ class SheetsCohortStore{
   const e=envelope.event;
   if(fixtureEnvelope(e).receiptDigest!==envelope.receiptDigest)fail('Synthetic receipt conflict.');
   if(['schoolId','cohortId','subject'].some(k=>e[k]!==this.scope[k]))fail('Wrong cohort scope.');
+  this.checkManifestRoute(e.year,e.sessionId,partitionId,envelope.receiptDigest);
   const old=this.findRoute(e.sessionId);
   if(old){this.validateRoute(old);if(old.digest!==envelope.receiptDigest)fail('Conflicting session receipt.');const result=this.finishRoute(old);return {...result,retry:true};}
   const s=this.state(),m=new MemoryCohortStore(this.roster,this.plan);
@@ -365,6 +435,7 @@ class SheetsCohortStore{
  reconcile(id,pending=0){return this.locked(()=>{
   const p=this.plan.find(p=>p.id===id),s=this.state();
   if(!p||s.pointers[p.year]||!Number.isSafeInteger(pending)||pending<0)fail('Invalid reconciliation.');
+  this.requireCompleteTransfer(p.year);
   const routes=this.io.list('index',this.routeTab(p.year));
   if(routes.some(r=>{this.validateRoute(r.value);return r.value.partitionId===id&&r.value.status==='PENDING'}))fail('Pending durable routes require recovery.');
   const v=s.partitions[id];if(v.pending!==pending||v.sealed!==(pending===0)){v.pending=pending;v.sealed=pending===0;v.epoch++;this.save(s);}
@@ -384,6 +455,7 @@ class SheetsCohortStore{
  }
  sourceModel(year,s){
   if(!this.years.includes(year))fail('Invalid year.');
+  this.requireCompleteTransfer(year);
   const m=new MemoryCohortStore(this.roster,this.plan);
   const routes=this.io.list('index',this.routeTab(year)),index=new Map();
   for(const {key,value:r} of routes){this.validateRoute(r);if(r.session!==key||r.year!==year||r.status!=='DONE'||index.has(key))fail('Unreconciled route index.');index.set(key,r);}
@@ -421,6 +493,7 @@ class SheetsCohortStore{
  });}
  reopen(id){return this.locked(()=>{
   const p=this.plan.find(p=>p.id===id),s=this.state();if(!p||!s.pointers[p.year])fail('Only a committed year may be reopened.');
+  if(this.readManifest(p.year))fail('Frozen transfer year requires explicit correction workflow.');
   const state=s.partitions[id];state.sealed=false;state.epoch++;
   for(const year of this.years.filter(y=>y>=p.year))if(s.pointers[year]){s.journal.push({type:'INVALIDATED',year,job:s.pointers[year]});delete s.pointers[year];}
   this.save(s);

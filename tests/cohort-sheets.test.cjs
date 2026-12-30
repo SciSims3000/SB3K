@@ -197,3 +197,72 @@ test('legacy event and annual checksum stay identical to the v0.6.4 generated ru
  const g=gas(),v=JSON.parse(g.run("JSON.stringify((()=>{const f=CohortRuntime.fixture({count:2}),s=f.store(),env=CohortRuntime.fixtureEnvelope(f.event(0,2027,'2027-02-01',1));s.accept('SYNTH-2027-H1',env);for(const p of s.yearPartitions(2027))s.reconcile(p.id);const j=s.prepare(2027);return {digest:env.receiptDigest,job:j,checksum:s.checkedVersion(j).checksum}})())"));
  assert.deepEqual(v,{digest:'c0e67883d5f9591cde76b8e966630e5f8285139b7fcad4888d4ff5c21865bdcf',job:'dc00d0d3eb0eea72070bbcd63c8f7b3ecc40c049d0b9da92fb89b296ecda0063',checksum:'8b095e0bed825df0eca89f53c808aaaecdf1fd1c7122ad748062468b5cc6b422'});
 });
+
+function transferBatch(f){return [
+ {partitionId:'SYNTH-2027-H1',envelope:fixtureEnvelope(f.event(0,2027,'2027-02-01',1))},
+ {partitionId:'SYNTH-2027-H2',envelope:fixtureEnvelope(f.event(1,2027,'2027-08-01',2))},
+ {partitionId:'SYNTH-2027-H1',envelope:fixtureEnvelope(followupFixture(f))}
+];}
+for(const [label,select] of [
+ ['anchor',(_b,t,k,v)=>t==='Config'&&k==='state'&&v.transfers?.[2027]],
+ ['manifest',(_b,t,k,v)=>t==='Config'&&k==='Transfer-2027'&&v.status==='PENDING'],
+ ['route',(_b,t,_k,v)=>t==='Routes-2027'&&v.status==='PENDING'],
+ ['raw',(_b,t)=>t.startsWith('Raw-')],
+ ['done',(_b,t,_k,v)=>t==='Routes-2027'&&v.status==='DONE'],
+ ['complete',(_b,t,k,v)=>t==='Config'&&k==='Transfer-2027'&&v.status==='COMPLETE']
+])for(const timing of ['before','after'])test('full-year transfer '+label+' '+timing+' interruption is recoverable',()=>{
+ const {f,io,s}=setup(),batch=transferBatch(f);
+ io.fault=(...a)=>select(...a)?timing:null;assert.throws(()=>s.transferYear(2027,batch),/Interrupted/);
+ const r=new SheetsCohortStore(io);
+ // A failure before the anchor leaves no transfer or writes; after durable
+ // completion an acknowledgement can be lost without leaving a partial year.
+ if(!(label==='anchor'&&timing==='before')&&!(label==='complete'&&timing==='after')){
+  assert.throws(()=>r.reconcile('SYNTH-2027-H1'),/Pending/);assert.throws(()=>r.prepare(2027),/Pending/);
+  assert.throws(()=>r.transferYear(2027,batch.slice(1)),/differs/);
+ }
+ const result=r.transferYear(2027,[...batch].reverse());assert.equal(result.status,'COMPLETE');assert.equal(result.completed,3);
+ const n=io.writes.length;assert.deepEqual(r.transferYear(2027,batch),result);assert.equal(io.writes.length,n);
+ const j=roll(r,2027),v=r.version(2027,j);assert.equal(v.annualTotals.attempts,3);assert.equal(v.annualTotals.questions,42);assert.equal(v.annualTotals.followup.questions,3);
+ assert.throws(()=>r.reopen('SYNTH-2027-H1'),/correction workflow/);
+});
+test('bounded manifest resume rejects additions, changed facts and wrong partitions; missing raw fails closed',()=>{
+ const {f,io,s}=setup(),batch=transferBatch(f);const first=s.transferYear(2027,batch,1);
+ assert.equal(first.status,'PENDING');assert.equal(first.remaining,2);
+ const extra={partitionId:'SYNTH-2027-H1',envelope:fixtureEnvelope(f.event(1,2027,'2027-02-01',9))};
+ assert.throws(()=>s.accept(extra.partitionId,extra.envelope),/outside immutable/);
+ assert.throws(()=>s.transferYear(2027,[...batch,extra]),/differs/);
+ assert.throws(()=>s.accept('SYNTH-2027-H2',batch[0].envelope),/outside immutable/);
+ const changed=structuredClone(batch);changed[0].envelope.event.responses[0].marksEarned=1-changed[0].envelope.event.responses[0].marksEarned;changed[0].envelope=fixtureEnvelope(changed[0].envelope.event);
+ assert.throws(()=>s.transferYear(2027,changed),/differs/);
+ assert.equal(s.transferYear(2027,batch,1).remaining,1);assert.equal(s.transferYear(2027,batch,1).status,'COMPLETE');
+ const raw=io.table('2027','Raw-SYNTH-2027-H1');raw.delete(batch[0].envelope.event.sessionId);
+ assert.throws(()=>s.transferYear(2027,batch),/Missing raw/);assert.throws(()=>s.reconcile('SYNTH-2027-H1'),/Missing raw/);
+});
+test('preflight is write-free for dirty, invalid or duplicate inputs; empty year is explicit',()=>{
+ const {f,io,s}=setup(),batch=transferBatch(f),n=io.writes.length;
+ assert.throws(()=>s.transferYear(2027,[batch[0],batch[0]]),/Duplicate/);
+ assert.throws(()=>s.transferYear(2027,[{...batch[0],partitionId:'SYNTH-2027-H2'}]),/Incorrect/);
+ assert.equal(io.writes.length,n);add(s,f,0,2027,'02-01');assert.throws(()=>s.transferYear(2027,batch),/empty, unsealed/);
+ const result=s.transferYear(2028,[]);assert.equal(result.status,'COMPLETE');assert.equal(result.total,0);
+ roll(s,2027);assert.equal(s.version(2028,roll(s,2028)).annualTotals.attempts,0);
+});
+test('lost manifest with durable anchor cannot silently seal; no unlisted raw evidence can publish',()=>{
+ const {f,io,s}=setup(),batch=transferBatch(f);s.transferYear(2027,batch,1);
+ const tab=io.table('index','Config'),manifest=structuredClone(tab.get('Transfer-2027'));tab.delete('Transfer-2027');
+ assert.throws(()=>s.reconcile('SYNTH-2027-H1'),/manifest requires recovery/);assert.throws(()=>s.transferYear(2027,batch),/empty, unsealed/);tab.set('Transfer-2027',manifest);
+ s.transferYear(2027,batch);const t=io.table('2027','Raw-SYNTH-2027-H1');t.set('SYNTH-ORPHAN',structuredClone([...t.values()][0]));
+ assert.throws(()=>s.reconcile('SYNTH-2027-H1'),/Unindexed transfer/);
+});
+test('school adapter preflights server-marked source and transfers into Sheets',()=>{
+ const {f,s,io}=setup(),{exportSchoolYearToSheets}=require('../teacher/school/archive-bridge.cjs'),{activity}=require('../teacher/school/questions.cjs');
+ const b={schoolId:s.scope.schoolId,cohort:s.scope.cohortId,archiveSubject:s.scope.subject,subject:'science',rosterDigest:s.rosterDigest,learners:[{schoolId:'SYNTH-SCHOOL-L',archiveId:'SYNTH-L000',archiveCode:'90000'}],classes:[{year:2027,schoolClassId:'SciL',archiveClassCode:'SYNTH-Y7-1'}],grants:[]};
+ const bank={id:'bank-a',version:'1.0',subject:'science'},q=activity(bank).questions[0],r={id:'SYNTH-RESULT-A',subject:'science',classId:'SciL',learnerId:'SYNTH-SCHOOL-L',date:'2027-02-01',questions:1,earned:1,available:1};
+ const state={school:s.scope.schoolId,learners:[{id:r.learnerId,cohort:b.cohort}],classes:[{id:r.classId,subject:b.subject,year:2027,cohort:b.cohort}],enrolments:[{learnerId:r.learnerId,classId:r.classId,from:'2027-01-01',to:'2027-12-31'}],results:[r],banks:[bank],attempts:[{id:r.id,learnerId:r.learnerId,classId:r.classId,date:r.date,items:[{key:JSON.stringify([bank.id,bank.version,q.id]),answer:q.answer,marks:q.marks}],submission:{answers:[q.answer]}}]};
+ const bad=structuredClone(state);bad.results[0].earned=0;const n=io.writes.length;assert.throws(()=>exportSchoolYearToSheets(bad,s,b,2027),/inconsistent/);assert.equal(io.writes.length,n);
+ const result=exportSchoolYearToSheets(state,s,b,2027);assert.equal(result.completed,1);assert.deepEqual(exportSchoolYearToSheets(state,s,b,2027),result);assert.equal(s.version(2027,roll(s,2027)).annualTotals.questions,1);
+});
+test('generated Apps Script runtime executes bounded full-year transfer across real IO mock',()=>{
+ const g=gas();g.run('provisionSyntheticCohort_()');
+ const value=JSON.parse(g.run(`JSON.stringify((()=>{const f=CohortRuntime.fixture({count:12}),s=new CohortRuntime.SheetsCohortStore(cohortConfig_().io);const b=[0,1].map(i=>({partitionId:'SYNTH-2027-H1',envelope:CohortRuntime.fixtureEnvelope(f.event(i,2027,'2027-02-01',1))}));const a=s.transferYear(2027,b,1),c=s.transferYear(2027,b,1);return [a,c]})())`));
+ assert.equal(value[0].remaining,1);assert.equal(value[1].status,'COMPLETE');
+});
